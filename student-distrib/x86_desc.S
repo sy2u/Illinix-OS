@@ -78,10 +78,6 @@ gdt_ptr:
 tss_desc_ptr:
     .quad 0
 
-gdt_desc_ptr:
-    .word gdt_bottom - gdt - 1
-    .long gdt
-
     # Set up one LDT
 ldt_desc_ptr:
     .quad 0
@@ -89,6 +85,11 @@ ldt_desc_ptr:
 gdt_bottom:
 
     .align 16
+
+gdt_desc_ptr:
+    .word gdt_bottom - gdt - 1
+    .long gdt
+  
 ldt:
     .rept 4
     .quad 0
