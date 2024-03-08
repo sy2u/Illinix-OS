@@ -67,6 +67,6 @@ void launch_tests(){
 	// launch your tests here
 	// asm volatile("int 0x80");
 	// assertion_failure();
-	assertion_syscall();
+	// assertion_syscall();
 	div_err();
 }

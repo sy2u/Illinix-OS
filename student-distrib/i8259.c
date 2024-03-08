@@ -19,38 +19,41 @@ void i8259_init(void) {
     a2 = inb(SLAVE_8259_PORT);
 
     // mask out all the interrupts
-    outb(MASK, SLAVE_8259_PORT);
-    outb(MASK, MASTER_8259_PORT);
+    outb(ALL_MASK, SLAVE_8259_DATA);
+    outb(ALL_MASK, MASTER_8259_DATA);
 
     // setting master PIC
     outb(ICW1, MASTER_8259_PORT);           // select
-    outb(ICW2_MASTER, MASTER_8259_PORT);    // mapping
-    outb(ICW3_MASTER, MASTER_8259_PORT);    // set Master/Slave
-    outb(ICW4, MASTER_8259_PORT);           // set 8086 mode
+    outb(ICW2_MASTER, MASTER_8259_DATA);    // mapping
+    outb(ICW3_MASTER, MASTER_8259_DATA);    // set Master/Slave
+    outb(ICW4, MASTER_8259_DATA);           // set 8086 mode
 
     // setting slave PIC
     outb(ICW1, SLAVE_8259_PORT);
-    outb(ICW2_SLAVE, SLAVE_8259_PORT);
-    outb(ICW3_SLAVE, SLAVE_8259_PORT);
-    outb(ICW4, SLAVE_8259_PORT);
+    outb(ICW2_SLAVE, SLAVE_8259_DATA);
+    outb(ICW3_SLAVE, SLAVE_8259_DATA);
+    outb(ICW4, SLAVE_8259_DATA);
 
     // restore original mask of both PIC
-    outb(a1, MASTER_8259_PORT);
-    outb(a2, MASTER_8259_PORT);
+    outb(a1, SLAVE_8259_DATA);
+    outb(a2, SLAVE_8259_DATA);
+
+    // enable slave PIC connected to port 2
+    enable_irq(2);
 }
 
 /* Enable (unmask) the specified IRQ */
 void enable_irq(uint32_t irq_num) {
     if (irq_num >= 8)
-        outb(inb(SLAVE_8259_PORT) & (~(1<<(irq_num - 8))), SLAVE_8259_PORT);
+        outb(inb(SLAVE_8259_PORT) & (~(1<<(irq_num - 8))), SLAVE_8259_DATA);
     else
-        outb(inb(MASTER_8259_PORT) & (~(1<<(irq_num))), MASTER_8259_PORT);
+        outb(inb(MASTER_8259_PORT) & (~(1<<(irq_num))), MASTER_8259_DATA);
 }
 
 /* Disable (mask) the specified IRQ */
 void disable_irq(uint32_t irq_num) {
     if (irq_num >= 8)
-        outb(inb(SLAVE_8259_PORT) | (1<<(irq_num - 8)), SLAVE_8259_PORT);
+        outb(inb(SLAVE_8259_PORT) | (1<<(irq_num - 8)), SLAVE_8259_DATA);
     else
         outb(inb(MASTER_8259_PORT) | (1<<(irq_num)), MASTER_8259_PORT);
 }
