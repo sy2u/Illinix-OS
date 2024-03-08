@@ -51,20 +51,18 @@ int idt_test(){
 }
 
 // add more tests here
-// #define INTR(desc)                      \
-// do {                                    \
-//     asm volatile ("int %0"              \
-//             :                           \
-//             :			                \
-//             : "N" (desc)			    \
-//     );                                  \
-// } while (0)
-
-// void multi_exception_test(int i) {
-// 	TEST_HEADER;
-// 	INTR(i);
-
-// }
+void INTR(int num) {
+	asm volatile("int %0"::"N" (num));
+}
+void multi_exception_test() {
+	TEST_HEADER;
+	int i, cnt = 10000000;
+	for (i = 0; i < 10; i++) {
+		INTR(i);
+		while (cnt--);
+		cnt = 10000000;
+	}
+}
 
 
 /* Checkpoint 2 tests */
@@ -80,5 +78,6 @@ void launch_tests(){
 	// launch your tests here
 	// asm volatile("int 0x80");
 	// assertion_failure();
-	assertion_syscall();
+	// assertion_syscall();
+	multi_exception_test();
 }
