@@ -25,7 +25,7 @@ void init_idt(){
     for(i = 0; i < NUM_SYS; i++){
         idt[SYS_BASE + i].dpl = 3;
         idt[SYS_BASE + i].present = 1;
-        idt[SYS_BASE + i].gate_type = 0xE;
+        idt[SYS_BASE + i].gate_type = 0xF;
         idt[SYS_BASE + i].seg_selector = KERNEL_CS;
     }
     
@@ -55,24 +55,24 @@ void init_idt(){
 
 
 // handler
-void exc_0x00(){ cli(); printf("Exception 0x00 Divide Error is raised.\n");                  while(1);   sti();}
-void exc_0x01(){ cli(); printf("Exception 0x01 Intel Reserved is raised.\n");                while(1);   sti();}
-void exc_0x02(){ cli(); printf("Exception 0x02 NMI Interrupt is raised.\n");                 while(1);   sti();}
-void exc_0x03(){ cli(); printf("Exception 0x03 Breakpoint is raised.\n");                    while(1);   sti();}
-void exc_0x04(){ cli(); printf("Exception 0x04 Overflow is raised.\n");                      while(1);   sti();}
-void exc_0x05(){ cli(); printf("Exception 0x05 BOUND Range Exceeded is raised.\n");          while(1);   sti();}
-void exc_0x06(){ cli(); printf("Exception 0x06 Invalid Opcode is raised.\n");                while(1);   sti();}
-void exc_0x07(){ cli(); printf("Exception 0x07 Device Not Available is raised.\n");          while(1);   sti();}
-void exc_0x08(){ cli(); printf("Exception 0x08 Double Fault is raised.\n");                  while(1);   sti();}
-void exc_0x09(){ cli(); printf("Exception 0x09 Coprocessor Segment Overrun is raised.\n");   while(1);   sti();}
-void exc_0x0A(){ cli(); printf("Exception 0x0A Invalid TSS is raised.\n");                   while(1);   sti();}
-void exc_0x0B(){ cli(); printf("Exception 0x0B Segment Not Present is raised.\n");           while(1);   sti();}
-void exc_0x0C(){ cli(); printf("Exception 0x0C Stack-Segment Fault is raised.\n");           while(1);   sti();}
-void exc_0x0D(){ cli(); printf("Exception 0x0D General Protection is raised.\n");            while(1);   sti();}
-void exc_0x0E(){ cli(); printf("Exception 0x0E Page Fault is raised.\n");                    while(1);   sti();}
-void exc_0x0F(){ cli(); printf("Exception 0x0F Intel Reserved is raised.\n");                while(1);   sti();}
-void exc_0x10(){ cli(); printf("Exception 0x10 x87 FPU Floating-Point Error is raised.\n");  while(1);   sti();}
-void exc_0x11(){ cli(); printf("Exception 0x11 Alignment Check is raised.\n");               while(1);   sti();}
-void exc_0x12(){ cli(); printf("Exception 0x12 Machine Check is raised.\n");                 while(1);   sti();}
-void exc_0x13(){ cli(); printf("Exception 0x13 SIMD Floating-Point is raised.\n");           while(1);   sti();}
-void system_call(){ cli(); printf("System call.\n");                                         while(1);   sti();}
+void exc_0x00(){printf("Exception 0x00 Divide Error is raised.\n");                     while(1);}
+void exc_0x01(){printf("Exception 0x01 Intel Reserved is raised.\n");                   while(1);}
+void exc_0x02(){printf("Exception 0x02 NMI Interrupt is raised.\n");                    while(1);}
+void exc_0x03(){printf("Exception 0x03 Breakpoint is raised.\n");                       while(1);}
+void exc_0x04(){printf("Exception 0x04 Overflow is raised.\n");                         while(1);}
+void exc_0x05(){printf("Exception 0x05 BOUND Range Exceeded is raised.\n");             while(1);}
+void exc_0x06(){printf("Exception 0x06 Invalid Opcode is raised.\n");                   while(1);}
+void exc_0x07(){printf("Exception 0x07 Device Not Available is raised.\n");             while(1);}
+void exc_0x08(){printf("Exception 0x08 Double Fault is raised.\n");                     while(1);}
+void exc_0x09(){printf("Exception 0x09 Coprocessor Segment Overrun is raised.\n");      while(1);}
+void exc_0x0A(){printf("Exception 0x0A Invalid TSS is raised.\n");                      while(1);}
+void exc_0x0B(){printf("Exception 0x0B Segment Not Present is raised.\n");              while(1);}
+void exc_0x0C(){printf("Exception 0x0C Stack-Segment Fault is raised.\n");              while(1);}
+void exc_0x0D(){printf("Exception 0x0D General Protection is raised.\n");               while(1);}
+void exc_0x0E(){printf("Exception 0x0E Page Fault is raised.\n");                       while(1);}
+void exc_0x0F(){printf("Exception 0x0F Intel Reserved is raised.\n");                   while(1);}
+void exc_0x10(){printf("Exception 0x10 x87 FPU Floating-Point Error is raised.\n");     while(1);}
+void exc_0x11(){printf("Exception 0x11 Alignment Check is raised.\n");                  while(1);}
+void exc_0x12(){printf("Exception 0x12 Machine Check is raised.\n");                    while(1);}
+void exc_0x13(){printf("Exception 0x13 SIMD Floating-Point is raised.\n");              while(1);}
+void system_call(){printf("System call.\n");                                            while(1);}
