@@ -26,6 +26,7 @@
  * the interrupt number and sent out to the PIC
  * to declare the interrupt finished */
 #define EOI                 0x60
+#define MASK                0xff
 
 /* Externally-visible functions */
 
