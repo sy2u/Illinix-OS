@@ -18,8 +18,6 @@ static inline void assertion_failure(){
 }
 
 static inline void assertion_syscall(){
-	/* Use exception #15 for assertions, otherwise
-	   reserved by Intel */
 	asm volatile("int $0x80");
 }
 
@@ -51,19 +49,10 @@ int idt_test(){
 }
 
 // add more tests here
-void INTR(int num) {
-	asm volatile("int %0"::"N" (num));
+void div_err() {
+	int a = 0, b = 1;
+	b= b/a;
 }
-void multi_exception_test() {
-	TEST_HEADER;
-	int i, cnt = 10000000;
-	for (i = 0; i < 10; i++) {
-		INTR(i);
-		while (cnt--);
-		cnt = 10000000;
-	}
-}
-
 
 /* Checkpoint 2 tests */
 /* Checkpoint 3 tests */
@@ -79,5 +68,5 @@ void launch_tests(){
 	// asm volatile("int 0x80");
 	// assertion_failure();
 	// assertion_syscall();
-	multi_exception_test();
+	div_err();
 }
