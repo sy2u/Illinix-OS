@@ -1,5 +1,5 @@
-
-
+#ifndef _ASM_LINKAGE_H
+#define _ASM_LINKAGE_H
 
 /* all error handlers*/
 extern void divide_error(void);
@@ -23,6 +23,10 @@ extern void alignment(void);
 extern void machine(void);
 extern void SIMD_FP(void);
 
+/* interrupt handlers */
+extern void rtc_lnk(void);
 
+/* system call handlers */
+extern void sys_lnk(void);
 
-
+#endif /*_ASM_LINKAGE_H*/

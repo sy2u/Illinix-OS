@@ -29,6 +29,9 @@
  * to declare the interrupt finished */
 #define EOI                 0x60
 #define ALL_MASK            0xFF
+#define SLAVE_PIC_PORT      0x02
+#define MAX_PORT_NUM        16
+#define MASTER_PORT_NUM     8
 
 /* Externally-visible functions */
 

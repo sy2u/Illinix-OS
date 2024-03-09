@@ -1,7 +1,8 @@
 #include "x86_desc.h"
 #include "types.h"
 #include "lib.h"
-#include "exception_linkage.h"
+#include "asm_linkage.h"
+#include "rtc.h"
 
 #define NUM_EXC     0x14
 #define NUM_INT     0x20

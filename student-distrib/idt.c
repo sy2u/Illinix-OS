@@ -36,21 +36,30 @@ void init_idt(){
     for(i = 0; i < NUM_EXC; i++){
         idt[i].dpl = 0;
         idt[i].present = 1;
-        idt[i].gate_type = 0xE;
+        idt[i].size = 1;
+        idt[i].reserved1 = 1;
+        idt[i].reserved2 = 1;
+        idt[i].reserved3 = 0;
         idt[i].seg_selector = KERNEL_CS;
     }
     // init interrupts
     for(i = 0; i < NUM_INT; i++){
         idt[INT_BASE + i].dpl = 0;
         idt[INT_BASE + i].present = 1;
-        idt[INT_BASE + i].gate_type = 0xE;
+        idt[INT_BASE + i].size = 1;
+        idt[INT_BASE + i].reserved1 = 1;
+        idt[INT_BASE + i].reserved2 = 1;
+        idt[INT_BASE + i].reserved3 = 0;
         idt[INT_BASE + i].seg_selector = KERNEL_CS;
     }
     // init system call
     for(i = 0; i < NUM_SYS; i++){
         idt[SYS_BASE + i].dpl = 3;
         idt[SYS_BASE + i].present = 1;
-        idt[SYS_BASE + i].gate_type = 0xE;
+        idt[SYS_BASE + i].size = 1;
+        idt[SYS_BASE + i].reserved1 = 1;
+        idt[SYS_BASE + i].reserved2 = 1;
+        idt[SYS_BASE + i].reserved3 = 0;
         idt[SYS_BASE + i].seg_selector = KERNEL_CS;
     }
     
@@ -76,6 +85,7 @@ void init_idt(){
     SET_IDT_ENTRY(idt[18], machine);
     SET_IDT_ENTRY(idt[19], SIMD_FP);
     SET_IDT_ENTRY(idt[0x80], system_call);
+    SET_IDT_ENTRY(idt[0x28], rtc_lnk);
 }
 
 void system_call(){  printf("System call.\n"); while(1);}
@@ -87,7 +97,7 @@ void exception_handler(uint32_t index, uint32_t EFLAG, struct x86_registers regs
     blue();    //clear the screen
     clear();
     printf("\n\n\n\n"); //adding spacing to make it appear at the top
-    printf(" u died skill issue\n");
+    printf("u died skill issue\n");
     printf("reasoning: %s", exceptions[index]);
     printf("\nprinting out regs\n");
     printf("EAX: %u\n", regs.eax);

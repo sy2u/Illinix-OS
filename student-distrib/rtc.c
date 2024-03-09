@@ -13,6 +13,7 @@ void rtc_init(){
     enable_irq(RTC_IRQ);
 }
 
+// prepared for initialization
 void rtc_set_freq(uint32_t freq){
     // set RTC to maximum frequency 32768Hz
     unsigned char prev;
@@ -31,7 +32,7 @@ void rtc_hdl(){
     // make sure keep receiving interrupts
     outb(REG_C, REG_PORT);  // select reg C
     inb(REG_DATA);          // throw content
-    // end of interrupt, enable interrupts, apply virtualization
+    // end of interrupt, enable interrupts
     sti();
     send_eoi(RTC_IRQ);
 }
