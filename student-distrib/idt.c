@@ -1,5 +1,30 @@
 #include "idt.h"
 
+//storing the reasoning strings
+static char *exceptions[] = {
+        "Exception 0x00 Divide Error is raised.",
+        "Exception 0x01 Intel Reserved is raised.",
+        "Exception 0x02 NMI Interrupt is raised.",
+        "Exception 0x03 Breakpoint is raised.",
+        "Exception 0x04 Overflow is raised.",
+        "Exception 0x05 BOUND Range Exceeded is raised.",
+        "Exception 0x06 Invalid Opcode is raised.",
+        "Exception 0x07 Device Not Available is raised.",
+        "Exception 0x08 Double Fault is raised.",
+        "Exception 0x09 Coprocessor Segment Overrun is raised.",
+        "Exception 0x0A Invalid TSS is raised.",
+        "Exception 0x0B Segment Not Present is raised.",
+        "Exception 0x0C Stack-Segment Fault is raised.",
+        "Exception 0x0D General Protection is raised.",
+        "Exception 0x0E Page Fault is raised.",
+        "Exception 0x0F Intel Reserved is raised.",
+        "Exception 0x10 x87 FPU Floating-Point Error is raised.",
+        "Exception 0x11 Alignment Check is raised.",
+        "Exception 0x12 Machine Check is raised.",
+        "Exception 0x13 SIMD Floating-Point is raised."
+};
+
+
 // init descriptor
 void init_idt(){
     int i;
@@ -11,7 +36,7 @@ void init_idt(){
     for(i = 0; i < NUM_EXC; i++){
         idt[i].dpl = 0;
         idt[i].present = 1;
-        idt[i].gate_type = 0xE; // use interrupt gate for simplicity
+        idt[i].gate_type = 0xE;
         idt[i].seg_selector = KERNEL_CS;
     }
     // init interrupts
@@ -30,50 +55,50 @@ void init_idt(){
     }
     
     // set exception handlers
-    SET_IDT_ENTRY(idt[0], exc_0x00);
-    SET_IDT_ENTRY(idt[1], exc_0x01);
-    SET_IDT_ENTRY(idt[2], exc_0x02);
-    SET_IDT_ENTRY(idt[3], exc_0x03);
-    SET_IDT_ENTRY(idt[4], exc_0x04);
-    SET_IDT_ENTRY(idt[5], exc_0x05);
-    SET_IDT_ENTRY(idt[6], exc_0x06);
-    SET_IDT_ENTRY(idt[7], exc_0x07);
-    SET_IDT_ENTRY(idt[8], exc_0x08);
-    SET_IDT_ENTRY(idt[9], exc_0x09);
-    SET_IDT_ENTRY(idt[10], exc_0x0A);
-    SET_IDT_ENTRY(idt[11], exc_0x0B);
-    SET_IDT_ENTRY(idt[12], exc_0x0C);
-    SET_IDT_ENTRY(idt[13], exc_0x0D);
-    SET_IDT_ENTRY(idt[14], exc_0x0E);
-    SET_IDT_ENTRY(idt[15], exc_0x0F);
-    SET_IDT_ENTRY(idt[16], exc_0x10);
-    SET_IDT_ENTRY(idt[17], exc_0x11);
-    SET_IDT_ENTRY(idt[18], exc_0x12);
-    SET_IDT_ENTRY(idt[19], exc_0x13);
+    SET_IDT_ENTRY(idt[0], divide_error);
+    SET_IDT_ENTRY(idt[1], intel_reserved);
+    SET_IDT_ENTRY(idt[2], nmi_int);
+    SET_IDT_ENTRY(idt[3], breakpoint);
+    SET_IDT_ENTRY(idt[4], overflow);
+    SET_IDT_ENTRY(idt[5], bound_range);
+    SET_IDT_ENTRY(idt[6], inval_opcode);
+    SET_IDT_ENTRY(idt[7], device_na);
+    SET_IDT_ENTRY(idt[8], double_fault);
+    SET_IDT_ENTRY(idt[9], coprocessor);
+    SET_IDT_ENTRY(idt[10], inval_tss);
+    SET_IDT_ENTRY(idt[11], segment_na);
+    SET_IDT_ENTRY(idt[12], segment_fault);
+    SET_IDT_ENTRY(idt[13], general_protect);
+    SET_IDT_ENTRY(idt[14], page_fault);
+    SET_IDT_ENTRY(idt[15], intel_reserved_2);
+    SET_IDT_ENTRY(idt[16], FPU_FP);
+    SET_IDT_ENTRY(idt[17], alignment);
+    SET_IDT_ENTRY(idt[18], machine);
+    SET_IDT_ENTRY(idt[19], SIMD_FP);
     SET_IDT_ENTRY(idt[0x80], system_call);
-    SET_IDT_ENTRY(idt[0x28], rtc_hdl);
 }
 
+void system_call(){  printf("System call.\n"); while(1);}
 
-// handler
-void exc_0x00(){printf("Exception 0x00 Divide Error is raised.\n");                     while(1);}
-void exc_0x01(){printf("Exception 0x01 Intel Reserved is raised.\n");                   while(1);}
-void exc_0x02(){printf("Exception 0x02 NMI Interrupt is raised.\n");                    while(1);}
-void exc_0x03(){printf("Exception 0x03 Breakpoint is raised.\n");                       while(1);}
-void exc_0x04(){printf("Exception 0x04 Overflow is raised.\n");                         while(1);}
-void exc_0x05(){printf("Exception 0x05 BOUND Range Exceeded is raised.\n");             while(1);}
-void exc_0x06(){printf("Exception 0x06 Invalid Opcode is raised.\n");                   while(1);}
-void exc_0x07(){printf("Exception 0x07 Device Not Available is raised.\n");             while(1);}
-void exc_0x08(){printf("Exception 0x08 Double Fault is raised.\n");                     while(1);}
-void exc_0x09(){printf("Exception 0x09 Coprocessor Segment Overrun is raised.\n");      while(1);}
-void exc_0x0A(){printf("Exception 0x0A Invalid TSS is raised.\n");                      while(1);}
-void exc_0x0B(){printf("Exception 0x0B Segment Not Present is raised.\n");              while(1);}
-void exc_0x0C(){printf("Exception 0x0C Stack-Segment Fault is raised.\n");              while(1);}
-void exc_0x0D(){printf("Exception 0x0D General Protection is raised.\n");               while(1);}
-void exc_0x0E(){printf("Exception 0x0E Page Fault is raised.\n");                       while(1);}
-void exc_0x0F(){printf("Exception 0x0F Intel Reserved is raised.\n");                   while(1);}
-void exc_0x10(){printf("Exception 0x10 x87 FPU Floating-Point Error is raised.\n");     while(1);}
-void exc_0x11(){printf("Exception 0x11 Alignment Check is raised.\n");                  while(1);}
-void exc_0x12(){printf("Exception 0x12 Machine Check is raised.\n");                    while(1);}
-void exc_0x13(){printf("Exception 0x13 SIMD Floating-Point is raised.\n");              while(1);}
-void system_call(){printf("System call.\n");                                            while(1);}
+/** exception_handler
+ * @brief 
+*/
+void exception_handler(uint32_t index, uint32_t EFLAG, struct x86_registers regs){
+    blue();    //clear the screen
+    clear();
+    printf("\n\n\n\n"); //adding spacing to make it appear at the top
+    printf(" u died skill issue\n");
+    printf("reasoning: %s", exceptions[index]);
+    printf("\nprinting out regs\n");
+    printf("EAX: %u\n", regs.eax);
+    printf("EBX: %u\n", regs.ebx);
+    printf("ECX: %u\n", regs.ecx);
+    printf("EDX: %u\n", regs.edx);
+    printf("ESI: %u\n", regs.esi);
+    printf("EDI: %u\n", regs.edi);
+    printf("EBP: %u\n", regs.ebp);
+    printf("ESP: %u\n", regs.esp);
+    printf("\nprinting out EFLAGS\n");
+    printf("EFLAGS: %u", EFLAG);
+    while(1);
+}

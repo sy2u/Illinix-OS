@@ -3,10 +3,12 @@
 
 #include "lib.h"
 
+static int attrib_change = 0;
+
 #define VIDEO       0xB8000
 #define NUM_COLS    80
 #define NUM_ROWS    25
-#define ATTRIB      0x7
+#define ATTRIB      0x7 + attrib_change
 
 static int screen_x;
 static int screen_y;
@@ -22,6 +24,14 @@ void clear(void) {
         *(uint8_t *)(video_mem + (i << 1)) = ' ';
         *(uint8_t *)(video_mem + (i << 1) + 1) = ATTRIB;
     }
+}
+
+/* void blue(void);
+ * Inputs: void
+ * Return Value: none
+ * Function: blues video memory by offsetting ATTRIB */
+void blue(void) {
+    attrib_change = 3;
 }
 
 /* Standard printf().
