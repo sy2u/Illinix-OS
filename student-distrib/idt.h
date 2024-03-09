@@ -1,6 +1,10 @@
+#ifndef _IDT_H
+#define _IDT_H
+
 #include "x86_desc.h"
 #include "types.h"
 #include "lib.h"
+#include "rtc.h"
 
 #define NUM_EXC     0x14
 #define NUM_INT     0x20
@@ -10,8 +14,6 @@
 
 /* idt initialization */
 void init_idt();
-// /* hepler function for idt gate descriptors*/
-// void init_idt_desc(uint16_t seg_selector, unsigned char gate_type, uint32_t dpl, uint32_t present, idt_desc_t* idt_desc_struct);
 
 /* define various idt functions*/
 void exc_0x00();
@@ -35,3 +37,5 @@ void exc_0x11();
 void exc_0x12();
 void exc_0x13();
 void system_call();
+
+#endif /* _IDT_H */

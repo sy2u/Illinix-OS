@@ -37,31 +37,37 @@ void i8259_init(void) {
     // restore original mask of both PIC
     outb(a1, SLAVE_8259_DATA);
     outb(a2, SLAVE_8259_DATA);
-
-    // enable slave PIC connected to port 2
-    enable_irq(2);
 }
 
 /* Enable (unmask) the specified IRQ */
 void enable_irq(uint32_t irq_num) {
-    if (irq_num >= 8)
+    if (irq_num >= 8){
+        // enable slave PIC connected to port 2
+        outb(inb(MASTER_8259_PORT) & (~(1<<(2))), MASTER_8259_DATA);
         outb(inb(SLAVE_8259_PORT) & (~(1<<(irq_num - 8))), SLAVE_8259_DATA);
-    else
+    } else {
         outb(inb(MASTER_8259_PORT) & (~(1<<(irq_num))), MASTER_8259_DATA);
+    }
 }
 
 /* Disable (mask) the specified IRQ */
 void disable_irq(uint32_t irq_num) {
-    if (irq_num >= 8)
+    if (irq_num >= 8){
+        // enable slave PIC connected to port 2
+        outb(inb(MASTER_8259_PORT) | (1<<(2)), MASTER_8259_PORT);
         outb(inb(SLAVE_8259_PORT) | (1<<(irq_num - 8)), SLAVE_8259_DATA);
-    else
+    } else {
         outb(inb(MASTER_8259_PORT) | (1<<(irq_num)), MASTER_8259_PORT);
+    }
 }
 
 /* Send end-of-interrupt signal for the specified IRQ */
 void send_eoi(uint32_t irq_num) {
-    if (irq_num >= 8)
-        outb(EOI, SLAVE_8259_PORT);
-    else
+    if (irq_num >= 8){
+        outb(EOI|2, MASTER_8259_PORT);
+        outb(EOI|(irq_num-8), SLAVE_8259_PORT);
+    } else {
+         outb(EOI|irq_num, MASTER_8259_PORT);
         outb(EOI, MASTER_8259_PORT);
+    }
 }

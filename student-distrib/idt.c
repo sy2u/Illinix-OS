@@ -11,7 +11,7 @@ void init_idt(){
     for(i = 0; i < NUM_EXC; i++){
         idt[i].dpl = 0;
         idt[i].present = 1;
-        idt[i].gate_type = 0xF;
+        idt[i].gate_type = 0xE; // use interrupt gate for simplicity
         idt[i].seg_selector = KERNEL_CS;
     }
     // init interrupts
@@ -25,7 +25,7 @@ void init_idt(){
     for(i = 0; i < NUM_SYS; i++){
         idt[SYS_BASE + i].dpl = 3;
         idt[SYS_BASE + i].present = 1;
-        idt[SYS_BASE + i].gate_type = 0xF;
+        idt[SYS_BASE + i].gate_type = 0xE;
         idt[SYS_BASE + i].seg_selector = KERNEL_CS;
     }
     
@@ -51,6 +51,7 @@ void init_idt(){
     SET_IDT_ENTRY(idt[18], exc_0x12);
     SET_IDT_ENTRY(idt[19], exc_0x13);
     SET_IDT_ENTRY(idt[0x80], system_call);
+    SET_IDT_ENTRY(idt[0x28], rtc_hdl);
 }
 
 

@@ -17,10 +17,6 @@ static inline void assertion_failure(){
 	asm volatile("int $15");
 }
 
-static inline void assertion_syscall(){
-	asm volatile("int $0x80");
-}
-
 /* Checkpoint 1 tests */
 
 /* IDT Test - Example
@@ -49,9 +45,17 @@ int idt_test(){
 }
 
 // add more tests here
-void div_err() {
+void test_div_err() {
 	int a = 0, b = 1;
 	b= b/a;
+}
+
+void test_syscall(){
+	asm volatile("int $0x80");
+}
+
+void test_rtc(){
+	rtc_set_freq();
 }
 
 /* Checkpoint 2 tests */
@@ -62,11 +66,8 @@ void div_err() {
 
 /* Test suite entry point */
 void launch_tests(){
-	// TEST_OUTPUT("idt_test", idt_test());
-	// multi_exception_test(1);
+	TEST_OUTPUT("idt_test", idt_test());
 	// launch your tests here
-	// asm volatile("int 0x80");
-	// assertion_failure();
-	// assertion_syscall();
-	div_err();
+	// test_syscall();
+	test_div_err();
 }
