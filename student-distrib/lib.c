@@ -3,12 +3,12 @@
 
 #include "lib.h"
 
-static int attrib_change = 0;
+static int back_color = 0;
 
 #define VIDEO       0xB8000
 #define NUM_COLS    80
 #define NUM_ROWS    25
-#define ATTRIB      0x7 + attrib_change
+#define ATTRIB      0x07 + back_color;
 
 static int screen_x;
 static int screen_y;
@@ -31,7 +31,7 @@ void clear(void) {
  * Return Value: none
  * Function: blues video memory by offsetting ATTRIB */
 void blue(void) {
-    attrib_change = 3;
+    back_color = 0x10;  // set high 4 bit in ATTRIB byte for background color, 0x1 stands for blue
 }
 
 /* Standard printf().

@@ -50,14 +50,7 @@ void test_div_err() {
 	int a = 0, b = 1;
 	b= b/a;
 }
-
-void test_syscall(){
-	asm volatile("int $0x80");
-}
-
-void test_rtc(){
-	//rtc_set_freq();
-}
+void test_syscall(){ asm volatile("int $0x80"); }
 
 /* Checkpoint 2 tests */
 /* Checkpoint 3 tests */
@@ -67,8 +60,9 @@ void test_rtc(){
 
 /* Test suite entry point */
 void launch_tests(){
-	TEST_OUTPUT("idt_test", idt_test());
+	// TEST_OUTPUT("idt_test", idt_test());
 	// launch your tests here
+	test_div_err();
+	// test_interrupts();
 	// test_syscall();
-	// test_div_err();
 }

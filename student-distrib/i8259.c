@@ -12,7 +12,11 @@ uint8_t slave_mask;  /* IRQs 8-15 */
 
 /* Initialize the 8259 PIC */
 void i8259_init(void) {
-    // uint8_t a1, a2;
+    uint8_t a1, a2;
+
+    // store original mask of both PIC
+    a1 = inb(MASTER_8259_PORT);
+    a2 = inb(SLAVE_8259_PORT);
 
     // mask out all the interrupts
     outb(ALL_MASK, SLAVE_8259_DATA);
@@ -29,6 +33,10 @@ void i8259_init(void) {
     outb(ICW2_SLAVE, SLAVE_8259_DATA);
     outb(ICW3_SLAVE, SLAVE_8259_DATA);
     outb(ICW4, SLAVE_8259_DATA);
+
+    // restore original mask of both PIC
+    outb(a1, MASTER_8259_PORT);
+    outb(a2, MASTER_8259_PORT);
 
 }
 

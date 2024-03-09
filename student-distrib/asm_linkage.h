@@ -25,11 +25,10 @@ extern void SIMD_FP(void);
 
 /* interrupt handlers */
 extern void rtc_lnk(void);
+extern void kb_lnk(void);  
 
 /* system call handlers */
 extern void sys_lnk(void);
 
-/* keyboard handlers */
-extern void kb_lnk(void);
 
 #endif /*_ASM_LINKAGE_H*/

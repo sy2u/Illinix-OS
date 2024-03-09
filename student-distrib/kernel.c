@@ -138,7 +138,7 @@ void entry(unsigned long magic, unsigned long addr) {
         ltr(KERNEL_TSS);
     }
 
-    // cli();
+    cli();
 
     /* init IDT */
     init_idt();
@@ -149,7 +149,6 @@ void entry(unsigned long magic, unsigned long addr) {
     /* Initialize devices, memory, filesystem, enable device interrupts on the
      * PIC, any other initialization stuff... */
     rtc_init();
-
     keyboard_init();
 
     /* Enable interrupts */
@@ -157,11 +156,12 @@ void entry(unsigned long magic, unsigned long addr) {
      * IDT correctly otherwise QEMU will triple fault and simple close
      * without showing you any output */
     printf("Enabling Interrupts\n");
-    // sti();
+    sti();
 
 #ifdef RUN_TESTS
     /* Run tests */
-    // launch_tests();
+    printf("Launch tests.\n");
+    launch_tests();
 #endif
     /* Execute the first program ("shell") ... */
 

@@ -64,41 +64,44 @@ void init_idt(){
     }
     
     // set exception handlers
-    SET_IDT_ENTRY(idt[0], divide_error);
-    SET_IDT_ENTRY(idt[1], intel_reserved);
-    SET_IDT_ENTRY(idt[2], nmi_int);
-    SET_IDT_ENTRY(idt[3], breakpoint);
-    SET_IDT_ENTRY(idt[4], overflow);
-    SET_IDT_ENTRY(idt[5], bound_range);
-    SET_IDT_ENTRY(idt[6], inval_opcode);
-    SET_IDT_ENTRY(idt[7], device_na);
-    SET_IDT_ENTRY(idt[8], double_fault);
-    SET_IDT_ENTRY(idt[9], coprocessor);
-    SET_IDT_ENTRY(idt[10], inval_tss);
-    SET_IDT_ENTRY(idt[11], segment_na);
-    SET_IDT_ENTRY(idt[12], segment_fault);
-    SET_IDT_ENTRY(idt[13], general_protect);
-    SET_IDT_ENTRY(idt[14], page_fault);
-    SET_IDT_ENTRY(idt[15], intel_reserved_2);
-    SET_IDT_ENTRY(idt[16], FPU_FP);
-    SET_IDT_ENTRY(idt[17], alignment);
-    SET_IDT_ENTRY(idt[18], machine);
-    SET_IDT_ENTRY(idt[19], SIMD_FP);
-    SET_IDT_ENTRY(idt[0x80], system_call);
+    SET_IDT_ENTRY(idt[0x00], divide_error);
+    SET_IDT_ENTRY(idt[0x01], intel_reserved);
+    SET_IDT_ENTRY(idt[0x02], nmi_int);
+    SET_IDT_ENTRY(idt[0x03], breakpoint);
+    SET_IDT_ENTRY(idt[0x04], overflow);
+    SET_IDT_ENTRY(idt[0x05], bound_range);
+    SET_IDT_ENTRY(idt[0x06], inval_opcode);
+    SET_IDT_ENTRY(idt[0x07], device_na);
+    SET_IDT_ENTRY(idt[0x08], double_fault);
+    SET_IDT_ENTRY(idt[0x09], coprocessor);
+    SET_IDT_ENTRY(idt[0x0A], inval_tss);
+    SET_IDT_ENTRY(idt[0x0B], segment_na);
+    SET_IDT_ENTRY(idt[0x0C], segment_fault);
+    SET_IDT_ENTRY(idt[0x0D], general_protect);
+    SET_IDT_ENTRY(idt[0x0E], page_fault);
+    SET_IDT_ENTRY(idt[0x0F], intel_reserved_2);
+    SET_IDT_ENTRY(idt[0x10], FPU_FP);
+    SET_IDT_ENTRY(idt[0x11], alignment);
+    SET_IDT_ENTRY(idt[0x12], machine);
+    SET_IDT_ENTRY(idt[0x13], SIMD_FP);
+    // set interrupt handlers
+    SET_IDT_ENTRY(idt[0x21], kb_lnk);
     SET_IDT_ENTRY(idt[0x28], rtc_lnk);
+    // set system call handlers
+    SET_IDT_ENTRY(idt[0x80], sys_lnk);
 }
 
-void system_call(){  printf("System call.\n"); while(1);}
+void system_call(){  printf("System call.\n");  while(1);}
 
 /** exception_handler
  * @brief 
 */
 void exception_handler(uint32_t index, uint32_t EFLAG, struct x86_registers regs){
-    blue();    //clear the screen
-    clear();
+    blue();
+    clear(); //clear the screen
     printf("\n\n\n\n"); //adding spacing to make it appear at the top
-    printf("u died skill issue\n");
-    printf("reasoning: %s", exceptions[index]);
+    printf(" you died skill issue\n");
+    printf("\nreasoning: %s\n", exceptions[index]);
     printf("\nprinting out regs\n");
     printf("EAX: %u\n", regs.eax);
     printf("EBX: %u\n", regs.ebx);
