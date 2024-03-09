@@ -9,8 +9,13 @@
 uint8_t master_mask; /* IRQs 0-7  */
 uint8_t slave_mask;  /* IRQs 8-15 */
 
-
-/* Initialize the 8259 PIC */
+/* i8259_init
+ * Description: Initialize the 8259 PIC
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Modify PIC registers
+ * Return Value: None
+ */
 void i8259_init(void) {
     uint8_t a1, a2;
 
@@ -42,9 +47,15 @@ void i8259_init(void) {
 
 }
 
-/* Enable (unmask) the specified IRQ */
+/* enable_irq
+ * Description: Enable (unmask) the specified IRQ
+ * Inputs: irq_num
+ * Outputs: None
+ * Side Effects: Modify PIC masking registers
+ * Return Value: None
+ */
 void enable_irq(uint32_t irq_num) {
-    if((irq_num < 0)|(irq_num > MAX_PORT_IDX)){ return; }
+    if((irq_num < 0)||(irq_num > MAX_PORT_IDX)){ return; }
     if (irq_num >= MASTER_PORT_NUM){
         if(slave_mask==ALL_MASK){   // for the first irq on slave pic, enable irq2
             master_mask &= ~(1<<SLAVE_CAS_PORT);
@@ -58,9 +69,15 @@ void enable_irq(uint32_t irq_num) {
     }
 }
 
-/* Disable (mask) the specified IRQ */
+/* disable_irq
+ * Description: Disable (mask) the specified IRQ
+ * Inputs: irq_num
+ * Outputs: None
+ * Side Effects: Modify PIC masking registers
+ * Return Value: None
+ */
 void disable_irq(uint32_t irq_num) {
-    if((irq_num < 0)|(irq_num > MAX_PORT_IDX)){ return; }
+    if((irq_num < 0)||(irq_num > MAX_PORT_IDX)){ return; }
     if (irq_num >= MASTER_PORT_NUM){
         slave_mask |= (1<<(irq_num - MASTER_PORT_NUM));
         outb(slave_mask, SLAVE_8259_DATA);
@@ -74,9 +91,15 @@ void disable_irq(uint32_t irq_num) {
     }
 }
 
-/* Send end-of-interrupt signal for the specified IRQ */
+/* send_eoi
+ * Description: Send end-of-interrupt signal for the specified IRQ
+ * Inputs: irq_num
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: None
+ */
 void send_eoi(uint32_t irq_num) {
-    if((irq_num < 0)|(irq_num > MAX_PORT_IDX)){ return; }
+    if((irq_num < 0)||(irq_num > MAX_PORT_IDX)){ return; }
     if (irq_num >= MASTER_PORT_NUM){
         outb((EOI|SLAVE_CAS_PORT), MASTER_8259_PORT);
         outb((EOI|(irq_num-MASTER_PORT_NUM)), SLAVE_8259_PORT);

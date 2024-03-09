@@ -6,15 +6,19 @@
 - boot.S: lgdt gdt_desc_ptr  
 - x86_desc.c: creat struct gdt_desc_ptr (Limit|BasePtr)
 - [ ] **Init IDT**  
-[+Assembly Linkage written, all handlers written, only divide by 0 tested though+]  
-- Descriptor: use Interrupt gate for all entries for simplicity  
-- Exception Handler: didn't use cli(), cause INT gate would  disable interrupt  
-- Blue Screen: lib.c: set High 4 bit (0x1 for blue) in attribute byte for VGA Text Mode Vedio (refer to mp1 document).
-- [ ] **Init PIC**  
-[+Not sure if this can work, rtc not working+]  
+[+only divide by 0 tested, more tests need to be added+]  
+- idt.c: IDT initialization, exception handlers and system call handler  
+    - Descriptor: use Interrupt gate for all entries for simplicity  
+    - Exception Handler: didn't use cli(), cause INT gate would disable interrupt  
+- asm_linkage.S: assembly linakges for all handlers
+    - Macro used for simplicity, interrupt and system call share the same linkage
+- lib.c: Enable Exception Blue Screen, set High 4 bit (0x1 for blue) in attribute byte for VGA Text Mode Vedio (refer to mp1 document)  
+- [x] **Init PIC**  
+[-Solved 0x0D Genreal Protection Exception by disable interrupts at the end of init-]
 - i8259.c: Follow [osdev_8259PIC](https://wiki.osdev.org/8259_PIC)
-    - Add master port setting for irq_num > 8
-    - Add senity check (make sure 0<=irq_num<=15)
+    - Add master port setting for irq_num>8
+    - Add senity check, make sure 0<=irq_num<=15
+    - Add slave PIC CAS port check, for first slave PIC port enabled and last slave PIC port disabled
     - Edit EOI format (0x60|irq_port_num)
-- [ ] **Init RTC**
-
+- [x] **Init RTC**
+- rtc.c: Initialization and handler, test_interrupt used for checkpoint 1

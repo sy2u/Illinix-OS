@@ -73,5 +73,5 @@ exception_link(SIMD_FP, SIMD_FP_ERROR_CODE);
 
 /* interrupt call wrappers */
 int_sys_link(rtc_lnk, rtc_hdl);
-int_sys_link(sys_lnk, system_call);
+int_sys_link(sys_lnk, syscall_hdl);
 int_sys_link(kb_lnk, keyboard_handler);

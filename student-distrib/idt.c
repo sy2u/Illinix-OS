@@ -1,6 +1,12 @@
 #include "idt.h"
 
-// init descriptor
+/* init_idt
+ * Description: Initialize IDT descriptors, set bits and insert handlers
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Modify IDT entries
+ * Return Value: None
+ */
 void init_idt(){
     int i;
     for(i = 0; i < NUM_VEC; i++){
@@ -66,11 +72,22 @@ void init_idt(){
     SET_IDT_ENTRY(idt[0x80], sys_lnk);
 }
 
-void system_call(){  printf("System call.\n");  while(1);}
+/* syscall_hdl
+ * Description: System call handler
+ * Inputs: None
+ * Outputs: Print system call to screen
+ * Side Effects: None
+ * Return Value: None
+ */
+void syscall_hdl(){  printf("System call.\n");  while(1);}
 
-/** exception_handler
- * @brief 
-*/
+/* exception_handler
+ * Description: Exception common handler for 0x00-0x13
+ * Inputs: Exception index, EFLAGS, Registers
+ * Outputs: Print exception type and register infos to screen
+ * Side Effects: None
+ * Return Value: None
+ */
 void exception_handler(uint32_t index, uint32_t EFLAG, struct x86_registers regs){
     blue();
     clear(); //clear the screen

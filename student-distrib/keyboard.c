@@ -24,8 +24,11 @@ void keyboard_init(void) {
 void keyboard_handler(void) {
     uint32_t input = inb(PS2_DATA);
     if (input < 0 || input > NUM_SCAN) {
+        send_eoi(KB_IRQ);
+        sti();
         return;
     }
     printf("%c", scan_code_tab[input][0]);
     send_eoi(KB_IRQ);
+    sti();
 }

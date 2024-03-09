@@ -1,8 +1,16 @@
+/* rtc.c - Functions to interact with the real timing clock */
 #include "rtc.h"
 
 // global variable
 uint32_t rtc_counter;
 
+/* rtc_init
+ * Description: Initialize RTC, enable IRQ8 and enable PIC port
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Modify RTC registers, PIC mask Register
+ * Return Value: None
+ */
 void rtc_init(){
     unsigned char prev;
     // enable irq 8
@@ -14,6 +22,14 @@ void rtc_init(){
     enable_irq(RTC_IRQ);
 }
 
+/* rtc_set_freq
+ * Description: Set rtc to highest frequency, output custom frequency interrupt
+ *              prepared for later virtualization, unused in checkpoint 1
+ * Inputs: frequency
+ * Outputs: RTC interrupt
+ * Side Effects: 
+ * Return Value: None
+ */
 void rtc_set_freq(uint32_t freq){
     // set RTC to maximum frequency 32768Hz
     unsigned char prev;
@@ -26,6 +42,13 @@ void rtc_set_freq(uint32_t freq){
     rtc_counter = RTC_MAX_FREQ / freq;
 }
 
+/* rtc_hdl
+ * Description: RTC handler, to be wrapped in linkage and inserted in IDT
+ * Inputs: None
+ * Outputs: Screen flash with random chars
+ * Side Effects: Writing VRAM
+ * Return Value: None
+ */
 void rtc_hdl(){
     // checkpoint 1 test
     test_interrupts();

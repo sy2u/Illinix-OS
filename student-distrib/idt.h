@@ -13,9 +13,6 @@
 /* idt initialization */
 void init_idt();
 
-/* define various idt functions*/
-void system_call();
-
 /* store regsters in the form of a struct*/
 struct  x86_registers {
     // General-purpose registers
@@ -29,6 +26,8 @@ struct  x86_registers {
     uint32_t esp;
 } __attribute__((packed));
 
+/* define various idt functions*/
+void syscall_hdl();
 //need an assembly linkage to store registers, flags, and the cause
 static char *exceptions[];
 void exception_handler(uint32_t index, uint32_t EFLAG, struct x86_registers regs);
