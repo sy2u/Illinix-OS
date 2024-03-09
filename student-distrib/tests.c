@@ -55,7 +55,7 @@ void test_syscall(){
 }
 
 void test_rtc(){
-	rtc_set_freq();
+	//rtc_set_freq();
 }
 
 /* Checkpoint 2 tests */

@@ -5,11 +5,10 @@
 - [x] **Init GDT**  
 boot.S: lgdt gdt_desc_ptr  
 x86_desc.c: creat struct gdt_desc_ptr (Limit|BasePtr)
-- [ ] **Init IDT**  
-[+Can work without asm linkage, one exception test at a time+]  
+- [x] **Init IDT**  
+[Assembly Linkage written, all handlers written, only divide by 0 tested though]  
 Descriptor: use Interrupt gate for all entries for simplicity  
-Exception Handler: didn't use cli(), cause INT gate would  disable interrupts  
-Assembly Linkage
+Exception Handler: didn't use cli(), cause INT gate would  disable 
 - [ ] **Init PIC**  
 [+Should work, waiting for finishing IDT to test+]  
 i8259.c: Follow [osdev_8259PIC](https://wiki.osdev.org/8259_PIC)
