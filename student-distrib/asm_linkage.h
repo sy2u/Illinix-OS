@@ -29,4 +29,7 @@ extern void rtc_lnk(void);
 /* system call handlers */
 extern void sys_lnk(void);
 
+/* keyboard handlers */
+extern void kb_lnk(void);
+
 #endif /*_ASM_LINKAGE_H*/

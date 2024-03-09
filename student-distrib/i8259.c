@@ -12,7 +12,7 @@ uint8_t slave_mask;  /* IRQs 8-15 */
 
 /* Initialize the 8259 PIC */
 void i8259_init(void) {
-    uint8_t a1, a2;
+    // uint8_t a1, a2;
 
     // mask out all the interrupts
     outb(ALL_MASK, SLAVE_8259_DATA);
