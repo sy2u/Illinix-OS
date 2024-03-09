@@ -10,6 +10,7 @@ void rtc_init(){
     prev = inb(REG_DATA);   // save current reg B value
     outb(REG_B, REG_PORT);
     outb(prev | MASK_BIT_6, REG_DATA);  // enable 6th bit
+    enable_irq(SLAVE_PIC_PORT);
     enable_irq(RTC_IRQ);
 }
 
