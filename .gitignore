@@ -20,6 +20,10 @@
 # SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS."
 #
 
+student-distrib/bootimg
+student-distrib/mp3.img
+*.dep
+
 # C - https://github.com/github/gitignore/blob/master/C.gitignore
 # Prerequisites
 *.d
