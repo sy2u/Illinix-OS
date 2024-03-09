@@ -11,8 +11,8 @@
 /* Ports that each PIC sits on */
 #define MASTER_8259_PORT    0x20
 #define SLAVE_8259_PORT     0xA0
-#define MASTER_8259_DATA    MASTER_8259_PORT + 1
-#define SLAVE_8259_DATA     SLAVE_8259_PORT + 1
+#define MASTER_8259_DATA    (MASTER_8259_PORT + 1)
+#define SLAVE_8259_DATA     (SLAVE_8259_PORT + 1)
 
 /* Initialization control words to init each PIC.
  * See the Intel manuals for details on the meaning
@@ -29,8 +29,8 @@
  * to declare the interrupt finished */
 #define EOI                 0x60
 #define ALL_MASK            0xFF
-#define SLAVE_PIC_PORT      0x02
-#define MAX_PORT_NUM        16
+#define SLAVE_CAS_PORT      0x02
+#define MAX_PORT_IDX        15
 #define MASTER_PORT_NUM     8
 
 /* Externally-visible functions */

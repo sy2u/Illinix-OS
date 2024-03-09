@@ -14,7 +14,7 @@ extern void rtc_set_freq(uint32_t freq);
 /* Control Registers and Ports */
 #define REG_A           0x8A
 #define REG_B           0x8B
-#define REG_C           0x8C
+#define REG_C           0x0C
 #define REG_PORT        0x70
 #define REG_DATA        0x71
 #define MASK_BIT_6      0x40

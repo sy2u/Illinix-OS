@@ -12,8 +12,6 @@
 
 /* idt initialization */
 void init_idt();
-// /* hepler function for idt gate descriptors*/
-// void init_idt_desc(uint16_t seg_selector, unsigned char gate_type, uint32_t dpl, uint32_t present, idt_desc_t* idt_desc_struct);
 
 /* define various idt functions*/
 void system_call();
@@ -32,4 +30,5 @@ struct  x86_registers {
 } __attribute__((packed));
 
 //need an assembly linkage to store registers, flags, and the cause
+static char *exceptions[];
 void exception_handler(uint32_t index, uint32_t EFLAG, struct x86_registers regs);

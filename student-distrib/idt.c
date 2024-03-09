@@ -1,30 +1,5 @@
 #include "idt.h"
 
-//storing the reasoning strings
-static char *exceptions[] = {
-        "Exception 0x00 Divide Error is raised.",
-        "Exception 0x01 Intel Reserved is raised.",
-        "Exception 0x02 NMI Interrupt is raised.",
-        "Exception 0x03 Breakpoint is raised.",
-        "Exception 0x04 Overflow is raised.",
-        "Exception 0x05 BOUND Range Exceeded is raised.",
-        "Exception 0x06 Invalid Opcode is raised.",
-        "Exception 0x07 Device Not Available is raised.",
-        "Exception 0x08 Double Fault is raised.",
-        "Exception 0x09 Coprocessor Segment Overrun is raised.",
-        "Exception 0x0A Invalid TSS is raised.",
-        "Exception 0x0B Segment Not Present is raised.",
-        "Exception 0x0C Stack-Segment Fault is raised.",
-        "Exception 0x0D General Protection is raised.",
-        "Exception 0x0E Page Fault is raised.",
-        "Exception 0x0F Intel Reserved is raised.",
-        "Exception 0x10 x87 FPU Floating-Point Error is raised.",
-        "Exception 0x11 Alignment Check is raised.",
-        "Exception 0x12 Machine Check is raised.",
-        "Exception 0x13 SIMD Floating-Point is raised."
-};
-
-
 // init descriptor
 void init_idt(){
     int i;
@@ -115,3 +90,27 @@ void exception_handler(uint32_t index, uint32_t EFLAG, struct x86_registers regs
     printf("EFLAGS: %u", EFLAG);
     while(1);
 }
+
+//storing the reasoning strings
+static char *exceptions[] = {
+        "Exception 0x00 Divide Error is raised.",
+        "Exception 0x01 Intel Reserved is raised.",
+        "Exception 0x02 NMI Interrupt is raised.",
+        "Exception 0x03 Breakpoint is raised.",
+        "Exception 0x04 Overflow is raised.",
+        "Exception 0x05 BOUND Range Exceeded is raised.",
+        "Exception 0x06 Invalid Opcode is raised.",
+        "Exception 0x07 Device Not Available is raised.",
+        "Exception 0x08 Double Fault is raised.",
+        "Exception 0x09 Coprocessor Segment Overrun is raised.",
+        "Exception 0x0A Invalid TSS is raised.",
+        "Exception 0x0B Segment Not Present is raised.",
+        "Exception 0x0C Stack-Segment Fault is raised.",
+        "Exception 0x0D General Protection is raised.",
+        "Exception 0x0E Page Fault is raised.",
+        "Exception 0x0F Intel Reserved is raised.",
+        "Exception 0x10 x87 FPU Floating-Point Error is raised.",
+        "Exception 0x11 Alignment Check is raised.",
+        "Exception 0x12 Machine Check is raised.",
+        "Exception 0x13 SIMD Floating-Point is raised."
+};

@@ -62,7 +62,7 @@ void test_syscall(){ asm volatile("int $0x80"); }
 void launch_tests(){
 	// TEST_OUTPUT("idt_test", idt_test());
 	// launch your tests here
-	test_div_err();
+	// test_div_err();
 	// test_interrupts();
 	// test_syscall();
 }
