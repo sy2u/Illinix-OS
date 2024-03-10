@@ -57,7 +57,7 @@ void rtc_set_freq(uint32_t freq){
  */
 void rtc_hdl(){
     // checkpoint 1 test
-    // test_interrupts();
+    test_interrupts();
     // make sure keep receiving interrupts
     outb(REG_C, REG_PORT);  // select reg C
     inb(REG_DATA);          // throw content
