@@ -17,8 +17,8 @@
 #define PS2_DATA    (0x60)
 #define NUM_SCAN    58
 
-void keyboard_init(void);
+extern void keyboard_init(void);
 
-void keyboard_handler(void);
+extern void keyboard_handler(void);
 
 #endif
