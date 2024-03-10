@@ -14,11 +14,16 @@
     - Macro used for simplicity, interrupt and system call share the same linkage
 - lib.c: Enable Exception Blue Screen, set High 4 bit (0x1 for blue) in attribute byte for VGA Text Mode Vedio (refer to mp1 document)  
 - [x] **Init PIC**  
-[-Solved 0x0D Genreal Protection Exception by disable interrupts at the end of init-]
 - i8259.c: Follow [osdev_8259PIC](https://wiki.osdev.org/8259_PIC)
     - Add master port setting for irq_num>8
     - Add senity check, make sure 0<=irq_num<=15
     - Add slave PIC CAS port check, for first slave PIC port enabled and last slave PIC port disabled
     - Edit EOI format (0x60|irq_port_num)
-- [x] **Init RTC**
+- [ ] **Init RTC**  
+[-0x0D exception show up again. Have no idea why.-]
 - rtc.c: Initialization and handler, test_interrupt used for checkpoint 1
+- [ ] **Init Keyboard**
+- [x] **Init Paging**  
+[+Paging is working, confirmed by info mem in qemu condole+]
+- paging.c: Edit PDE and PTE for first 4kB and first 4MB
+- setup_paging.S: Setting cr0, cr3, cr4 to enable paging, 4MB page and TLB flash.
