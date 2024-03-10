@@ -18,6 +18,12 @@ void rtc_init(){
     prev = inb(REG_DATA);   // save current reg B value
     outb(REG_B, REG_PORT);
     outb(prev | MASK_BIT_6, REG_DATA);  // enable 6th bit
+    // set frequency
+    outb(REG_A, REG_PORT);  // select reg A, disable NMI
+    prev = inb(REG_DATA);
+    outb(REG_A, REG_PORT);	
+    // write only our rate to A, rate is the bottom 4 bits
+    outb((prev & MAST_LOW_4) | 0x0F, REG_DATA); 
     // enable pic ports
     enable_irq(RTC_IRQ);
 }

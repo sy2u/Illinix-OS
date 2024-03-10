@@ -148,19 +148,19 @@ void entry(unsigned long magic, unsigned long addr) {
     paging_init();
 
     /* Init the PIC */
-    // i8259_init();
+    i8259_init();
 
-    // /* Initialize devices, memory, filesystem, enable device interrupts on the
-    //  * PIC, any other initialization stuff... */
-    // keyboard_init();
-    // rtc_init();
+    /* Initialize devices, memory, filesystem, enable device interrupts on the
+     * PIC, any other initialization stuff... */
+    keyboard_init();
+    rtc_init();
 
-    // /* Enable interrupts */
-    // /* Do not enable the following until after you have set up your
-    //  * IDT correctly otherwise QEMU will triple fault and simple close
-    //  * without showing you any output */
-    // printf("Enabling Interrupts\n");
-    // sti();
+    /* Enable interrupts */
+    /* Do not enable the following until after you have set up your
+     * IDT correctly otherwise QEMU will triple fault and simple close
+     * without showing you any output */
+    printf("Enabling Interrupts\n");
+    sti();
 
 #ifdef RUN_TESTS
     /* Run tests */
