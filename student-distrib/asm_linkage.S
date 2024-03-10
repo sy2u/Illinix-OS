@@ -36,6 +36,18 @@
         IRET                                
 
 
+#define exception_link_err(function_name, vector)\
+    .GLOBL function_name                        ;\
+    function_name:                              ;\
+        PUSHAL                                  ;\
+        PUSHFL                                  ;\
+        PUSHL $vector                           ;\
+        CALL exception_handler                  ;\
+        ADDL $8, %esp                           ;\
+        POPFL                                   ;\
+        POPAL                                   ;\
+        IRET                                
+
 ;/* exception call wrappers */
 exception_link(divide_error, DIVIDE_ERROR_CODE);
 exception_link(intel_reserved, INTEL_RESERVE_CODE);
@@ -45,33 +57,35 @@ exception_link(overflow, OVERFLOW_CODE);
 exception_link(bound_range, BOUND_RANGE_CODE);
 exception_link(inval_opcode, INVALID_OPCODE_CODE);
 exception_link(device_na, DEVICE_NA_CODE);
-exception_link(double_fault, DOUBLE_FAULT_CODE);
+exception_link_err(double_fault, DOUBLE_FAULT_CODE);
 exception_link(coprocessor, COPROCESSOR_CODE);
-exception_link(inval_tss, INVAILD_TSS_CODE);
-exception_link(segment_na, SEGMENT_NA_CODE);
-exception_link(segment_fault, SEGMENT_FAULT_CODE);
-exception_link(general_protect, GENERAL_PROTECT_CODE);
-exception_link(page_fault, PAGE_FAULT_CODE);
+exception_link_err(inval_tss, INVAILD_TSS_CODE);
+exception_link_err(segment_na, SEGMENT_NA_CODE);
+exception_link_err(segment_fault, SEGMENT_FAULT_CODE);
+exception_link_err(general_protect, GENERAL_PROTECT_CODE);
+exception_link_err(page_fault, PAGE_FAULT_CODE);
 exception_link(intel_reserved_2, INTEL_RESERVE2_CODE);
 exception_link(FPU_FP, FPU_FP_ERROR_CODE);
-exception_link(alignment, ALIGNMENT_ERROR_CODE);
+exception_link_err(alignment, ALIGNMENT_ERROR_CODE);
 exception_link(machine, MACHINE_ERROR_CODE);
 exception_link(SIMD_FP, SIMD_FP_ERROR_CODE);
 
 
 
 /* Interrupt Handler and System Call Handler */
-#define int_sys_link(function_name, handler) \
-    .GLOBL function_name                    ;\
-    function_name:                          ;\
-        PUSHAL                              ;\
-        PUSHFL                              ;\
-        CALL handler                        ;\
-        POPFL                               ;\
-        POPAL                               ;\
+#define int_sys_link(function_name, handler, IRQ)    \
+    .GLOBL function_name                            ;\
+    function_name:                                  ;\
+        PUSHAL                                      ;\
+        PUSHFL                                      ;\
+        PUSHL $IRQ                                  ;\
+        CALL handler                                ;\
+        ADDL $4, %esp                               ;\
+        POPFL                                       ;\
+        POPAL                                       ;\
         IRET                                
 
 /* interrupt call wrappers */
-int_sys_link(rtc_lnk, rtc_hdl);
-int_sys_link(sys_lnk, syscall_hdl);
-int_sys_link(kb_lnk, keyboard_handler);
+int_sys_link(rtc_lnk, rtc_hdl, 0x28);
+int_sys_link(sys_lnk, syscall_hdl, 0x80);
+int_sys_link(kb_lnk, keyboard_handler, 0x21);
