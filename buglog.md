@@ -1,9 +1,9 @@
 # BUGLOG
 ## Checkpoint 1
 ### SQUASHED
-- IDT error handlers: romanl2
+- IDT error handlers: romanl2  
 our error screen "green screen" used to start printing at the bottom of the screen. I changed this by printing extra newlines at top of the exception handler.
-- Access invalid page: siyingy3
+- Access invalid page: siyingy3  
 After confirming all PDE and PTE are set correctly, paging still can't be enabled, and GDB outputs "cannot access memory at 0x400052". Solved by moving page_directory and page_table and set them as global variable. They were intially declared as local variable.
-- String printing Page Fault
+- String printing Page Fault: siyingy3  
 When 0x0D General Protection Exception is triggered, the screen instead would be printed as 0x0E Page Fault. This is caused by putc not update screen_y when input char is '\n', which makes screen_y>NUM_ROWS. Fixed by adding `screen_y = (screen_y + (screen_x / NUM_COLS)) % NUM_ROWS;` to this condition.
