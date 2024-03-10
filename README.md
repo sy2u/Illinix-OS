@@ -24,6 +24,6 @@
 - rtc.c: Initialization and handler, test_interrupt used for checkpoint 1
 - [ ] **Init Keyboard**
 - [x] **Init Paging**  
-[+Paging is working, confirmed by info mem in qemu condole+]
+[+Paging is working, confirmed by info mem in qemu console+]
 - paging.c: Edit PDE and PTE for first 4kB and first 4MB
 - setup_paging.S: Setting cr0, cr3, cr4 to enable paging, 4MB page and TLB flash.
