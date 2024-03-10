@@ -8,6 +8,7 @@
 /* Interrupt masks to determine which interrupts are enabled and disabled */
 uint8_t master_mask; /* IRQs 0-7  */
 uint8_t slave_mask;  /* IRQs 8-15 */
+uint8_t a1, a2;
 
 /* i8259_init
  * Description: Initialize the 8259 PIC
@@ -17,17 +18,16 @@ uint8_t slave_mask;  /* IRQs 8-15 */
  * Return Value: None
  */
 void i8259_init(void) {
-    uint8_t a1, a2;
 
-    // store original mask of both PIC
-    a1 = inb(MASTER_8259_PORT);
-    a2 = inb(SLAVE_8259_PORT);
-    
     // mask out all the interrupts
     master_mask = ALL_MASK;
     slave_mask = ALL_MASK;
     outb(slave_mask, SLAVE_8259_DATA);
     outb(master_mask, MASTER_8259_DATA);
+
+    // store original mask of both PIC
+    // a1 = inb(MASTER_8259_PORT);
+    // a2 = inb(SLAVE_8259_PORT);
 
     // setting master PIC
     outb(ICW1,          MASTER_8259_PORT);  // select
@@ -42,11 +42,11 @@ void i8259_init(void) {
     outb(ICW4,          SLAVE_8259_DATA);
     
     // restore original mask of both PIC
-    outb(a1, MASTER_8259_PORT);
-    outb(a2, SLAVE_8259_PORT);
+    outb(a1, SLAVE_8259_DATA);
+    outb(a2, SLAVE_8259_DATA);
 
-    int i;
-    for(i = 0; i < 16; i++){ disable_irq(i); }
+    // int i;
+    // for(i = 0; i < 16; i++){ disable_irq(i); }
 }
 
 /* enable_irq
