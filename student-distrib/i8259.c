@@ -23,6 +23,12 @@ void i8259_init(void) {
     a1 = inb(MASTER_8259_PORT);
     a2 = inb(SLAVE_8259_PORT);
     
+    // mask out all the interrupts
+    master_mask = ALL_MASK;
+    slave_mask = ALL_MASK;
+    outb(slave_mask, SLAVE_8259_DATA);
+    outb(master_mask, MASTER_8259_DATA);
+
     // setting master PIC
     outb(ICW1,          MASTER_8259_PORT);  // select
     outb(ICW2_MASTER,   MASTER_8259_DATA);  // mapping
@@ -39,11 +45,8 @@ void i8259_init(void) {
     outb(a1, MASTER_8259_PORT);
     outb(a2, SLAVE_8259_PORT);
 
-    // mask out all the interrupts
-    master_mask = ALL_MASK;
-    slave_mask = ALL_MASK;
-    outb(slave_mask, SLAVE_8259_DATA);
-    outb(master_mask, MASTER_8259_DATA);
+    int i;
+    for(i = 0; i < 16; i++){ disable_irq(i); }
 }
 
 /* enable_irq

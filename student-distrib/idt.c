@@ -40,7 +40,7 @@ void init_idt(){
         idt[SYS_BASE + i].size = 1;
         idt[SYS_BASE + i].reserved1 = 1;
         idt[SYS_BASE + i].reserved2 = 1;
-        idt[SYS_BASE + i].reserved3 = 0;
+        idt[SYS_BASE + i].reserved3 = 1;
         idt[SYS_BASE + i].seg_selector = KERNEL_CS;
     }
     
