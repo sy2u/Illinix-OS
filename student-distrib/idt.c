@@ -92,7 +92,7 @@ void exception_handler(uint32_t index, uint32_t EFLAG, struct x86_registers regs
     blue();
     clear(); //clear the screen
     printf("\n\n\n\n"); //adding spacing to make it appear at the top
-    printf(" you died skill issue\n");
+    printf("you died skill issue\n");
     printf("\nreasoning: %s\n", exceptions[index]);
     printf("\nprinting out regs\n");
     printf("EAX: %u\n", regs.eax);

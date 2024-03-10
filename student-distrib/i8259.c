@@ -22,7 +22,7 @@ void i8259_init(void) {
     // store original mask of both PIC
     a1 = inb(MASTER_8259_PORT);
     a2 = inb(SLAVE_8259_PORT);
-
+    
     // setting master PIC
     outb(ICW1,          MASTER_8259_PORT);  // select
     outb(ICW2_MASTER,   MASTER_8259_DATA);  // mapping
@@ -34,7 +34,7 @@ void i8259_init(void) {
     outb(ICW2_SLAVE,    SLAVE_8259_DATA);
     outb(ICW3_SLAVE,    SLAVE_8259_DATA);
     outb(ICW4,          SLAVE_8259_DATA);
-
+    
     // restore original mask of both PIC
     outb(a1, MASTER_8259_PORT);
     outb(a2, SLAVE_8259_PORT);
@@ -44,7 +44,6 @@ void i8259_init(void) {
     slave_mask = ALL_MASK;
     outb(slave_mask, SLAVE_8259_DATA);
     outb(master_mask, MASTER_8259_DATA);
-
 }
 
 /* enable_irq
