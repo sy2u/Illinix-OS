@@ -1,6 +1,6 @@
 #include "keyboard.h"
 
-
+// scan code table for look up
 char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@'}, 
                                     {'3', '#'}, {'4', '$'}, {'5', '%'}, {'6', '^'},
                                     {'7', '&'}, {'8', '*'}, {'9', '('}, {'0', ')'},
@@ -16,11 +16,25 @@ char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@
                                     {'b', 'B'}, {'n', 'N'}, {'m', 'M'}, {',', '<'}, 
                                     {'.', '>'}, {'/', '?'}, {0x0, 0x0}, {0x0, 0x0}, 
                                     {0x0, 0x0}, {' ', ' '}};
-            
+/* keyboard_init
+ * Description: Initialize keyboard, enable IRQ1
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Modify PIC mask
+ * Return Value: None
+ */     
 void keyboard_init(void) {
     enable_irq(KB_IRQ);
 }
 
+/* keyboard_handler
+ * Description: Handle keyboard interrupts and print out character. 
+ *              Currently support all alphabet and numbers
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: None
+ */
 void keyboard_handler(void) {
     uint32_t input = inb(PS2_DATA);
     if (input < 0 || input > NUM_SCAN || scan_code_tab[input][0] == 0) {

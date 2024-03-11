@@ -24,6 +24,7 @@
 - [x] **Init RTC**  
 - rtc.c: Initialization and handler, test_interrupt used for checkpoint 1
 - [x] **Init Keyboard**
+- keyboard.c: Initialization and handler, handler currently can handle all characters for checkpoint 1
 - [x] **Init Paging**  
 - paging.c: Edit PDE and PTE for first 4kB and first 4MB
 - setup_paging.S: Setting cr0, cr3, cr4 to enable paging, 4MB page and TLB flash.
