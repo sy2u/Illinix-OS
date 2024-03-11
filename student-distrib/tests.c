@@ -54,11 +54,9 @@ void test_div_err() {
 void test_syscall(){ asm volatile("int $0x80"); }
 
 void test_accessible_memory() {
-    // Example: Reading from an address within the first 4MB that is present
     uint32_t* video_memory = (uint32_t*)0xB8000; // Common video memory address
     *video_memory = 0xFFFFFFFF; // Attempt to write to video memory
 
-    // Example: Reading from an address within the 4MB to 8MB range
     uint32_t* mapped_memory = (uint32_t*)0x401000; // Just beyond 4MB
     *mapped_memory = 0x12345678; // Attempt to write
 
@@ -68,8 +66,7 @@ void test_accessible_memory() {
 void test_inaccessible_memory() {
     uint32_t* invalid_memory = (uint32_t*)0x80000000; // Address outside mapped regions
 
-    // The following line is expected to cause a fault if paging works correctly.
-    // In an OS kernel, you'd catch the fault and report success from the handler.
+	// page fault expected
     uint32_t value = *invalid_memory;
 
     printf("Inaccessible memory test failed (this message should not be reachable).\n");
