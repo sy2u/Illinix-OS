@@ -113,6 +113,7 @@ void test_inaccessible_memory() {
 
 	// page fault expected
     uint32_t value = *invalid_memory;
+	printf("%d", value);
 
     printf("Inaccessible memory test failed (this message should not be reachable).\n");
 }
