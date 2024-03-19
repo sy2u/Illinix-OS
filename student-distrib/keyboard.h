@@ -6,6 +6,7 @@
 #include "types.h"
 #include "lib.h"
 #include "asm_linkage.h"
+#include "rtc.h"
 
 #define BKS         (0x08)
 #define TAB         (0x09)

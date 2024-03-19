@@ -3,6 +3,7 @@
 
 // global variable
 uint32_t rtc_counter;
+int flag;
 
 /* rtc_init
  * Description: Initialize RTC, enable IRQ8 and enable PIC port
@@ -14,6 +15,7 @@ uint32_t rtc_counter;
 void rtc_init(){
     unsigned char prev;
     // enable irq 8
+    flag = 0;
     outb(REG_B, REG_PORT);  // select reg B, disable NMI
     prev = inb(REG_DATA);   // save current reg B value
     outb(REG_B, REG_PORT);
@@ -57,7 +59,7 @@ void rtc_set_freq(uint32_t freq){
  */
 void rtc_hdl(){
     // checkpoint 1 test
-    //test_interrupts();
+    if (flag) test_interrupts();
     // make sure keep receiving interrupts
     outb(REG_C, REG_PORT);  // select reg C
     inb(REG_DATA);          // throw content
