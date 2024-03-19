@@ -51,7 +51,13 @@ int idt_test(){
 
 // add more tests here
 
-//test div by 0
+/* test div by 0
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Program stucks in while(1) loop
+ * Coverage: Exception 0x00
+ * Files: idt.h/c
+ */
 void test_div_err() {	//works
 	int a = 0, b = 1;
 	b= b/a;
@@ -59,12 +65,26 @@ void test_div_err() {	//works
 	printf("Divide by 0 test passed (this message shows only if no fault detected). \n");
 }
 
+/* test_bound_range_err
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Program stucks in while(1) loop
+ * Coverage: Exception 0x05
+ * Files: idt.h/c
+ */
 void test_bound_range_err(){
-	asm volatile("int $0x04"); // just test going to exception
+	asm volatile("int $0x05"); // just test going to exception
 
 	printf("bound range test passed (this message shows only if no fault detected). \n");
 }
 
+/* test_page_fault_err
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Program stucks in while(1) loop
+ * Coverage: Exception 0x0E Page Fault
+ * Files: idt.h/c
+ */
 void test_page_fault_err(){	//works
 	int testing[10];
 	int i;
@@ -77,27 +97,60 @@ void test_page_fault_err(){	//works
 	printf("page fault test passed (this message shows only if no fault detected). \n");
 }
 
+/* general_protection_err
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Program stucks in while(1) loop
+ * Coverage: Exception 0x0D
+ * Files: idt.h/c
+ */
 void general_protection_err(){	//testing page fault
 	asm volatile("int $0x0D"); // just test going to exception
 
 	printf("general protection test passed (this message shows only if no fault detected). \n");
 }
 
-
+/* test_inval_opcode_err
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Program stucks in while(1) loop
+ * Coverage: Exception 0x06
+ * Files: idt.h/c
+ */
 void test_inval_opcode_err() {	//works 
 	asm volatile("mov %cr7, %eax");		//recommended way to test invalid opcode https://wiki.osdev.org/Double_Fault#Exceptions 
 	printf("test invalid opcode passed (this message shows only if no fault detected). \n");
 }
 
-void test_stack_seg_err() { //doesnt work
+/* test_stack_seg_err
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Program stucks in while(1) loop
+ * Coverage: Exception 0x0C
+ * Files: idt.h/c
+ */
+void test_stack_seg_err() {
 	asm volatile("int $0x0C"); // just test going to exception
 
 	printf("test stack segment passed (this message shows only if no fault detected). \n");
 }
 
-
+/* test_syscall
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Program stucks in while(1) loop
+ * Coverage: Exception 0x80
+ * Files: idt.h/c
+ */
 void test_syscall(){ asm volatile("int $0x80"); }
 
+/* test_accessible_memory
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Program stucks in while(1) loop
+ * Coverage: Exception 0x0E, shouldn't raise exception
+ * Files: idt.h/c
+ */
 void test_accessible_memory() {
     uint32_t* video_memory = (uint32_t*)0xB8000; // Common video memory address
     *video_memory = 0xFFFFFFFF; // Attempt to write to video memory
@@ -108,6 +161,13 @@ void test_accessible_memory() {
     printf("Accessible memory test passed (this message shows only if no fault occurred).\n");
 }
 
+/* test_inaccessible_memory
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Program stucks in while(1) loop
+ * Coverage: Exception 0x0E Page Fault
+ * Files: idt.h/c
+ */
 void test_inaccessible_memory() {
     uint32_t* invalid_memory = (uint32_t*)0x80000000; // Address outside mapped regions
 
@@ -133,10 +193,10 @@ void launch_tests(){
 	// test_bound_range_err();
 	// test_page_fault_err();
 	// general_protection_err();
-	test_inval_opcode_err();
+	// test_inval_opcode_err();
 	// test_stack_seg_err();
 	// test_interrupts();
 	// test_syscall();
-	// paging_init();
+	// test_accessible_memory();
 	// test_inaccessible_memory();
 }

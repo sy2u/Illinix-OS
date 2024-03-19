@@ -1,6 +1,7 @@
 #include "keyboard.h"
 
 extern int flag;
+
 // scan code table for look up
 char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@'}, 
                                     {'3', '#'}, {'4', '$'}, {'5', '%'}, {'6', '^'},

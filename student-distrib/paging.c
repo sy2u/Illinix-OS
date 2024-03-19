@@ -6,6 +6,13 @@
 page_desc_t page_directory[ENTRY_NUM] __attribute__((aligned(KB_4)));
 page_desc_t page_table_vram[ENTRY_NUM] __attribute__((aligned(KB_4)));
 
+/* paging_init
+ * Description: Initialize paging and make b8000-b9000, 400000-800000 present
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Modify paging related registers, cr0, cr3, cr4
+ * Return Value: None
+ */
 void paging_init() {
     int i;
 
