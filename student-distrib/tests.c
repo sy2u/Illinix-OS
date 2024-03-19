@@ -90,7 +90,7 @@ void test_inval_opcode_err() {	//works
 }
 
 void test_stack_seg_err() { //doesnt work
-	asm volatile("int 0x0C"); // just test going to exception
+	asm volatile("int $0x0C"); // just test going to exception
 
 	printf("test stack segment passed (this message shows only if no fault detected). \n");
 }
