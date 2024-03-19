@@ -13,3 +13,5 @@ During initilization, we should store PIC's original masks from data port, but i
 while writing tests I messed up syntax for `asm volatile("int $0x0C");` by forgetting the $.
 This caused a scare in the group chat because I pushed this version that did not compile
 to master on github. 
+- Paging: vxyu2
+When stepping through the program, There would be a memory error as soon as paging was enabled via the cr0 regiser. Fixed by declaring page directory and page table as global, rather than local variables.
