@@ -4,6 +4,9 @@
 #include "rtc.h"
 #include "paging.h"
 
+#define INT_MAX 2147483647
+#define INT_MIN	-2147483648
+
 #define PASS 1
 #define FAIL 0
 
@@ -47,10 +50,65 @@ int idt_test(){
 }
 
 // add more tests here
-void test_div_err() {
+
+//test div by 0
+void test_div_err() {	//works
 	int a = 0, b = 1;
 	b= b/a;
+
+	printf("Divide by 0 test passed (this message shows only if no fault detected). \n");
 }
+
+void test_bound_range_err(){ //doesnt work 
+	int testing[10] = {1,2,3,4,5,6,7,8,9,10};
+	int test = testing[12];
+
+	printf("%d",test);
+
+	printf("bound range test passed (this message shows only if no fault detected). \n");
+}
+
+void test_page_fault_err(){	//works
+	int testing[10];
+	int i;
+	int test;
+	while(1){		// this loop forces this table to go past what is present in physical memory
+		test = testing[i];
+		i++;
+	}
+
+	printf("page fault test passed (this message shows only if no fault detected). \n");
+}
+
+void general_protection_err(){	//testing page fault
+	int *ptr = (int *)0x401000; // Access an invalid memory address
+
+    // Inline assembly to dereference the pointer
+    __asm__(
+        "mov %[ptr], %%eax;"  // Move the pointer value into register eax
+        "mov (%%eax), %%ebx;" // Attempt to read the memory pointed to by eax
+        :
+        : [ptr] "r" (ptr)     // Input: ptr
+        : "%eax", "%ebx"      // Clobbered registers
+    );
+	printf("general protection test passed (this message shows only if no fault detected). \n");
+}
+
+
+void test_inval_opcode_err() {	//works 
+	asm volatile("mov %cr7, %eax");		//recommended way to test invalid opcode https://wiki.osdev.org/Double_Fault#Exceptions 
+	printf("test invalid opcode passed (this message shows only if no fault detected). \n");
+}
+
+void test_stack_seg_err() { //doesnt work
+	// asm volatile(
+	// 	"addl $4, %esp"
+	// 	"pushl %esp"
+	// );
+	printf("test stack segment passed (this message shows only if no fault detected). \n");
+}
+
+
 void test_syscall(){ asm volatile("int $0x80"); }
 
 void test_accessible_memory() {
@@ -84,8 +142,13 @@ void launch_tests(){
 	// TEST_OUTPUT("idt_test", idt_test());
 	// launch your tests here
 	// test_div_err();
+	// test_bound_range_err();
+	// test_page_fault_err();
+	// general_protection_err();
+	test_inval_opcode_err();
+	// test_stack_seg_err();
 	// test_interrupts();
 	// test_syscall();
-	paging_init();
-	test_inaccessible_memory();
+	// paging_init();
+	// test_inaccessible_memory();
 }
