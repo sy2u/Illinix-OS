@@ -1,5 +1,6 @@
 #include "keyboard.h"
 
+extern int flag;
 // scan code table for look up
 char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@'}, 
                                     {'3', '#'}, {'4', '$'}, {'5', '%'}, {'6', '^'},
@@ -37,6 +38,13 @@ void keyboard_init(void) {
  */
 void keyboard_handler(void) {
     uint32_t input = inb(PS2_DATA);
+    if (input == LEFT_SHIFT) {
+        send_eoi(KB_IRQ);
+        flag = 1;
+        printf("change flag\n");
+        sti();
+        return;
+    }
     if (input < 0 || input > NUM_SCAN || scan_code_tab[input][0] == 0) {
         send_eoi(KB_IRQ);
         sti();
