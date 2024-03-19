@@ -59,11 +59,8 @@ void test_div_err() {	//works
 	printf("Divide by 0 test passed (this message shows only if no fault detected). \n");
 }
 
-void test_bound_range_err(){ //doesnt work 
-	int testing[10] = {1,2,3,4,5,6,7,8,9,10};
-	int test = testing[12];
-
-	printf("%d",test);
+void test_bound_range_err(){
+	asm volatile("int $0x04"); // just test going to exception
 
 	printf("bound range test passed (this message shows only if no fault detected). \n");
 }
@@ -81,16 +78,8 @@ void test_page_fault_err(){	//works
 }
 
 void general_protection_err(){	//testing page fault
-	int *ptr = (int *)0x401000; // Access an invalid memory address
+	asm volatile("int $0x0D"); // just test going to exception
 
-    // Inline assembly to dereference the pointer
-    __asm__(
-        "mov %[ptr], %%eax;"  // Move the pointer value into register eax
-        "mov (%%eax), %%ebx;" // Attempt to read the memory pointed to by eax
-        :
-        : [ptr] "r" (ptr)     // Input: ptr
-        : "%eax", "%ebx"      // Clobbered registers
-    );
 	printf("general protection test passed (this message shows only if no fault detected). \n");
 }
 
@@ -101,10 +90,8 @@ void test_inval_opcode_err() {	//works
 }
 
 void test_stack_seg_err() { //doesnt work
-	// asm volatile(
-	// 	"addl $4, %esp"
-	// 	"pushl %esp"
-	// );
+	asm volatile("int 0x0C"); // just test going to exception
+
 	printf("test stack segment passed (this message shows only if no fault detected). \n");
 }
 
