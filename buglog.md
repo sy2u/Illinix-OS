@@ -9,3 +9,7 @@ After confirming all PDE and PTE are set correctly, paging still can't be enable
 When 0x0D General Protection Exception is triggered, the screen instead would be printed as 0x0E Page Fault. This is caused by putc not update screen_y when input char is '\n', which makes screen_y>NUM_ROWS. Fixed by adding `screen_y = (screen_y + (screen_x / NUM_COLS)) % NUM_ROWS;` to this condition.
 - PIC initialization leading to constant 0x0D Fault: xyin16
 During initilization, we should store PIC's original masks from data port, but initially we wrote as PIC port, leading to constant 0x0D Fault.
+- IDT exception tests: romanl2
+while writing tests I messed up syntax for `asm volatile("int $0x0C");` by forgetting the $.
+This caused a scare in the group chat because I pushed this version that did not compile
+to master on github. 
