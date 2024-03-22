@@ -95,18 +95,20 @@ void keyboard_handler(void) {
                 putc(' ');
             }
         }
+        else if (scan_code_tab[input][shift] == '\n'){
+            putc(scan_code_tab[input][shift]);
+            input_len = 0;
+        }
         else if (scan_code_tab[input][0] == BKS) {
             if (input_len > 0) {
                 backspace();
                 input_len--;
             }
         }
-        else  if (input_len < 127) {
+        else if (input_len < 127) {
             putc(scan_code_tab[input][shift]);
             input_len++;
-            if (scan_code_tab[input][shift] == '\n')
-                input_len = 0;
-        }
+        } 
     }
     send_eoi(KB_IRQ);
     sti();
