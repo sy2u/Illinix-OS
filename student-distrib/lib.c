@@ -59,6 +59,8 @@ void clear(void) {
         *(uint8_t *)(video_mem + (i << 1)) = ' ';
         *(uint8_t *)(video_mem + (i << 1) + 1) = ATTRIB;
     }
+    screen_x = 0;
+    screen_y = 0;
 }
 
 /* void blue(void);
@@ -208,6 +210,20 @@ int32_t puts(int8_t* s) {
     return index;
 }
 
+void scroll() {
+	int i;
+    screen_y--;
+	for (i = 0; i < NUM_ROWS - 1; i++) {
+		memcpy((uint8_t *)(video_mem + (i * NUM_COLS * 2)),
+			   (uint8_t *)(video_mem + ((i + 1) * NUM_COLS * 2)),
+			   NUM_COLS * 2);
+	}
+    for (i = 0; i < NUM_COLS; i++) {
+        *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + i) << 1)) = ' ';
+        *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1) + 1) = ATTRIB;
+    }
+}
+
 /* void putc(uint8_t c);
  * Inputs: uint_8* c = character to print
  * Return Value: void
@@ -216,15 +232,19 @@ void putc(uint8_t c) {
     if(c == '\n' || c == '\r') {
         screen_y++;
         screen_x = 0;
-        screen_y = (screen_y + (screen_x / NUM_COLS)) % NUM_ROWS;
+        screen_y = (screen_y + (screen_x / NUM_COLS));
+        if (screen_y == NUM_ROWS) scroll();
     } else {
         *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1)) = c;
         *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1) + 1) = ATTRIB;
         screen_x++;
+        screen_y = (screen_y + (screen_x / NUM_COLS));
+        if (screen_y == NUM_ROWS) scroll();
         screen_x %= NUM_COLS;
-        screen_y = (screen_y + (screen_x / NUM_COLS)) % NUM_ROWS;
     }
+    update_cursor(screen_x, screen_y);
 }
+
 
 /* int8_t* itoa(uint32_t value, int8_t* buf, int32_t radix);
  * Inputs: uint32_t value = number to convert
@@ -519,4 +539,19 @@ void test_interrupts(void) {
     for (i = 0; i < NUM_ROWS * NUM_COLS; i++) {
         video_mem[i << 1]++;
     }
+}
+
+void backspace() {
+    if (screen_x == 0 && screen_y > 0){
+        screen_y--;
+        screen_x = NUM_COLS - 1;
+        *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1)) = ' ';
+        *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1) + 1) = ATTRIB;
+    }
+    if (screen_x > 0){
+        screen_x--;
+        *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1)) = ' ';
+        *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1) + 1) = ATTRIB;
+    }
+    update_cursor(screen_x, screen_y);
 }

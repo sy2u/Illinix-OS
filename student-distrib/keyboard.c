@@ -19,7 +19,7 @@ char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@
                                     {'.', '>'}, {'/', '?'}, {0x0, 0x0}, {0x0, 0x0}, 
                                     {0x0, 0x0}, {' ', ' '}};
 
-int shift = 0, ctrl = 0, alt = 0, caps = 0;
+int shift = 0, ctrl = 0, alt = 0, caps = 0, input_len = 0;
 /* keyboard_init
  * Description: Initialize keyboard, enable IRQ1
  * Inputs: None
@@ -28,6 +28,7 @@ int shift = 0, ctrl = 0, alt = 0, caps = 0;
  * Return Value: None
  */     
 void keyboard_init(void) {
+    input_len = 0;
     enable_irq(KB_IRQ);
 }
 
@@ -56,7 +57,7 @@ int check_special(uint32_t input) {
  * Return Value: None
  */
 void keyboard_handler(void) {
-    uint32_t input = inb(PS2_DATA), tmp = 0;
+    uint32_t input = inb(PS2_DATA), tmp = 0, i;
     if (check_special(input)){
         send_eoi(KB_IRQ);
         sti();
@@ -69,6 +70,7 @@ void keyboard_handler(void) {
     }
     if (ctrl && scan_code_tab[input][0] == 'l') {
         clear();
+        input_len = 0;
         update_cursor(0, 0);
         send_eoi(KB_IRQ);
         sti();
@@ -79,18 +81,32 @@ void keyboard_handler(void) {
         sti();
         return;
     }
-    if (scan_code_tab[input][0] >= 'a' && scan_code_tab[input][0] <= 'z') {
+    if (scan_code_tab[input][0] >= 'a' && scan_code_tab[input][0] <= 'z' && input_len < 127) {
         tmp ^= shift;
         tmp ^= caps;
-        printf("%c", scan_code_tab[input][tmp]);
+        putc(scan_code_tab[input][tmp]);
+        input_len++;
     }
     else {
-        if (shift) printf("%c", scan_code_tab[input][1]);
-        else printf("%c", scan_code_tab[input][0]);
-    }
-    if (scan_code_tab[input][0] == TAB) {
-        printf("%c", BKS);
-        printf("    ");
+        if (scan_code_tab[input][0] == TAB) {
+            for (i = 0; i < 4; i++) {
+                if (input_len == 127) break;
+                input_len++;
+                putc(' ');
+            }
+        }
+        else if (scan_code_tab[input][0] == BKS) {
+            if (input_len > 0) {
+                backspace();
+                input_len--;
+            }
+        }
+        else  if (input_len < 127) {
+            putc(scan_code_tab[input][shift]);
+            input_len++;
+            if (scan_code_tab[input][shift] == '\n')
+                input_len = 0;
+        }
     }
     send_eoi(KB_IRQ);
     sti();
