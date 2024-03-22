@@ -10,13 +10,22 @@
 
 #define BKS         (0x08)
 #define TAB         (0x09)
-#define LEFT_CTRL   (0x1D)
-#define LEFT_SHIFT  (0x2A)
-#define RIGHT_SHIFT (0x36)
 #define CAPS        (0x3A)
 #define KB_IRQ      (0x01)
 #define PS2_DATA    (0x60)
-#define NUM_SCAN    58
+#define NUM_SCAN    (58)
+
+#define L_CTRL      (0x1D)
+#define L_CTRL_R    (0x9D)
+
+#define L_ALT       (0x38)
+#define L_ALT_R     (0xB8)
+
+#define L_SHIFT     (0x2A)
+#define L_SHIFT_R   (0xAA)
+
+#define R_SHIFT     (0x36)
+#define R_SHIFT_R   (0xB6)
 
 extern void keyboard_init(void);
 

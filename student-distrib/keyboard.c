@@ -18,6 +18,8 @@ char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@
                                     {'b', 'B'}, {'n', 'N'}, {'m', 'M'}, {',', '<'}, 
                                     {'.', '>'}, {'/', '?'}, {0x0, 0x0}, {0x0, 0x0}, 
                                     {0x0, 0x0}, {' ', ' '}};
+
+int shift = 0, ctrl = 0, alt = 0, caps = 0;
 /* keyboard_init
  * Description: Initialize keyboard, enable IRQ1
  * Inputs: None
@@ -29,6 +31,22 @@ void keyboard_init(void) {
     enable_irq(KB_IRQ);
 }
 
+int check_special(uint32_t input) {
+    switch (input) {
+    case L_ALT:     alt = 1;    return 1;
+    case L_ALT_R:   alt = 0;    return 1;
+    case L_CTRL:    ctrl = 1;   return 1;
+    case L_CTRL_R:  ctrl = 0;   return 1;
+    case L_SHIFT:   shift = 1;  return 1;
+    case L_SHIFT_R: shift = 0;  return 1;
+    case R_SHIFT:   shift = 1;  return 1;
+    case R_SHIFT_R: shift = 0;  return 1;
+    case CAPS:      caps ^= 1;  return 1;
+    default:break;
+    }
+    return 0;
+}
+
 /* keyboard_handler
  * Description: Handle keyboard interrupts and print out character. 
  *              Currently support all alphabet and numbers
@@ -38,11 +56,9 @@ void keyboard_init(void) {
  * Return Value: None
  */
 void keyboard_handler(void) {
-    uint32_t input = inb(PS2_DATA);
-    if (input == LEFT_SHIFT) {
+    uint32_t input = inb(PS2_DATA), tmp = 0;
+    if (check_special(input)){
         send_eoi(KB_IRQ);
-        flag = 1;
-        printf("change flag\n");
         sti();
         return;
     }
@@ -51,7 +67,31 @@ void keyboard_handler(void) {
         sti();
         return;
     }
-    printf("%c", scan_code_tab[input][0]);
+    if (ctrl && scan_code_tab[input][0] == 'l') {
+        clear();
+        update_cursor(0, 0);
+        send_eoi(KB_IRQ);
+        sti();
+        return;
+    }
+    if (ctrl || alt) {
+        send_eoi(KB_IRQ);
+        sti();
+        return;
+    }
+    if (scan_code_tab[input][0] >= 'a' && scan_code_tab[input][0] <= 'z') {
+        tmp ^= shift;
+        tmp ^= caps;
+        printf("%c", scan_code_tab[input][tmp]);
+    }
+    else {
+        if (shift) printf("%c", scan_code_tab[input][1]);
+        else printf("%c", scan_code_tab[input][0]);
+    }
+    if (scan_code_tab[input][0] == TAB) {
+        printf("%c", BKS);
+        printf("    ");
+    }
     send_eoi(KB_IRQ);
     sti();
 }
