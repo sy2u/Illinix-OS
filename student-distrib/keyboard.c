@@ -1,6 +1,7 @@
 #include "keyboard.h"
-
-extern int flag;
+#include "terminal.h"
+// extern int flag;
+extern terminal term;
 
 // scan code table for look up
 char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@'}, 
@@ -85,6 +86,7 @@ void keyboard_handler(void) {
         tmp ^= shift;
         tmp ^= caps;
         putc(scan_code_tab[input][tmp]);
+        term.buf[term.len++] = scan_code_tab[input][tmp];
         input_len++;
     }
     else {
@@ -93,22 +95,27 @@ void keyboard_handler(void) {
                 if (input_len == 127) break;
                 input_len++;
                 putc(' ');
+                term.buf[term.len++] = ' ';
             }
         }
         else if (scan_code_tab[input][shift] == '\n'){
             putc(scan_code_tab[input][shift]);
+            term.buf[term.len++] = '\n';
+            term.flag = 1;
             input_len = 0;
         }
         else if (scan_code_tab[input][0] == BKS) {
             if (input_len > 0) {
                 backspace();
+                term.len--;
                 input_len--;
             }
         }
         else if (input_len < 127) {
             putc(scan_code_tab[input][shift]);
+            term.buf[term.len++] = scan_code_tab[input][shift];
             input_len++;
-        } 
+        }
     }
     send_eoi(KB_IRQ);
     sti();

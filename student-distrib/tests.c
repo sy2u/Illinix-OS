@@ -3,6 +3,7 @@
 #include "lib.h"
 #include "rtc.h"
 #include "paging.h"
+#include "terminal.h"
 
 #define INT_MAX 2147483647
 #define INT_MIN	-2147483648
@@ -180,6 +181,15 @@ void test_inaccessible_memory() {
 
 
 /* Checkpoint 2 tests */
+
+void terminal_test() {
+	char buf[128];
+	while (1) {
+		terminal_read(0, buf, 128);
+		printf("read from terminal:\n");
+		terminal_write(0, buf, 128);
+	}
+}
 /* Checkpoint 3 tests */
 /* Checkpoint 4 tests */
 /* Checkpoint 5 tests */
