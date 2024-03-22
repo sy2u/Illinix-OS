@@ -1,5 +1,9 @@
 #include "types.h"
 
+#define MAX_OPEN_FILES      8
+#define MAX_FILE_BLOCKS     1023
+#define MAX_INODES          63
+
 // Represents file system
 struct superblock {
     char filesystem_type[64]; // Type of filesystem (e.g., ext4, NTFS)
@@ -15,12 +19,12 @@ typedef struct {
     uint32_t data_blocks[1024]; // Array of data block numbers (4kB per block, adjust size as necessary)
 } inode_t;
 
-
 // Represents a directory entry, a single component of a path
 typedef struct {
     char file_name[32]; // File name (up to 32 characters, zero-padded)
-    uint8_t file_type; // File type (0: RTC, 1: Directory, 2: Regular file)
+    uint32_t file_type; // File type (0: RTC, 1: Directory, 2: Regular file)
     uint32_t inode_num; // Inode number (meaningful for regular files)
+    uint8_t reserved[24]; //reserved bits
 } dentry_t;
 
 // File operations jump table
@@ -38,6 +42,17 @@ typedef struct {
     uint32_t file_position; // Current read position in the file
     uint32_t flags; // Flags for marking file descriptor as in-use, etc.
 } file_descriptor_t;
+
+typedef struct {
+    uint32_t num_entries;
+    uint32_t num_inodes;
+    uint32_t num_data_block;
+    uint8_t reserved[52];
+    dentry_t dentries[63];
+} bootBlock_t;
+
+void save_filesys_addr(uint32_t start_addr);
+
 
 int32_t read_dentry_by_name (const uint8_t* fname, dentry_t* dentry);
 int32_t read_dentry_by_index (uint32_t index, dentry_t* dentry);
