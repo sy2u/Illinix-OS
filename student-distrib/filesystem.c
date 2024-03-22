@@ -1,5 +1,13 @@
 #include "filesystem.h" 
 
+// Define the file_operations struct for a regular file
+file_operations_t reg_file_ops = {
+    .open = fopen,
+    .read = fread,
+    .write = fwrite,
+    .close = fclose,
+};
+
 int32_t read_dentry_by_name (const uint8_t* fname, dentry_t* dentry){
     return 0;
 }
