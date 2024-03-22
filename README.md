@@ -1,10 +1,13 @@
 # Development Log
 **Finished:** Record main file modified and main methods used.  
 **In progress:** Keep track of current progress (in green), and record unsolved questions (in red).
+## Checkpoint 2
+- [ ] **Terminal Driver**
+- [ ] **Parse File System**
+- [ ] **RTC Driver**
 ## Checkpoint 1
 [+All required functionality working+]  
-[-More tests needed. E.g. Page fault, other exceptions, etc.-]    
-[-More function header needed-]    
+[+Full points in demo! Congrats!+]  
 - [x] **Init GDT**  
 - boot.S: lgdt gdt_desc_ptr  
 - x86_desc.c: creat struct gdt_desc_ptr (Limit|BasePtr)
