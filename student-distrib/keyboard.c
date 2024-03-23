@@ -93,35 +93,37 @@ void keyboard_handler(void) {
         sti();
         return;
     }
-    if (scan_code_tab[input][0] >= 'a' && scan_code_tab[input][0] <= 'z' && input_len < 127) {
+    if (scan_code_tab[input][0] >= 'a' && scan_code_tab[input][0] <= 'z') {
         tmp ^= shift;
         tmp ^= caps;
         putc(scan_code_tab[input][tmp]);
-        term.buf[term.len++] = scan_code_tab[input][tmp];
+        if (term.flag && term.len < 127) term.buf[term.len++] = scan_code_tab[input][tmp];
         input_len++;
     }
     else {
         if (scan_code_tab[input][0] == TAB) {
             for (i = 0; i < 4; i++) {
-                if (input_len == 127) break;
+                if (term.len == 127) break;
                 input_len++;
                 putc(' ');
-                term.buf[term.len++] = ' ';
+                if (term.flag) term.buf[term.len++] = ' ';
             }
         } else if (scan_code_tab[input][shift] == '\n'){
             putc(scan_code_tab[input][shift]);
-            term.buf[term.len++] = '\n';
-            term.flag = 1;
+            if (term.flag) {
+                term.buf[term.len++] = '\n';
+                term.flag = 0;
+            }
             input_len = 0;
         } else if (scan_code_tab[input][0] == BKS) {
             if (input_len > 0) {
                 backspace();
-                term.len--;
                 input_len--;
+                if (term.flag && input_len < 127) term.len--;
             }
-        } else if (input_len < 127) {
+        } else {
             putc(scan_code_tab[input][shift]);
-            term.buf[term.len++] = scan_code_tab[input][shift];
+            if (term.flag && term.len < 127) term.buf[term.len++] = scan_code_tab[input][shift];
             input_len++;
         }
     }

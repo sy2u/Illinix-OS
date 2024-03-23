@@ -283,4 +283,5 @@ void launch_tests(){
 	// test_syscall();
 	// test_accessible_memory();
 	// test_inaccessible_memory();
+	// terminal_test();
 }

@@ -41,7 +41,8 @@ int32_t terminal_read (int32_t fd, void* buf, int32_t nbytes) {
     // sanity check
     if( buf==NULL ){ return 0; }
     // read from kb buffer
-    while (term.flag==0);
+    term.flag = 1;
+    while (term.flag==1);
     int len = min(nbytes, term.len);
     memcpy(buf, term.buf, len);
     // reset kb buffer
