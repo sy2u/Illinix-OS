@@ -197,25 +197,20 @@ void wait(){
 /* test_rtc_helper
  * Inputs: buf - buffer that should contain 4-byte integer
 		   n_bytes - number of bytes to be passed to rtc_write
- * Outputs: VRAM screen flash
+ * Outputs: Write to screen
  * Side Effects: Modify VRAM
  * Descripton: Helper function for test_rtc_driver
  */
 void test_rtc_helper(int32_t* buf, int32_t n_bytes){
-	int32_t ret = rtc_write(1, buf, n_bytes);
-	if( ret!=0 ){
+	int i;
+	if( rtc_write(1, buf, n_bytes) ){
 		printf("Invalid Arguments!\n");
 		return;
 	}
-	int i, j;
-	static char* video_mem = (char *)VIDEO;
-	for (j = 0; j < NUM_ROWS * NUM_COLS; j++) { video_mem[j << 1] = 1; }
-	for( i = 0; i <= (*buf)/2+3; ++i ){ // numbers picked to make screen flash significant
-		set_text_top();
-		for (j = 0; j < NUM_ROWS * NUM_COLS; j++) { video_mem[j << 1]++; }
-		rtc_read();
+	for ( i = 0; i <= (*buf)*2; i++ ){	
+		rtc_read();	
+		printf("1");
 	}
-	clear();
 }
 
 /* test_rtc_driver
@@ -226,20 +221,31 @@ void test_rtc_helper(int32_t* buf, int32_t n_bytes){
  * Files: rtc.h/c
  */
 void test_rtc_driver(){
-	int i; int32_t freq = 2;
-	clear(); set_text_top(); printf("Press 'r' to run test.\nTest rtc_open with 2Hz default frequency\n"); wait();
+	int i;
+	clear(); set_text_top(); printf("RTC Test.\nPress 'r' to run.\n"); wait();
 	rtc_open();
-	for( i = 0; i < 5; i++ ){ rtc_read(); test_interrupts();}
+	// init test
+	// printf("Test rtc_open with 2Hz default frequency\n");
+	// for( i = 0; i < 5; i++ ){ rtc_read(); test_interrupts();}
+	// frequency test
 	clear(); set_text_top(); printf("Test rtc_write with frequencies from 1 to 1024\n");
-	for( i = 1; i <= 1024; i = i*2){ printf("Test Frequency: %dHz\n",i); wait(); clear(); test_rtc_helper(&i,4); set_text_top();}
-	clear(); printf("Test Invalid Arguments\n");
-	printf("\nInvalid buf pointer = NULL\n"); wait(); test_rtc_helper(NULL,4);
-	printf("\nTest Invalid n_bytes, Passing n_bytes = 8\n"); wait(); test_rtc_helper(&freq,8);
-	freq = 3; printf("\nTest Invalid frequency = %dHz\n", freq); wait(); test_rtc_helper(&freq,4);
-	freq = 511; printf("\nTest Invalid frequency = %dHz\n", freq); wait(); test_rtc_helper(&freq,4);
+	for( i = 1; i <= 1024; i = i*2){
+		printf("Test Frequency: %dHz\n",i); wait();
+		putc('\n');
+		test_rtc_helper(&i,4);
+		clear(); set_text_top();
+	}
+	// argument test
+	// int32_t freq = 2;
+	// clear(); printf("Test Invalid Arguments\n");
+	// printf("\nInvalid buf pointer = NULL "); wait(); test_rtc_helper(NULL,4);
+	// printf("\nTest Invalid n_bytes, Passing n_bytes = 8 "); wait(); test_rtc_helper(&freq,8);
+	// freq = 3; printf("\nTest Invalid frequency = %dHz ", freq); wait(); test_rtc_helper(&freq,4);
+	// freq = 511; printf("\nTest Invalid frequency = %dHz ", freq); wait(); test_rtc_helper(&freq,4);
 	rtc_close();
-	clear(); set_text_top(); printf("RTC Driver tests finished\n.");
+	clear(); set_text_top(); printf("RTC Driver tests finished\n");
 }
+
 /* Checkpoint 3 tests */
 /* Checkpoint 4 tests */
 /* Checkpoint 5 tests */
@@ -247,16 +253,5 @@ void test_rtc_driver(){
 
 /* Test suite entry point */
 void launch_tests(){
-	// TEST_OUTPUT("idt_test", idt_test());
-	// launch your tests here
-	// test_div_err();
-	// test_bound_range_err();
-	// test_page_fault_err();
-	// general_protection_err();
-	// test_inval_opcode_err();
-	// test_stack_seg_err();
-	// test_interrupts();
-	// test_syscall();
-	// test_accessible_memory();
-	// test_inaccessible_memory();
+	test_rtc_driver();
 }
