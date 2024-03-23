@@ -3,6 +3,7 @@
 #include "lib.h"
 #include "rtc.h"
 #include "paging.h"
+#include "terminal.h"
 
 #define INT_MAX 2147483647
 #define INT_MIN	-2147483648
@@ -240,6 +241,23 @@ void test_rtc_driver(){
 	rtc_close();
 	clear(); set_text_top(); printf("RTC Driver tests finished\n.");
 }
+
+/* terminal_test
+ * Inputs: None
+ * Outputs: read from keyboard buffer and its length, then write to screen
+ * Side Effects: none
+ * Coverage: terminal_read, terminal_write
+ * Files: terminal.c/h, keyboard.c/h
+ */
+void terminal_test() {
+	char buf[128];
+	while (1) {
+		memset(buf, 0, sizeof (buf));
+		printf("read bytes %d\n",terminal_read(0, buf, 128));
+		printf("read from terminal:\n");
+		printf("write bytes %d\n",terminal_write(0, buf, 128));
+	}
+}
 /* Checkpoint 3 tests */
 /* Checkpoint 4 tests */
 /* Checkpoint 5 tests */
@@ -259,4 +277,5 @@ void launch_tests(){
 	// test_syscall();
 	// test_accessible_memory();
 	// test_inaccessible_memory();
+	terminal_test();
 }
