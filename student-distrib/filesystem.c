@@ -51,6 +51,7 @@ void init_filesys_addr(uint32_t start_addr, uint32_t end_addr){
  * Outputs: None
  * Side Effects: None
  * Return Value: Returns 0 when everything is good, returns -1 if failed
+ * notes: doing this without stdio.h was incredibly annoying
  */     
 int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
     //check null entries
@@ -76,16 +77,6 @@ int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
         }
         
     }
-
-    // while(*fname_ptr != '\0'){
-    //     file_name[counter] = *fname_ptr;
-    //     fname_ptr++;
-    //     counter++;
-    // }
-    // int fname_len = counter;
-    // for (counter; counter < 32; counter ++){    //fill in rest with blank space, better for debug
-    //     file_name[counter] = '\0';
-    // }
         
     //loop through dentry list to find one with correct name, unable to do direct comparison
     // roman is an uncommitted change smhhh
@@ -133,18 +124,25 @@ int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
     }
 
     //set output dentry values
-    //debug
+    //debug prints
     // printf("DEBUG: file name was: %s\n", boot_ptr->dentries[dentry_found_idx].file_name);
 	// printf("DEBUG: file type was: %d\n", boot_ptr->dentries[dentry_found_idx].file_type);
 	// printf("DEBUG: inode was: %d\n", boot_ptr->dentries[dentry_found_idx].inode_num);
     if (dentry_found_idx == -1) return -1;  //if not found return -1
     *dentry = boot_ptr->dentries[dentry_found_idx];
     return 0;
-
-    
 }
 
-// Finds a directory entry by index. Returns 0 on success, -1 on failure.
+/* read_dentry_by_index
+ * Description: given an index for dentry in boot block,
+ *              fills out the dentry pointer input with matching data
+ * Inputs: index: boot block index
+ *          dentry: the pass by pointer of a dentry to fill out
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: Returns 0 when everything is good, returns -1 if failed
+ * notes: doing this without stdio.h was incredibly annoying
+ */ 
 int32_t read_dentry_by_index(uint32_t index, dentry_t* dentry) {
     //check null entry
     if (dentry == 0){
@@ -152,7 +150,7 @@ int32_t read_dentry_by_index(uint32_t index, dentry_t* dentry) {
     }
 
     if (index < MAX_DENTRIES) {
-        *dentry = boot_ptr->dentries[index];
+        *dentry = boot_ptr->dentries[index];    //confirmed index by boot block
         return 0;
     }
     return -1; // Index out of bounds
@@ -160,25 +158,57 @@ int32_t read_dentry_by_index(uint32_t index, dentry_t* dentry) {
 
 // Reads data from a file's inode into a buffer. Returns number of bytes read, or -1 on failure.
 int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length) {
-    // if (inode >= MAX_INODES) {
-    //     return -1; // Invalid inode number
-    // }
-    // inode_t file_inode = inodes[inode];
+    //null check
+    if(inode > boot_ptr->num_inodes) return -1;
+    if(buf == 0) return -1;
 
-    // uint32_t block_num = offset / 4096; // 4kB blocks
-    // if (block_num >= MAX_FILE_BLOCKS) {
-    //     return -1; // Offset out of file bounds
-    // }
+    uint32_t inode_addr = addr_start + inode*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
+    inode_t* inode_ptr = (inode_t*) inode_addr; //create inode 
+    if(offset > inode_ptr->file_size) return -1;
 
-    // uint8_t block_data[4096];
-    // get_block(file_inode.data_blocks[block_num], block_data);
-    // uint32_t read_length = length;
-    // if (offset + length > file_inode.file_size) {
-    //     read_length = file_inode.file_size - offset; // Adjust to read only up to EOF
-    // }
 
-    // memcpy(buf, block_data + (offset % 4096), read_length);
-    // return read_length;
+    //calculate how many bytes to check
+    //every 4096 bytes, move to the next block
+    //end when length exhausted
+
+    //init starting values
+    int index_block = offset / LEN_BLOCK;
+    int index_byte = offset - index_block*LEN_BLOCK;
+    int i = 0;
+    int true_length = length; 
+    if (true_length > inode_ptr->file_size - offset) {
+        true_length = inode_ptr->file_size - offset+1; //include the termination at the end
+        // printf("original: %d new: %d, max length: %d", length, offset+true_length, inode_ptr->file_size);
+    }
+
+    for (i = 0; i < true_length; i++){
+        if(index_byte < LEN_BLOCK){     //if index_byte is less than 4096, just read
+            uint32_t datablock_idx = inode_ptr->data_blocks[index_block];
+            //datablock addr indexed by: start + inode * # bytes + boot block bytes + datablock_idx * # of bytes
+            //currently should be the start of the block
+            uint32_t datablock_addr = addr_start + boot_ptr->num_inodes * LEN_BLOCK + LEN_BLOCK + datablock_idx * LEN_BLOCK ;
+            //get data_t struct
+            data_t* block_data = (data_t*) datablock_addr;
+
+            *buf = block_data->data[index_byte];
+            buf++;  // move buffer after write
+            index_byte++;
+        } else {
+            index_byte = 0;
+            index_block++;
+            uint32_t datablock_idx = inode_ptr->data_blocks[index_block];
+            //datablock addr indexed by: start + inode * # bytes + boot block bytes + datablock_idx * # of bytes
+            //currently should be the start of the block
+            uint32_t datablock_addr = addr_start + boot_ptr->num_inodes * LEN_BLOCK + LEN_BLOCK + datablock_idx * LEN_BLOCK ;
+            //get data_t struct
+            data_t* block_data = (data_t*) datablock_addr;
+
+            *buf = block_data->data[index_byte];
+            buf++;  // move buffer after write
+            index_byte++;
+        }
+    }
+    return 0;
 }
 
 int32_t fread(int32_t fd, void* buf, int32_t nbytes) {

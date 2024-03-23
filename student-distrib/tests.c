@@ -183,22 +183,43 @@ void test_inaccessible_memory() {
 /* Checkpoint 2 tests */
 
 // development test for development :)
-void test_filesystem_dev(){
-	uint8_t name[] = "sigtest";		//do not fill in the [], the string gains weird characters
+void read_data_test(){
+	uint8_t name[] = "frame0.txt";		//do not fill in the [], the string gains weird characters
 	dentry_t temp;
-	read_dentry_by_name(name, &temp);
 	clear();
+	if (read_dentry_by_name(name, &temp) == -1) {
+		printf("\nfailed to find %s\n", name);
+		while(1);
+	}
+	uint32_t inode_ = temp.inode_num;
+	uint32_t offset_ = 0;
+	uint8_t buf_[25*10];
+	uint32_t length_ = 25*10;
+	clear();
+
+	if (read_data(inode_, offset_, buf_, length_) == -1) {
+		printf("\nread data fail\n");
+		while(1);
+	}
+
+	printf("\n\nbuffer reads:\n%s", buf_);
+}
+
+//test read_dentry_by_name
+void read_dentry_name_test(){
+	uint8_t name[] = "verylargetextwithverylongname.tx";		//do not fill in the [], the string gains weird characters
+	dentry_t temp;
+	clear();
+	if (read_dentry_by_name(name, &temp) == -1) printf("failed to find\n");
 	printf("file name was: %s\n", temp.file_name);
 	printf("file type was: %d\n", temp.file_type);
 	printf("inode was: %d\n", temp.inode_num);
 }
 
-//test read_dentry_by_name
-void read_dentry_name_test(){
-	uint8_t name[] = "sigtest";		//do not fill in the [], the string gains weird characters
+void read_dentry_idx_test(){
 	dentry_t temp;
 	clear();
-	if (read_dentry_by_name(name, &temp) == -1) printf("failed to find\n");
+	if (read_dentry_by_index(10, &temp) == -1) printf("failed to find\n");
 	printf("file name was: %s\n", temp.file_name);
 	printf("file type was: %d\n", temp.file_type);
 	printf("inode was: %d\n", temp.inode_num);
@@ -222,6 +243,7 @@ void launch_tests(){
 	// test_syscall();
 	// test_accessible_memory();
 	// test_inaccessible_memory();
-	// test_filesystem_dev();
-	read_dentry_name_test();
+	read_data_test();
+	// read_dentry_name_test();
+	// read_dentry_idx_test();
 }

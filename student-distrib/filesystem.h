@@ -4,7 +4,6 @@
 
 #define MAX_OPEN_FILES      8
 #define MAX_FILE_BLOCKS     1023
-#define MAX_INODES          63
 #define LEN_BLOCK           4096
 #define MAX_DENTRIES        63
 
@@ -13,6 +12,10 @@ typedef struct {
     uint32_t file_size; // File size in bytes
     uint32_t data_blocks[MAX_FILE_BLOCKS]; // Array of data block numbers (4kB per block, adjust size as necessary)
 } inode_t;
+
+typedef struct {
+    uint8_t data[LEN_BLOCK];
+} data_t;
 
 // Represents a directory entry, a single component of a path
 typedef struct {
