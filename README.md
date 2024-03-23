@@ -2,9 +2,23 @@
 **Finished:** Record main file modified and main methods used.  
 **In progress:** Keep track of current progress (in green), and record unsolved questions (in red).
 ## Checkpoint 2
-- [ ] **Terminal Driver**
-- [ ] **Parse File System**
-- [ ] **RTC Driver**
+- [x] **RTC Driver**  
+[+ Pass all tests. Working confirmed. +]
+- rtc.c: rtc_open(), rtc_close(), rtc_write(), rtc_read()
+    - Virtualization Enabled
+    - Only support single process
+    - Only power of 2 frequency allowed in cp2, comment out one sanity check line in rtc_write() can enable arbitrary frequency RTC
+- lib.c: Add set_text_up(), used to print char from the top left of the screen. Wouldn't move cursor.
+- test.c: Press key 'r' to proceed RTC test.
+    - test_rtc_driver(): Main test function for RTC test. Cover all 4 functions. Use helper function test_rtc_helper().
+    - wait(): used to wait for control signal, pause the test program to make prompts readable.
+- [x] **Keyboard Handler**  
+[- should add sanity check for new line when term.len==127 -]  
+[- Always write to keyboard buffer? What if read() is not called. Should input length be always limited? If yes, use FIFO or simply stop accepting new input? -]
+- [ ] **Terminal Driver**  
+[- Terminal test not pushed. -]  
+[- Replace magic number with macros in lib.c -]
+- [ ] **File System**
 ## Checkpoint 1
 [+All required functionality working+]  
 [+Full points in demo! Congrats!+]  

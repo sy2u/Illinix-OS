@@ -38,9 +38,13 @@ int32_t terminal_close (int32_t fd) {
  * Return Value: the actual length read from keyboard buffer
  */
 int32_t terminal_read (int32_t fd, void* buf, int32_t nbytes) {
+    // sanity check
+    if( buf==NULL ){ return 0; }
+    // read from kb buffer
     while (term.flag==0);
     int len = min(nbytes, term.len);
     memcpy(buf, term.buf, len);
+    // reset kb buffer
     term.flag = 0;
     memset(term.buf, 0, sizeof(term.buf));
     term.len = 0;
@@ -58,7 +62,12 @@ int32_t terminal_read (int32_t fd, void* buf, int32_t nbytes) {
  */
 int32_t terminal_write (int32_t fd, const void* buf, int32_t nbytes) {
     int i;
-    for (i = 0; i < min(nbytes, strlen(buf)); i++)
-        putc(((char*)buf)[i]);
+    // sanity check
+    if( buf==NULL ){ return 0; }
+    // write to VRAM
+    for (i = 0; i < min(nbytes, strlen(buf)); i++){
+        char text = ((char*)buf)[i];
+        if( text != '\0' ){ putc(text); } // not print NUL char
+    }
     return min(nbytes, strlen(buf));
 }

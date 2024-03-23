@@ -1,6 +1,9 @@
 # BUGLOG
+## Checkpoint 2
+- RTC test first frame too slow: siyingy3  
+When ceating tests for frequencies 1, 2, 4, 8, ..., 1024Hz, the first frame of each frequency is always slower than desired. That's caused by not updating current rtc counter when rtc_write, so the first frame would remain in old frequency. Fixed by set rtc_cnt in rtc_set_freq().
+
 ## Checkpoint 1
-### SQUASHED
 - IDT error handlers: romanl2  
 our error screen "green screen" used to start printing at the bottom of the screen. I changed this by printing extra newlines at top of the exception handler.
 - Access invalid page: siyingy3  
@@ -13,5 +16,5 @@ During initilization, we should store PIC's original masks from data port, but i
 while writing tests I messed up syntax for `asm volatile("int $0x0C");` by forgetting the $.
 This caused a scare in the group chat because I pushed this version that did not compile
 to master on github. 
-- Paging: vxyu2
+- Paging: vxyu2  
 When stepping through the program, There would be a memory error as soon as paging was enabled via the cr0 regiser. Fixed by declaring page directory and page table as global, rather than local variables.
