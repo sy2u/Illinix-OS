@@ -13,8 +13,8 @@
     - test_rtc_driver(): Main test function for RTC test. Cover all 4 functions. Use helper function test_rtc_helper().
     - wait(): used to wait for control signal, pause the test program to make prompts readable.
 - [x] **Keyboard Handler**  
-[- should add sanity check for new line when term.len==127 -]  
-[- Always write to keyboard buffer? What if read() is not called. Should input length be always limited? If yes, use FIFO or simply stop accepting new input? -]
+[- should add sanity check for new line when term.len==127 -] \
+Write to keyboard buffer when terminal_read is called. Should input length now not limited. Discarding all inputs after 127.
 - [X] **Terminal Driver**  
 Terminal test pushed. Support keyboard buffer up to 128 bytes(including '\n') \
 Replace magic number with macros in lib.c
