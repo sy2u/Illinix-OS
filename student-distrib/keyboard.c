@@ -34,6 +34,13 @@ void keyboard_init(void) {
     enable_irq(KB_IRQ);
 }
 
+/* check_special
+ * Description: check special input
+ * Inputs: input - input from keyboard
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: None
+ */
 int check_special(uint32_t input) {
     switch (input) {
     case L_ALT:     alt = 1;    return 1;
