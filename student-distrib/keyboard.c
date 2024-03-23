@@ -67,12 +67,12 @@ int check_special(uint32_t input) {
  */
 void keyboard_handler(void) {
     uint32_t input = inb(PS2_DATA), tmp = 0, i;
+    next = (scan_code_tab[input][0]=='r');
     if (check_special(input)){
         send_eoi(KB_IRQ);
         sti();
         return;
     }
-    next = (scan_code_tab[input][0]=='r');
     if (input < 0 || input > NUM_SCAN || scan_code_tab[input][0] == 0) {
         send_eoi(KB_IRQ);
         sti();
@@ -96,25 +96,24 @@ void keyboard_handler(void) {
     if (scan_code_tab[input][0] >= 'a' && scan_code_tab[input][0] <= 'z') {
         tmp ^= shift;
         tmp ^= caps;
+        input_len++;
         putc(scan_code_tab[input][tmp]);
         if (term.flag && term.len < 127) term.buf[term.len++] = scan_code_tab[input][tmp];
-        input_len++;
-    }
-    else {
+    } else {
         if (scan_code_tab[input][0] == TAB) {
             for (i = 0; i < 4; i++) {
                 if (term.len == 127) break;
                 input_len++;
                 putc(' ');
-                if (term.flag) term.buf[term.len++] = ' ';
             }
+            if (term.flag) term.buf[term.len++] = TAB;
         } else if (scan_code_tab[input][shift] == '\n'){
             putc(scan_code_tab[input][shift]);
+            input_len = 0;
             if (term.flag) {
                 term.buf[term.len++] = '\n';
                 term.flag = 0;
             }
-            input_len = 0;
         } else if (scan_code_tab[input][0] == BKS) {
             if (input_len > 0) {
                 backspace();
@@ -122,9 +121,9 @@ void keyboard_handler(void) {
                 if (term.flag && input_len < 127) term.len--;
             }
         } else {
+            input_len++;
             putc(scan_code_tab[input][shift]);
             if (term.flag && term.len < 127) term.buf[term.len++] = scan_code_tab[input][shift];
-            input_len++;
         }
     }
     send_eoi(KB_IRQ);

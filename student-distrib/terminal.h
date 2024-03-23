@@ -2,6 +2,7 @@
 #define _TERMINAL_H
 
 #include "lib.h"
+#include "keyboard.h"
 
 #define BUF_SIZE 128
 struct terminal{

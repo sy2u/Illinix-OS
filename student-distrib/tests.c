@@ -256,11 +256,19 @@ void test_rtc_driver(){
  */
 void terminal_test() {
 	char buf[128];
+	clear(); set_text_top(); printf("Limit nbytes test\n");
+	memset(buf, 0, sizeof (buf));
+	printf("read bytes %d\n",terminal_read(0, buf, 10));
+	printf("read from terminal:\n");
+	printf("write bytes %d\n",terminal_write(0, buf, 128));
+	printf("write bytes %d\n",terminal_write(0, buf, 5));
+	printf("\nEcho Test\n");
 	while (1) {
 		memset(buf, 0, sizeof (buf));
 		printf("read bytes %d\n",terminal_read(0, buf, 128));
 		printf("read from terminal:\n");
 		printf("write bytes %d\n",terminal_write(0, buf, 128));
+		printf("\n\n");
 	}
 }
 
@@ -271,8 +279,11 @@ void terminal_test() {
 
 /* Test suite entry point */
 void launch_tests(){
-	// TEST_OUTPUT("idt_test", idt_test());
-	// launch your tests here
+	/* Checkpoint 2 */
+	// test_rtc_driver();
+	terminal_test();
+
+	/* Checkpoint 1 */
 	// test_div_err();
 	// test_bound_range_err();
 	// test_page_fault_err();
