@@ -44,7 +44,14 @@ void init_filesys_addr(uint32_t start_addr, uint32_t end_addr){
     // int i = 0;  //for gdb usage to print boot_ptr, comment out when not needed
 }
 
-// Finds a directory entry by filename. Returns 0 on success, -1 on failure.
+/* read_dentry_by_name
+ * Description: given a file name, fills out the dentry pointer input with matching data
+ * Inputs: fname: the file name to search for
+ *          dentry: the pass by pointer of a dentry to fill out
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: Returns 0 when everything is good, returns -1 if failed
+ */     
 int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
     //check null entries
     if (fname == 0 || dentry == 0){
@@ -130,13 +137,8 @@ int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
     // printf("DEBUG: file name was: %s\n", boot_ptr->dentries[dentry_found_idx].file_name);
 	// printf("DEBUG: file type was: %d\n", boot_ptr->dentries[dentry_found_idx].file_type);
 	// printf("DEBUG: inode was: %d\n", boot_ptr->dentries[dentry_found_idx].inode_num);
-
-    dentry->file_type = boot_ptr->dentries[dentry_found_idx].file_type;
-    dentry->inode_num = boot_ptr->dentries[dentry_found_idx].inode_num;
-    //loop through char to fill in file name
-    for (i = 0; i < 32; i++){
-        dentry->file_name[i] = boot_ptr->dentries[dentry_found_idx].file_name[i];
-    }
+    if (dentry_found_idx == -1) return -1;  //if not found return -1
+    *dentry = boot_ptr->dentries[dentry_found_idx];
     return 0;
 
     
@@ -149,7 +151,7 @@ int32_t read_dentry_by_index(uint32_t index, dentry_t* dentry) {
         return -1;
     }
 
-    if (index < MAX_INODES) {
+    if (index < MAX_DENTRIES) {
         *dentry = boot_ptr->dentries[index];
         return 0;
     }
