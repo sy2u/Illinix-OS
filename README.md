@@ -15,9 +15,9 @@
 - [x] **Keyboard Handler**  
 [- should add sanity check for new line when term.len==127 -]  
 [- Always write to keyboard buffer? What if read() is not called. Should input length be always limited? If yes, use FIFO or simply stop accepting new input? -]
-- [ ] **Terminal Driver**  
-[- Terminal test not pushed. -]  
-[- Replace magic number with macros in lib.c -]
+- [X] **Terminal Driver**  
+Terminal test pushed. Support keyboard buffer up to 128 bytes(including '\n') \
+Replace magic number with macros in lib.c
 - [ ] **File System**
 ## Checkpoint 1
 [+All required functionality working+]  
