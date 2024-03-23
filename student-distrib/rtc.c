@@ -1,10 +1,14 @@
 /* rtc.c - Functions to interact with the real timing clock */
+/* NOTE: only support SINGLE process, virtualization ENABLED*/
 #include "rtc.h"
 
 // global variable
-uint32_t rtc_counter;
-int flag;
+uint32_t    rtc_cnt;
+uint32_t    rtc_set_cnt;
+uint8_t     rtc_int;
+uint8_t     rtc_en;
 
+// RTC Interrupt Interface
 /* rtc_init
  * Description: Initialize RTC, enable IRQ8 and enable PIC port
  * Inputs: None
@@ -15,39 +19,17 @@ int flag;
 void rtc_init(){
     unsigned char prev;
     // enable irq 8
-    flag = 0;
     outb(REG_B, REG_PORT);  // select reg B, disable NMI
     prev = inb(REG_DATA);   // save current reg B value
     outb(REG_B, REG_PORT);
     outb(prev | MASK_BIT_6, REG_DATA);  // enable 6th bit
-    // set frequency
+    // set frequency to 1024Hz
     outb(REG_A, REG_PORT);  // select reg A, disable NMI
     prev = inb(REG_DATA);
     outb(REG_A, REG_PORT);	
-    // write only our rate to A, rate is the bottom 4 bits
-    outb((prev & MAST_LOW_4) | 0x0F, REG_DATA); 
+    outb((prev & MAST_LOW_4) | RTC_RATE, REG_DATA); // rate is the bottom 4 bits
     // enable pic ports
-    enable_irq(RTC_IRQ);
-}
-
-/* rtc_set_freq
- * Description: Set rtc to highest frequency, output custom frequency interrupt
- *              prepared for later virtualization, unused in checkpoint 1
- * Inputs: frequency
- * Outputs: RTC interrupt
- * Side Effects: 
- * Return Value: None
- */
-void rtc_set_freq(uint32_t freq){
-    // set RTC to maximum frequency 32768Hz
-    unsigned char prev;
-    outb(REG_A, REG_PORT);  // select reg A, disable NMI
-    prev = inb(REG_DATA);
-    outb(REG_A, REG_PORT);	
-    // write only our rate to A, rate is the bottom 4 bits
-    outb((prev & MAST_LOW_4) | RTC_RATE, REG_DATA); 
-    // set custom frequency, prepared for virtualization
-    rtc_counter = RTC_MAX_FREQ / freq;
+    enable_irq(RTC_IRQ); 
 }
 
 /* rtc_hdl
@@ -58,12 +40,97 @@ void rtc_set_freq(uint32_t freq){
  * Return Value: None
  */
 void rtc_hdl(){
-    // checkpoint 1 test
-    if(flag){test_interrupts();}
+    // for rtc virtualization
+    if(rtc_en){
+        rtc_cnt--;
+        if(rtc_cnt <= 0){
+            rtc_int = 1;
+            rtc_cnt = rtc_set_cnt;
+            }
+    }
     // make sure keep receiving interrupts
     outb(REG_C, REG_PORT);  // select reg C
     inb(REG_DATA);          // throw content
     // end of interrupt, enable interrupts
     send_eoi(RTC_IRQ);
+    sti();
+}
+
+
+// RTC Driver Interface
+/* rtc_open
+ * Description: Open RTC for specific process, set RTC freq to 2Hz
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: Always 0
+ */
+int32_t rtc_open(){
+    rtc_set_freq(2); // set to 2Hz by default
+    rtc_int = 0;
+    rtc_en = 1;
+    return 0;
+}
+
+/* rtc_close
+ * Description: Close RTC for specific process
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: Always 0
+ */
+int32_t rtc_close(){
+    rtc_en = 0;
+    return 0;
+}
+
+/* rtc_read
+ * Description: Wait for interrupt and return when interrupt occurs
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Reset rtc_int back to 0
+ * Return Value: Always 0
+ */
+int32_t rtc_read(){
+    while(!rtc_int);   // wait for interrupt
+    rtc_int = 0;
+    return 0;
+}
+
+/* rtc_write
+ * Description: for cp2, freq must be power of 2
+ * Inputs: fd - file descriptor
+ *         buf - buffer containing a 4-byte integer frequency
+ *         nbytes - number of bytes inside buffer
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: 0 is success, 1 if fail
+ */
+int32_t rtc_write(int32_t fd, const void* buf, int32_t nbytes){
+    // parameter sanity check
+    if( (buf==NULL) || (nbytes!=4) ){ return -1; }  // freq should be a 4-byte integer
+    // extract freqeuncy
+    int32_t freq = *(int32_t*)buf;
+    // freq sanity check
+    if( freq<RTC_MIN_FREQ || freq>RTC_MAX_FREQ ){ return -1; }
+    if ( freq & (freq-1) ){ return -1; } // check if freq is power of 2, only for cp2
+    // set frequency
+    rtc_set_freq(freq);
+    return 0;
+}
+
+/* rtc_set_freq
+ * Description: set user programmable rtc frequency, in range of 0-1024Hz
+ * Inputs: freq - user customized frequency, with unit Hz
+ * Outputs: None
+ * Side Effects: Set rtc_set_cnt
+ * Return Value: None
+ */
+void rtc_set_freq(int32_t freq){
+    // critical section
+    // avoid rtc_set_cnt simultanous read by hdl & write by set_frq
+    cli();
+    rtc_set_cnt = RTC_MAX_FREQ / freq;
+    rtc_cnt = rtc_set_cnt;
     sti();
 }
