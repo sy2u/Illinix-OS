@@ -3,6 +3,7 @@
 #include "lib.h"
 #include "rtc.h"
 #include "paging.h"
+#include "filesystem.h"
 
 #define INT_MAX 2147483647
 #define INT_MIN	-2147483648
@@ -180,6 +181,28 @@ void test_inaccessible_memory() {
 
 
 /* Checkpoint 2 tests */
+
+// development test for development :)
+void test_filesystem_dev(){
+	uint8_t name[] = "sigtest";		//do not fill in the [], the string gains weird characters
+	dentry_t temp;
+	read_dentry_by_name(name, &temp);
+	clear();
+	printf("file name was: %s\n", temp.file_name);
+	printf("file type was: %d\n", temp.file_type);
+	printf("inode was: %d\n", temp.inode_num);
+}
+
+//test read_dentry_by_name
+void read_dentry_name_test(){
+	uint8_t name[] = "sigtest";		//do not fill in the [], the string gains weird characters
+	dentry_t temp;
+	read_dentry_by_name(name, &temp);
+	clear();
+	printf("file name was: %s\n", temp.file_name);
+	printf("file type was: %d\n", temp.file_type);
+	printf("inode was: %d\n", temp.inode_num);
+}
 /* Checkpoint 3 tests */
 /* Checkpoint 4 tests */
 /* Checkpoint 5 tests */
@@ -199,4 +222,5 @@ void launch_tests(){
 	// test_syscall();
 	// test_accessible_memory();
 	// test_inaccessible_memory();
+	test_filesystem_dev();
 }

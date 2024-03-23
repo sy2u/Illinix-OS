@@ -34,7 +34,7 @@ void init_filesys_addr(uint32_t start_addr, uint32_t end_addr){
     addr_start = start_addr;
     addr_end = end_addr;        //currently the difference is 124 blocks
     // printf("address: 0x%#x\n", (unsigned int)addr_start);
-    printf("difference %d", end_addr-start_addr);
+    // printf("difference %d", end_addr-start_addr);
 
     boot_ptr = (bootBlock_t*)addr_start;
 
@@ -46,18 +46,109 @@ void init_filesys_addr(uint32_t start_addr, uint32_t end_addr){
 
 // Finds a directory entry by filename. Returns 0 on success, -1 on failure.
 int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
-    int i;
-    for (i = 0; i < MAX_INODES; i++) {
-        if (memcmp(boot_ptr->dentries[i].file_name, fname, 32) == 0) {
-            *dentry = boot_ptr->dentries[i];
-            return 0;
-        }
+    //check null entries
+    if (fname == 0 || dentry == 0){
+        return -1;      //invalid ptrs
     }
-    return -1; // File not found
+    //clean out fname to only include word
+    char file_name[32];
+    uint8_t* fname_ptr = fname;
+    int counter = 0;
+    int str_end = 0;
+    int fname_len = 0;
+    for(counter = 0; counter < 32; counter ++){
+        if (*fname_ptr == '\0' && str_end == 0) { //if first time reaching a null
+            str_end = 1;
+            fname_len = counter;
+        }
+        if(str_end){    //if end of string fill in file  name with '\0'
+            file_name[counter] = '\0';
+        } else {
+            file_name[counter] = *fname_ptr;
+            fname_ptr++;
+        }
+        
+    }
+
+    // while(*fname_ptr != '\0'){
+    //     file_name[counter] = *fname_ptr;
+    //     fname_ptr++;
+    //     counter++;
+    // }
+    // int fname_len = counter;
+    // for (counter; counter < 32; counter ++){    //fill in rest with blank space, better for debug
+    //     file_name[counter] = '\0';
+    // }
+        
+    //loop through dentry list to find one with correct name, unable to do direct comparison
+    // roman is an uncommitted change smhhh
+    int i = 0;
+    int dentry_found_idx = -1;
+    // char dentry_name[32];
+    for(i = 0; i < MAX_DENTRIES; i ++){
+        //clean out dentry name and compare
+        char dentry_name[32];
+        uint8_t* dname_ptr = boot_ptr->dentries[i].file_name;
+        int dstr_end = 0;
+        int dname_len = 0;
+        for(counter = 0; counter < 32; counter ++){
+            if (*dname_ptr == '\0' && dstr_end == 0) {      //if first time reaching a null
+                dstr_end = 1;
+                dname_len = counter;
+            }
+            if(dstr_end){    //if end of string fill in file  name with '\0'
+                dentry_name[counter] = '\0';
+            } else {
+                dentry_name[counter] = *dname_ptr;
+                dname_ptr++;
+            }
+            
+        }
+
+        //once done making strings check string similarity        
+        if (fname_len == dname_len){  //check lengths match
+            int truth = 0;
+            for (counter = 0; counter < fname_len; counter++){    //check if chars match
+                if(file_name[counter] != dentry_name[counter]){
+                    truth = 1;              //if truth is 1 chars do not match
+                    break;
+                }
+            }
+            if(truth == 0){
+                dentry_found_idx = i;
+                // printf("found at: %d\n input name: %s output name: %s\n", dentry_found_idx, fname, boot_ptr->dentries[dentry_found_idx].file_name);
+                // i += MAX_DENTRIES;
+                break;
+            }
+            
+        }
+        if(dentry_found_idx != -1) break;
+    }
+
+    //set output dentry values
+    //debug
+    // printf("DEBUG: file name was: %s\n", boot_ptr->dentries[dentry_found_idx].file_name);
+	// printf("DEBUG: file type was: %d\n", boot_ptr->dentries[dentry_found_idx].file_type);
+	// printf("DEBUG: inode was: %d\n", boot_ptr->dentries[dentry_found_idx].inode_num);
+
+    dentry->file_type = boot_ptr->dentries[dentry_found_idx].file_type;
+    dentry->inode_num = boot_ptr->dentries[dentry_found_idx].inode_num;
+    //loop through char to fill in file name
+    for (i = 0; i < 32; i++){
+        dentry->file_name[i] = boot_ptr->dentries[dentry_found_idx].file_name[i];
+    }
+    return 0;
+
+    
 }
 
 // Finds a directory entry by index. Returns 0 on success, -1 on failure.
 int32_t read_dentry_by_index(uint32_t index, dentry_t* dentry) {
+    //check null entry
+    if (dentry == 0){
+        return -1;
+    }
+
     if (index < MAX_INODES) {
         *dentry = boot_ptr->dentries[index];
         return 0;
@@ -67,25 +158,25 @@ int32_t read_dentry_by_index(uint32_t index, dentry_t* dentry) {
 
 // Reads data from a file's inode into a buffer. Returns number of bytes read, or -1 on failure.
 int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length) {
-    if (inode >= MAX_INODES) {
-        return -1; // Invalid inode number
-    }
-    inode_t file_inode = inodes[inode];
+    // if (inode >= MAX_INODES) {
+    //     return -1; // Invalid inode number
+    // }
+    // inode_t file_inode = inodes[inode];
 
-    uint32_t block_num = offset / 4096; // 4kB blocks
-    if (block_num >= MAX_FILE_BLOCKS) {
-        return -1; // Offset out of file bounds
-    }
+    // uint32_t block_num = offset / 4096; // 4kB blocks
+    // if (block_num >= MAX_FILE_BLOCKS) {
+    //     return -1; // Offset out of file bounds
+    // }
 
-    uint8_t block_data[4096];
-    get_block(file_inode.data_blocks[block_num], block_data);
-    uint32_t read_length = length;
-    if (offset + length > file_inode.file_size) {
-        read_length = file_inode.file_size - offset; // Adjust to read only up to EOF
-    }
+    // uint8_t block_data[4096];
+    // get_block(file_inode.data_blocks[block_num], block_data);
+    // uint32_t read_length = length;
+    // if (offset + length > file_inode.file_size) {
+    //     read_length = file_inode.file_size - offset; // Adjust to read only up to EOF
+    // }
 
-    memcpy(buf, block_data + (offset % 4096), read_length);
-    return read_length;
+    // memcpy(buf, block_data + (offset % 4096), read_length);
+    // return read_length;
 }
 
 int32_t fread(int32_t fd, void* buf, int32_t nbytes) {

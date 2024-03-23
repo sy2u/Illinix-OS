@@ -1,23 +1,18 @@
 #include "types.h"
+#include "lib.h"
+
 
 #define MAX_OPEN_FILES      8
 #define MAX_FILE_BLOCKS     1023
 #define MAX_INODES          63
 #define LEN_BLOCK           4096
+#define MAX_DENTRIES        63
 
 // Represents a specific file
 typedef struct {
     uint32_t file_size; // File size in bytes
     uint32_t data_blocks[MAX_FILE_BLOCKS]; // Array of data block numbers (4kB per block, adjust size as necessary)
 } inode_t;
-
-
-// inode linked list trust me bro
-typedef struct {
-    inode_t* inode;     //pointer to the inode
-    inode_list* next;   //pointer to next
-} inode_list;
-
 
 // Represents a directory entry, a single component of a path
 typedef struct {
@@ -48,7 +43,7 @@ typedef struct {
     uint32_t num_inodes;
     uint32_t num_data_block;
     uint8_t reserved[52];
-    dentry_t dentries[63];
+    dentry_t dentries[MAX_DENTRIES];
 } bootBlock_t;
 
 void init_filesys_addr(uint32_t start_addr,uint32_t addr_end);
