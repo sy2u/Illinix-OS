@@ -1,3 +1,5 @@
+// #include <stdio.h>      //this line is causing a compilation error
+
 #include "filesystem.h" 
 
 //create a filescope variables
@@ -20,23 +22,25 @@ file_operations_t reg_file_ops = {
     .close = fclose,
 };
 
-/* save_filesys_addr
- * Description: saves the address of the start and end of the file system link
-                    fills in the boot block with needed information
+/* init_filesys_addr
+ * Description: inits the file system by saving addresses
  * Inputs: start_addr: the address of the start of the file system link
  *          end_addr: the address of the end of the file system link
  * Outputs: None
  * Side Effects: None
  * Return Value: None
  */     
-void save_filesys_addr(uint32_t start_addr, uint32_t end_addr){
+void init_filesys_addr(uint32_t start_addr, uint32_t end_addr){
     addr_start = start_addr;
-    addr_end = end_addr;
+    addr_end = end_addr;        //currently the difference is 124 blocks
     // printf("address: 0x%#x\n", (unsigned int)addr_start);
     printf("difference %d", end_addr-start_addr);
 
     boot_ptr = (bootBlock_t*)addr_start;
 
+    // init inode data
+    // to get the inodes dont even add them to a data structure
+    // just increment the addr_start by the wanted amount 
     // int i = 0;  //for gdb usage to print boot_ptr, comment out when not needed
 }
 
