@@ -42,7 +42,7 @@ typedef struct {
     dentry_t dentries[63];
 } bootBlock_t;
 
-void save_filesys_addr(uint32_t start_addr);
+void save_filesys_addr(uint32_t start_addr,uint32_t addr_end);
 
 int32_t read_dentry_by_name (const uint8_t* fname, dentry_t* dentry);
 int32_t read_dentry_by_index (uint32_t index, dentry_t* dentry);

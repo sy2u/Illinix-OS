@@ -1,10 +1,9 @@
-#include <stdio.h>
-
 #include "filesystem.h" 
 
 //create a filescope variables
 // get address start
 uint32_t addr_start;
+uint32_t addr_end;
 
 //bootblock pointer
 // bootBlock *boot_ptr;
@@ -21,10 +20,20 @@ file_operations_t reg_file_ops = {
     .close = fclose,
 };
 
-void save_filesys_addr(uint32_t start_addr){
-    int i;
+/* save_filesys_addr
+ * Description: saves the address of the start and end of the file system link
+                    fills in the boot block with needed information
+ * Inputs: start_addr: the address of the start of the file system link
+ *          end_addr: the address of the end of the file system link
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: None
+ */     
+void save_filesys_addr(uint32_t start_addr, uint32_t end_addr){
     addr_start = start_addr;
+    addr_end = end_addr;
     // printf("address: 0x%#x\n", (unsigned int)addr_start);
+    printf("difference %d", end_addr-start_addr);
 
     boot_ptr = (bootBlock_t*)addr_start;
 
@@ -137,3 +146,4 @@ int32_t dopen (dentry_t* dentry){
 int32_t dclose (int32_t fd){
     return 0;
 }
+
