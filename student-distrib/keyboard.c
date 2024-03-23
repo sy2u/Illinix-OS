@@ -65,7 +65,7 @@ void keyboard_handler(void) {
         sti();
         return;
     }
-    next = (scan_code_tab[input][0]=='n');
+    next = (scan_code_tab[input][0]=='r');
     if (input < 0 || input > NUM_SCAN || scan_code_tab[input][0] == 0) {
         send_eoi(KB_IRQ);
         sti();

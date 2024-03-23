@@ -227,7 +227,7 @@ void test_rtc_helper(int32_t* buf, int32_t n_bytes){
  */
 void test_rtc_driver(){
 	int i; int32_t freq = 2;
-	clear(); set_text_top(); printf("Press 'n' to run test.\nTest rtc_open with 2Hz default frequency\n"); wait();
+	clear(); set_text_top(); printf("Press 'r' to run test.\nTest rtc_open with 2Hz default frequency\n"); wait();
 	rtc_open();
 	for( i = 0; i < 5; i++ ){ rtc_read(); test_interrupts();}
 	clear(); set_text_top(); printf("Test rtc_write with frequencies from 1 to 1024\n");
