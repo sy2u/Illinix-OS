@@ -2,6 +2,8 @@
 ## Checkpoint 2
 - RTC test first frame too slow: siyingy3  
 When ceating tests for frequencies 1, 2, 4, 8, ..., 1024Hz, the first frame of each frequency is always slower than desired. That's caused by not updating current rtc counter when rtc_write, so the first frame would remain in old frequency. Fixed by set rtc_cnt in rtc_set_freq().
+- `terminal_read, terminal_write` generate some random characters besides the buffer that was read, number of bytes also incorrect: xyin16\
+Clear the keyboard buffer every time and reset the length field to 0
 
 ## Checkpoint 1
 - IDT error handlers: romanl2  
