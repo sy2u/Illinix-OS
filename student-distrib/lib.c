@@ -23,7 +23,10 @@ void set_text_top(void) {
     screen_y = 0;
 }
 
-
+/* void enable_cursor(void);
+ * Inputs: cursor_start, cursor_end
+ * Return Value: none
+ * Function: enable cursor with cursor_start, cursor_end */
 void enable_cursor(uint8_t cursor_start, uint8_t cursor_end)
 {
 	outb(0x0A, 0x3D4);
@@ -33,12 +36,20 @@ void enable_cursor(uint8_t cursor_start, uint8_t cursor_end)
 	outb((inb(0x3D5) & 0xE0) | cursor_end, 0x3D5);
 }
 
+/* void disable_cursor(void);
+ * Inputs: none
+ * Return Value: none
+ * Function: disable cursor */
 void disable_cursor()
 {
 	outb(0x0A, 0x3D4);
 	outb(0x20, 0x3D5);
 }
 
+/* void update_cursor(int x, int y);
+ * Inputs: x, y -- position of cursor
+ * Return Value: none
+ * Function: update cursor to the given position*/
 void update_cursor(int x, int y)
 {
 	uint16_t pos = y * NUM_COLS + x;
@@ -49,6 +60,10 @@ void update_cursor(int x, int y)
 	outb((uint8_t) ((pos >> 8) & 0xFF), 0x3D5);
 }
 
+/* void get_cursor_position(void);
+ * Inputs: none
+ * Return Value: position in form of y * NUM_COLS + x
+ */
 uint16_t get_cursor_position(void)
 {
     uint16_t pos = 0;
@@ -220,6 +235,10 @@ int32_t puts(int8_t* s) {
     return index;
 }
 
+/* void scroll() 
+ *   Inputs: none
+ *   Return Value: none
+ *   Function: scroll the screen for one row */
 void scroll() {
 	int i;
     screen_y--;
@@ -551,6 +570,10 @@ void test_interrupts(void) {
     }
 }
 
+/* void backspace()
+ * Inputs: none
+ * Return Value: none
+ * Function: erase a character on the screen*/
 void backspace() {
     if (screen_x == 0 && screen_y > 0){
         screen_y--;
