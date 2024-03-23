@@ -4,19 +4,10 @@
 #define MAX_FILE_BLOCKS     1023
 #define MAX_INODES          63
 
-// Represents file system
-struct superblock {
-    char filesystem_type[64]; // Type of filesystem (e.g., ext4, NTFS)
-    unsigned long total_inodes; // Total number of inodes
-    unsigned long total_blocks; // Total number of blocks
-    unsigned long free_blocks; // Number of free blocks
-    unsigned long free_inodes; // Number of free inodes
-};
-
 // Represents a specific file
 typedef struct {
     uint32_t file_size; // File size in bytes
-    uint32_t data_blocks[1024]; // Array of data block numbers (4kB per block, adjust size as necessary)
+    uint32_t data_blocks[MAX_FILE_BLOCKS]; // Array of data block numbers (4kB per block, adjust size as necessary)
 } inode_t;
 
 // Represents a directory entry, a single component of a path
@@ -52,7 +43,6 @@ typedef struct {
 } bootBlock_t;
 
 void save_filesys_addr(uint32_t start_addr);
-
 
 int32_t read_dentry_by_name (const uint8_t* fname, dentry_t* dentry);
 int32_t read_dentry_by_index (uint32_t index, dentry_t* dentry);

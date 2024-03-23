@@ -1,3 +1,5 @@
+#include <stdio.h>
+
 #include "filesystem.h" 
 
 //create a filescope variables
@@ -9,7 +11,7 @@ uint32_t addr_start;
 bootBlock_t* boot_ptr;
 
 inode_t inodes[]; // Inodes storage
-file_descriptor_t file_table[]; // Open file table for a process
+file_descriptor_t file_table[8]; // Open file table for a process
 
 // Define the file_operations struct for a regular file
 file_operations_t reg_file_ops = {
@@ -32,7 +34,7 @@ void save_filesys_addr(uint32_t start_addr){
 // Finds a directory entry by filename. Returns 0 on success, -1 on failure.
 int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
     int i;
-    for (i = 0; i < 63; i++) {
+    for (i = 0; i < MAX_INODES; i++) {
         if (memcmp(boot_ptr->dentries[i].file_name, fname, 32) == 0) {
             *dentry = boot_ptr->dentries[i];
             return 0;
@@ -43,7 +45,7 @@ int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
 
 // Finds a directory entry by index. Returns 0 on success, -1 on failure.
 int32_t read_dentry_by_index(uint32_t index, dentry_t* dentry) {
-    if (index < 63) {
+    if (index < MAX_INODES) {
         *dentry = boot_ptr->dentries[index];
         return 0;
     }
@@ -74,15 +76,16 @@ int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length
 }
 
 int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
-    if (fd < 0 || fd >= MAX_OPEN_FILES) {
-        return -1; // Invalid file descriptor
-    }
-    file_descriptor_t file = file_table[fd];
-    int32_t bytes_read = read_data(file.inode, file.file_position, buf, nbytes);
-    if (bytes_read > 0) {
-        file_table[fd].file_position += bytes_read; // Update file position
-    }
-    return bytes_read;
+    // if (fd < 0 || fd >= MAX_OPEN_FILES) {
+    //     return -1; // Invalid file descriptor
+    // }
+    // file_descriptor_t file = file_table[fd];
+    // int32_t bytes_read = read_data(file.inode, file.file_position, buf, nbytes);
+    // if (bytes_read > 0) {
+    //     file_table[fd].file_position += bytes_read; // Update file position
+    // }
+    // return bytes_read;
+    return 0;
 }
 
 int32_t fwrite(int32_t fd, const void* buf, int32_t nbytes) {
@@ -90,31 +93,34 @@ int32_t fwrite(int32_t fd, const void* buf, int32_t nbytes) {
 }
 
 int32_t fopen(const uint8_t* filename) {
-    for (int i = 0; i < MAX_OPEN_FILES; i++) {
-        if (file_table[i].flags == 0) { // Assuming flag 0 means unused
-            dentry_t dentry;
-            if (read_dentry_by_name(filename, &dentry) == 0) {
-                file_table[i].inode = dentry.inode_num;
-                file_table[i].file_position = 0;
-                file_table[i].flags = 1; // Mark as in-use
-                file_table[i].f_ops = &regular_file_ops; // Assuming this is defined elsewhere
-                return 0;
-            }
-            return -1; // File not found
-        }
-    }
-    return -1; // No available file descriptor
+    // int i;
+    // for (i = 2; i < MAX_OPEN_FILES; i++) {
+    //     if (file_table[i].flags == 0) { // Assuming flag 0 means unused
+    //         dentry_t dentry;
+    //         if (read_dentry_by_name(filename, &dentry) == 0) {
+    //             file_table[i].inode = dentry.inode_num;
+    //             file_table[i].file_position = 0;
+    //             file_table[i].flags = 1; // Mark as in-use
+    //             file_table[i].f_ops = &regular_file_ops; // Assuming this is defined elsewhere
+    //             return 0;
+    //         }
+    //         return -1; // File not found
+    //     }
+    // }
+    // return -1; // No available file descriptor
+    return 0;
 }
 
 int32_t fclose(int32_t fd) {
-    if (fd < 0 || fd >= MAX_OPEN_FILES) return -1; // Invalid file descriptor
-    file_descriptor_t* fd_struct = &file_table[fd];
+    // if (fd < 0 || fd >= MAX_OPEN_FILES) return -1; // Invalid file descriptor
+    // file_descriptor_t* fd_struct = &file_table[fd];
     
-    if (!(fd_struct->flags & FD_IN_USE)) return -1; // File descriptor not in use
+    // if (!(fd_struct->flags & FD_IN_USE)) return -1; // File descriptor not in use
     
-    // Undo whatever was done in fopen, mark the file descriptor as free, etc.
-    fd_struct->flags &= ~FD_IN_USE; // Clear the in-use flag
+    // // Undo whatever was done in fopen, mark the file descriptor as free, etc.
+    // fd_struct->flags &= ~FD_IN_USE; // Clear the in-use flag
     
+    // return 0;
     return 0;
 }
 
