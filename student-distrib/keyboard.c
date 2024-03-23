@@ -2,6 +2,7 @@
 #include "terminal.h"
 // extern int flag;
 extern terminal term;
+extern int next;
 
 // scan code table for look up
 char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@'}, 
@@ -64,6 +65,7 @@ void keyboard_handler(void) {
         sti();
         return;
     }
+    next = (scan_code_tab[input][0]=='r');
     if (input < 0 || input > NUM_SCAN || scan_code_tab[input][0] == 0) {
         send_eoi(KB_IRQ);
         sti();

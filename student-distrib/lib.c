@@ -14,6 +14,16 @@ static int screen_x;
 static int screen_y;
 static char* video_mem = (char *)VIDEO;
 
+/* void set_cursor_top(void);
+ * Inputs: void
+ * Return Value: none
+ * Function: Set cursor to the top */
+void set_text_top(void) {
+    screen_x = 0;
+    screen_y = 0;
+}
+
+
 void enable_cursor(uint8_t cursor_start, uint8_t cursor_end)
 {
 	outb(0x0A, 0x3D4);
