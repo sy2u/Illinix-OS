@@ -14,7 +14,8 @@
     - wait(): used to wait for control signal, pause the test program to make prompts readable.
 - [x] **Keyboard Handler**
 - [ ] **Terminal Driver**  
-[- Terminal test not pushed. -]
+[- Terminal test not pushed. -]  
+[- Replace magic number with macros in lib.c -]
 - [ ] **File System**
 ## Checkpoint 1
 [+All required functionality working+]  
