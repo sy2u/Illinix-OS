@@ -185,9 +185,10 @@ void test_inaccessible_memory() {
 void terminal_test() {
 	char buf[128];
 	while (1) {
-		terminal_read(0, buf, 128);
+		memset(buf, 0, sizeof (buf));
+		printf("read bytes %d\n",terminal_read(0, buf, 128));
 		printf("read from terminal:\n");
-		terminal_write(0, buf, 128);
+		printf("write bytes %d\n",terminal_write(0, buf, 128));
 	}
 }
 /* Checkpoint 3 tests */
@@ -209,4 +210,5 @@ void launch_tests(){
 	// test_syscall();
 	// test_accessible_memory();
 	// test_inaccessible_memory();
+	terminal_test();
 }

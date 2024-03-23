@@ -72,6 +72,8 @@ void keyboard_handler(void) {
     if (ctrl && scan_code_tab[input][0] == 'l') {
         clear();
         input_len = 0;
+        term.len = 0;
+        memset(term.buf, 0, sizeof(term.buf));
         update_cursor(0, 0);
         send_eoi(KB_IRQ);
         sti();
