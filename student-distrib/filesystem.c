@@ -53,14 +53,14 @@ void init_filesys_addr(uint32_t start_addr, uint32_t end_addr){
  * Return Value: Returns 0 when everything is good, returns -1 if failed
  * notes: doing this without stdio.h was incredibly annoying
  */     
-int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
+int32_t read_dentry_by_name(const char* fname, dentry_t* dentry) {
     //check null entries
     if (fname == 0 || dentry == 0){
         return -1;      //invalid ptrs
     }
     //clean out fname to only include word
     char file_name[32];
-    uint8_t* fname_ptr = fname;
+    char* fname_ptr = fname;
     int counter = 0;
     int str_end = 0;
     int fname_len = 0;
@@ -86,7 +86,7 @@ int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
     for(i = 0; i < MAX_DENTRIES; i ++){
         //clean out dentry name and compare
         char dentry_name[32];
-        uint8_t* dname_ptr = boot_ptr->dentries[i].file_name;
+        char* dname_ptr = boot_ptr->dentries[i].file_name;
         int dstr_end = 0;
         int dname_len = 0;
         for(counter = 0; counter < 32; counter ++){

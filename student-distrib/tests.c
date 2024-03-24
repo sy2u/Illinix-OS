@@ -184,32 +184,55 @@ void test_inaccessible_memory() {
 
 // development test for development :)
 void read_data_test(){
-	uint8_t name[] = "frame0.txt";		//do not fill in the [], the string gains weird characters
-	dentry_t temp;
-	clear();
-	if (read_dentry_by_name(name, &temp) == -1) {
-		printf("\nfailed to find %s\n", name);
-		while(1);
-	}
-	uint32_t inode_ = temp.inode_num;
-	uint32_t offset_ = 0;
-	uint8_t buf_[25*10];
-	uint32_t length_ = 25*10;
-	clear();
+	int32_t freq = 1;
+	rtc_open();
+	rtc_write(0,&freq,4);
 
-	if (read_data(inode_, offset_, buf_, length_) == -1) {
-		printf("\nread data fail\n");
-		while(1);
-	}
+	uint8_t	idx = 0;
+	char* name;
+	while(1){
+		switch (idx){
+		case 0: name="frame0.txt"; break;
+		case 1: name="frame1.txt"; break;
+		case 2: name ="ls"; break;
+		case 3: name ="verylargetextwithverylongname.txt"; break;
+		case 4: name ="grep"; break;
+		default: break;
+		}
+		dentry_t temp;
+		clear(); set_text_top();
+		if (read_dentry_by_name(name, &temp) == -1) {
+			printf("\nfailed to find %s\n", name);
+			while(1);
+		}
+		uint32_t inode_ = temp.inode_num;
+		uint32_t offset_ = 0;
+		uint8_t buf_[0x2000];
+		uint32_t length_ = sizeof(buf_)/sizeof(uint8_t);
+		int i;
+		for( i = 0; i < length_; i++ ){ buf_[i] = 0x00; }	// init buf
 
-	printf("\n\nbuffer reads:\n%s", buf_);
+		if (read_data(inode_, offset_, buf_, length_) == -1) {
+			printf("\nread data fail\n");
+			while(1);
+		}
+
+		printf("file: %s\n",name);
+		printf("\nbuffer reads:\n\n");
+		for( i = 0; i <length_; i++ ){ if( buf_[i] != 0x00 ){ 
+			putc(buf_[i]); }}
+		
+		rtc_read(); rtc_read(); // display each file for 2 secs
+		idx++;
+		if( idx==3 ){ idx=0; }
+	}
 }
 
 //test read_dentry_by_name
 void read_dentry_name_test(){
-	uint8_t name[] = "verylargetextwithverylongname.tx";		//do not fill in the [], the string gains weird characters
+	char* name = "verylargetextwithverylongname.txt";
 	dentry_t temp;
-	clear();
+	clear(); set_text_top();
 	if (read_dentry_by_name(name, &temp) == -1) printf("failed to find\n");
 	printf("file name was: %s\n", temp.file_name);
 	printf("file type was: %d\n", temp.file_type);
