@@ -112,8 +112,8 @@ int32_t rtc_write(int32_t fd, const void* buf, int32_t nbytes){
     // extract freqeuncy
     int32_t freq = *(int32_t*)buf;
     // freq sanity check
-    if( freq < RTC_MIN_FREQ || freq > RTC_MAX_FREQ ){ return -1; }
-    if( freq & (freq-1) ){ return -1; } // check if freq is power of 2, only for cp2
+    if( freq<RTC_MIN_FREQ || freq>RTC_MAX_FREQ ){ return -1; }
+    if ( freq & (freq-1) ){ return -1; } // check if freq is power of 2, only for cp2
     // set frequency
     rtc_set_freq(freq);
     return 0;
