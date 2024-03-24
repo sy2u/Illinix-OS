@@ -186,7 +186,13 @@ void test_inaccessible_memory() {
 
 /* Checkpoint 2 tests */
 
-// development test for development :)
+/* read_data_test
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: Program can get stuck in while(1) loop
+ * Coverage: read_dentry_by_name(), read_data() on multiple files
+ * Files: filesystem.h/c
+ */
 void read_data_test(){
 	int32_t freq = 1;
 	rtc_open();
@@ -232,7 +238,13 @@ void read_data_test(){
 	}
 }
 
-//test read_dentry_by_name
+/* read_dentry_name_test
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Coverage: read_dentry_by_name() on single file
+ * Files: filesystem.h/c
+ */
 void read_dentry_name_test(){
 	char* name = "verylargetextwithverylongname.txt";
 	dentry_t temp;
@@ -243,6 +255,13 @@ void read_dentry_name_test(){
 	printf("inode was: %d\n", temp.inode_num);
 }
 
+/* read_dentry_idx_test
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Coverage: read_dentry_by_index() on single file
+ * Files: filesystem.h/c
+ */
 void read_dentry_idx_test(){
 	dentry_t temp;	
 	clear();
@@ -252,6 +271,13 @@ void read_dentry_idx_test(){
 	printf("inode was: %d\n", temp.inode_num);
 }
 
+/* fread_test
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Coverage: fopen, fread on single file
+ * Files: filesystem.h/c
+ */
 void fread_test(){
 	char name[] = "ls";
     int32_t fd = fopen(name);
@@ -267,6 +293,13 @@ void fread_test(){
 
 }
 
+/* fread_test
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Coverage: fopen, fread on single directory
+ * Files: filesystem.h/c
+ */
 void dread_test(){
 	char name[] = ".";
     int32_t fd = dopen(name);
@@ -280,6 +313,7 @@ void dread_test(){
 
 	//printf(buf);
 }
+
 /* wait
  * Inputs: None
  * Outputs: None
