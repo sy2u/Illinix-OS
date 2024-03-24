@@ -67,7 +67,9 @@ int check_special(uint32_t input) {
  */
 void keyboard_handler(void) {
     uint32_t input = inb(PS2_DATA), tmp = 0, i;
+    // for test control
     next = (scan_code_tab[input][0]=='r');
+    // functional keys
     if (check_special(input)){
         send_eoi(KB_IRQ);
         sti();
@@ -93,37 +95,53 @@ void keyboard_handler(void) {
         sti();
         return;
     }
-    if (scan_code_tab[input][0] >= 'a' && scan_code_tab[input][0] <= 'z') {
-        tmp ^= shift;
-        tmp ^= caps;
-        input_len++;
-        putc(scan_code_tab[input][tmp]);
-        if (term.flag && term.len < 127) term.buf[term.len++] = scan_code_tab[input][tmp];
-    } else {
-        if (scan_code_tab[input][0] == TAB) {
-            for (i = 0; i < 4; i++) {
-                if (term.len == 127) break;
-                input_len++;
-                putc(' ');
+    // common keys
+    if( term.flag ){ // terminal read is waiting
+        if (scan_code_tab[input][shift] == '\n'){ // end of terminal read
+                putc(scan_code_tab[input][shift]);
+                if( term.flag ){
+                    term.buf[term.len++] = '\n';
+                    term.flag = 0;
+                }
+        } else {
+            if (scan_code_tab[input][0] == BKS) {
+                if (term.len > 0) {
+                    if (scan_code_tab[input][0] == TAB){ for (i = 0; i < 3; i++){ backspace(); } } // delete extra 3 spaces for TAB
+                    backspace();
+                    term.len--;
+                }
+            } else if( term.len<127 ){
+                if (scan_code_tab[input][0] >= 'a' && scan_code_tab[input][0] <= 'z'){
+                    tmp ^= shift;
+                    tmp ^= caps;
+                    putc(scan_code_tab[input][tmp]);
+                    term.buf[term.len++] = scan_code_tab[input][tmp];
+                } else {
+                    if (scan_code_tab[input][0] == TAB){ for (i = 0; i < 4; i++){ putc(' '); } } 
+                    else { putc(scan_code_tab[input][shift]); }
+                    term.buf[term.len++] = scan_code_tab[input][shift];
+                }
             }
-            if (term.flag) term.buf[term.len++] = TAB;
-        } else if (scan_code_tab[input][shift] == '\n'){
-            putc(scan_code_tab[input][shift]);
-            input_len = 0;
-            if (term.flag) {
-                term.buf[term.len++] = '\n';
-                term.flag = 0;
-            }
-        } else if (scan_code_tab[input][0] == BKS) {
+        }
+    } else { // no terminal reading, just keyboard input
+        if (scan_code_tab[input][0] == BKS){
             if (input_len > 0) {
                 backspace();
                 input_len--;
-                if (term.flag && input_len < 127) term.len--;
             }
         } else {
+            if (scan_code_tab[input][0] >= 'a' && scan_code_tab[input][0] <= 'z'){
+                tmp ^= shift;
+                tmp ^= caps;
+                putc(scan_code_tab[input][tmp]);
+            } else if (scan_code_tab[input][0] == TAB){
+                for (i = 0; i < 4; i++){ putc(' '); } 
+                input_len = input_len + 3;
+            } else { 
+                putc(scan_code_tab[input][shift]);
+            }
             input_len++;
-            putc(scan_code_tab[input][shift]);
-            if (term.flag && term.len < 127) term.buf[term.len++] = scan_code_tab[input][shift];
+            if (scan_code_tab[input][0] == '\n'){ input_len = 0; }
         }
     }
     send_eoi(KB_IRQ);

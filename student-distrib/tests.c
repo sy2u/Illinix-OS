@@ -208,7 +208,7 @@ void test_rtc_helper(int32_t* buf, int32_t n_bytes){
 		printf("Invalid Arguments!\n");
 		return;
 	}
-	for ( i = 0; i <= (*buf)*2; i++ ){	
+	for ( i = 0; i <= (*buf)*2+4; i++ ){ // printed number is randomly chosen for better performance
 		rtc_read();	
 		printf("1");
 	}
@@ -223,22 +223,24 @@ void test_rtc_helper(int32_t* buf, int32_t n_bytes){
  */
 void test_rtc_driver(){
 	int i;
-	clear(); set_text_top(); printf("RTC Test.\nPress 'r' to run.\n"); wait();
+	clear(); set_text_top(); printf("RTC Test.\n");
+	// printf("Press 'r' to run.\n");
 	rtc_open();
 	// init test
-	// printf("Test rtc_open with 2Hz default frequency\n");
+	// wait(); printf("Test rtc_open with 2Hz default frequency\n");
 	// for( i = 0; i < 5; i++ ){ rtc_read(); test_interrupts();}
+	// clear();
 	// frequency test
-	clear(); set_text_top(); printf("Test rtc_write with frequencies from 1 to 1024\n");
-	for( i = 1; i <= 1024; i = i*2){
-		printf("Test Frequency: %dHz\n",i); wait();
-		putc('\n');
+	printf("Test rtc_write with frequencies from 2 to 1024 Hz\n\n");
+	for( i = 2; i <= 1024; i = i*2){ 
+		printf("Test Frequency: %dHz\n",i);
 		test_rtc_helper(&i,4);
+		putc('\n');
 		clear(); set_text_top();
 	}
 	// argument test
 	// int32_t freq = 2;
-	// clear(); printf("Test Invalid Arguments\n");
+	// printf("Test Invalid Arguments\n");
 	// printf("\nInvalid buf pointer = NULL "); wait(); test_rtc_helper(NULL,4);
 	// printf("\nTest Invalid n_bytes, Passing n_bytes = 8 "); wait(); test_rtc_helper(&freq,8);
 	// freq = 3; printf("\nTest Invalid frequency = %dHz ", freq); wait(); test_rtc_helper(&freq,4);
@@ -281,7 +283,7 @@ void terminal_test() {
 void launch_tests(){
 	/* Checkpoint 2 */
 	// test_rtc_driver();
-	terminal_test();
+	// terminal_test();
 
 	/* Checkpoint 1 */
 	// test_div_err();
