@@ -13,6 +13,7 @@ bootBlock_t* boot_ptr;
 
 inode_t inodes[]; // Inodes storage
 file_descriptor_t file_table[8]; // Open file table for a process
+dentry_t dentry;
 
 // Define the file_operations struct for a regular file
 file_operations_t reg_file_ops = {
@@ -208,20 +209,35 @@ int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length
             index_byte++;
         }
     }
-    return 0;
+    return true_length;
 }
 
 int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
-    // if (fd < 0 || fd >= MAX_OPEN_FILES) {
-    //     return -1; // Invalid file descriptor
-    // }
-    // file_descriptor_t file = file_table[fd];
-    // int32_t bytes_read = read_data(file.inode, file.file_position, buf, nbytes);
-    // if (bytes_read > 0) {
-    //     file_table[fd].file_position += bytes_read; // Update file position
-    // }
-    // return bytes_read;
-    return 0;
+    uint32_t i;
+
+    if (fd < 0 || nbytes < 0) return -1; // Invalid file descriptor
+
+    uint32_t offset = 0;
+    
+    uint32_t result = read_data(fd, offset, (uint8_t*)buf, (uint32_t)nbytes);
+    //printf("%d", &result);
+    if (result == -1) {
+        // Reading data failed.
+        return -1;
+    }
+
+    //Remove NUL bytes from buf. (not working)
+    uint8_t* buffer = (uint8_t*)buf; // Cast to uint8_t* for byte-wise processing.
+    uint32_t j = 0; // Index for writing next non-NUL byte.
+    for (i = 0; i < result; ++i) {
+        if (buffer[i] != '\0') {
+            buffer[j++] = buffer[i]; // Copy non-NUL byte and increment j.
+        }
+    }
+
+    printf("%d,%d", result, j);
+
+    return j; // Return the number of bytes read.
 }
 
 int32_t fwrite(int32_t fd, const void* buf, int32_t nbytes) {
@@ -229,48 +245,57 @@ int32_t fwrite(int32_t fd, const void* buf, int32_t nbytes) {
 }
 
 int32_t fopen(const uint8_t* filename) {
-    // int i;
-    // for (i = 2; i < MAX_OPEN_FILES; i++) {
-    //     if (file_table[i].flags == 0) { // Assuming flag 0 means unused
-    //         dentry_t dentry;
-    //         if (read_dentry_by_name(filename, &dentry) == 0) {
-    //             file_table[i].inode = dentry.inode_num;
-    //             file_table[i].file_position = 0;
-    //             file_table[i].flags = 1; // Mark as in-use
-    //             file_table[i].f_ops = &regular_file_ops; // Assuming this is defined elsewhere
-    //             return 0;
-    //         }
-    //         return -1; // File not found
-    //     }
-    // }
-    // return -1; // No available file descriptor
-    return 0;
+    clear();
+    // Attempt to find the directory entry by name.
+	if (read_dentry_by_name(filename, &dentry) == -1) {
+        return -1;
+	}
+    return dentry.inode_num;
 }
 
 int32_t fclose(int32_t fd) {
-    // if (fd < 0 || fd >= MAX_OPEN_FILES) return -1; // Invalid file descriptor
-    // file_descriptor_t* fd_struct = &file_table[fd];
-    
-    // if (!(fd_struct->flags & FD_IN_USE)) return -1; // File descriptor not in use
-    
-    // // Undo whatever was done in fopen, mark the file descriptor as free, etc.
-    // fd_struct->flags &= ~FD_IN_USE; // Clear the in-use flag
-    
-    // return 0;
     return 0;
 }
 
-// directory read write open close
-int32_t dread (dentry_t dentry, void* buf, int32_t nbytes){
+//   read write open close
+int32_t dread (int32_t fd, void* buf, int32_t nbytes){
+    int i;
+    int j;
+
+    printf("\n\n");
+    for(i = 0; i < boot_ptr->num_entries; i++)
+    {
+        dentry = boot_ptr->dentries[i];
+        if (read_dentry_by_index(i, &dentry) == -1)
+        {
+            return -1;
+        }
+
+        else
+        {
+            printf("Filename: ");
+            for (j = 0; j < FILE_NAME_LENGTH; j++)
+            {
+                printf("%c", dentry.file_name[j]);
+            }
+            printf(", File Type: %d, inode num: %d\n", dentry.file_type, dentry.inode_num);        }
+    }
     return 0;
 }
-int32_t dwrite (dentry_t dentry, const void* buf, int32_t nbytes){
+
+int32_t dwrite (int32_t fd, const void* buf, int32_t nbytes){
     return -1;
 }
-int32_t dopen (dentry_t* dentry){
-    return 0;
+
+int32_t dopen (const uint8_t* filename){
+    clear();
+    // Attempt to find the directory entry by name.
+	if (read_dentry_by_name(filename, &dentry) == -1) {
+        return -1;
+	}
+    return dentry.inode_num;
 }
+
 int32_t dclose (int32_t fd){
     return 0;
 }
-

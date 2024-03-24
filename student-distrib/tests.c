@@ -240,12 +240,42 @@ void read_dentry_name_test(){
 }
 
 void read_dentry_idx_test(){
-	dentry_t temp;
+	dentry_t temp;	
 	clear();
 	if (read_dentry_by_index(10, &temp) == -1) printf("failed to find\n");
 	printf("file name was: %s\n", temp.file_name);
 	printf("file type was: %d\n", temp.file_type);
 	printf("inode was: %d\n", temp.inode_num);
+}
+
+void fread_test(){
+	int k;
+	uint8_t name[] = "ls";
+    int32_t fd = fopen(name);
+    if (fd == -1) {
+        printf("\nfailed to open %s\n", name);
+        while(1);
+    }
+
+	uint8_t buf[25000*10];
+    int j = fread(fd, buf, sizeof(buf));
+
+	printf("\n\n%s", buf);
+
+}
+
+void dread_test(){
+	uint8_t name[] = ".";
+    int32_t fd = dopen(name);
+    if (fd == -1) {
+        printf("\nfailed to open %s\n", name);
+        while(1);
+    }
+
+	uint8_t buf[25*10];
+    dread(fd, buf, sizeof(buf));
+
+	//printf(buf);
 }
 /* Checkpoint 3 tests */
 /* Checkpoint 4 tests */
@@ -266,7 +296,9 @@ void launch_tests(){
 	// test_syscall();
 	// test_accessible_memory();
 	// test_inaccessible_memory();
-	read_data_test();
+	//read_data_test();
 	// read_dentry_name_test();
 	// read_dentry_idx_test();
+	fread_test();
+	// dread_test();
 }
