@@ -234,7 +234,7 @@ void fread_test(){
         while(1);
     }
 
-	uint8_t buf[50*10];
+	uint8_t buf[25000*10];
     int j = fread(fd, buf, sizeof(buf));
 
 	printf("\n\n%s", buf);
