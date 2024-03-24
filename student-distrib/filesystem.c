@@ -258,6 +258,8 @@ int32_t fclose(int32_t fd) {
 int32_t dread (int32_t fd, void* buf, int32_t nbytes){
     int i;
     int j;
+    
+    printf("\n\n");
     for(i = 0; i < boot_ptr->num_entries; i++)
     {
         dentry = boot_ptr->dentries[i];

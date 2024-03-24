@@ -184,7 +184,7 @@ void test_inaccessible_memory() {
 
 // development test for development :)
 void read_data_test(){
-	uint8_t name[] = "frame0.txt";		//do not fill in the [], the string gains weird characters
+	uint8_t name[] = "verylargetextwithverylongname.tx";		//do not fill in the [], the string gains weird characters
 	dentry_t temp;
 	clear();
 	if (read_dentry_by_name(name, &temp) == -1) {
@@ -224,6 +224,37 @@ void read_dentry_idx_test(){
 	printf("file type was: %d\n", temp.file_type);
 	printf("inode was: %d\n", temp.inode_num);
 }
+
+void fread_test(){
+
+	uint8_t name[] = "ls";
+    int32_t fd = fopen(name);
+    if (fd == -1) {
+        printf("\nfailed to open %s\n", name);
+        while(1);
+    }
+
+	uint8_t buf[10000*10];
+    fread(fd, buf, sizeof(buf));
+
+	printf("\n\nbuffer reads:\n%s", buf);
+	// fwrite(buf, sizeof(buf) / sizeof(buf[0]), stdout);
+	
+}
+
+void dread_test(){
+	uint8_t name[] = ".";
+    int32_t fd = dopen(name);
+    if (fd == -1) {
+        printf("\nfailed to open %s\n", name);
+        while(1);
+    }
+
+	uint8_t buf[25*10];
+    dread(fd, buf, sizeof(buf));
+
+	//printf(buf);
+}
 /* Checkpoint 3 tests */
 /* Checkpoint 4 tests */
 /* Checkpoint 5 tests */
@@ -243,7 +274,9 @@ void launch_tests(){
 	// test_syscall();
 	// test_accessible_memory();
 	// test_inaccessible_memory();
-	read_data_test();
+	//read_data_test();
 	// read_dentry_name_test();
 	// read_dentry_idx_test();
+	fread_test();
+	// dread_test();
 }
