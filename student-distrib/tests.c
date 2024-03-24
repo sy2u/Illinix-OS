@@ -3,6 +3,7 @@
 #include "lib.h"
 #include "rtc.h"
 #include "paging.h"
+#include "filesystem.h"
 #include "terminal.h"
 
 #define INT_MAX 2147483647
@@ -184,6 +185,101 @@ void test_inaccessible_memory() {
 
 
 /* Checkpoint 2 tests */
+
+// development test for development :)
+void read_data_test(){
+	int32_t freq = 1;
+	rtc_open();
+	rtc_write(0,&freq,4);
+
+	uint8_t	idx = 0;
+	char* name;
+	while(1){
+		switch (idx){
+		case 0: name="frame0.txt"; break;
+		case 1: name="frame1.txt"; break;
+		case 2: name ="ls"; break;
+		case 3: name ="verylargetextwithverylongname.txt"; break;
+		case 4: name ="grep"; break;
+		default: break;
+		}
+		dentry_t temp;
+		clear(); set_text_top();
+		if (read_dentry_by_name(name, &temp) == -1) {
+			printf("\nfailed to find %s\n", name);
+			while(1);
+		}
+		uint32_t inode_ = temp.inode_num;
+		uint32_t offset_ = 0;
+		uint8_t buf_[0x2000];
+		uint32_t length_ = sizeof(buf_)/sizeof(uint8_t);
+		int i;
+		for( i = 0; i < length_; i++ ){ buf_[i] = 0x00; }	// init buf
+
+		if (read_data(inode_, offset_, buf_, length_) == -1) {
+			printf("\nread data fail\n");
+			while(1);
+		}
+
+		printf("file: %s\n",name);
+		printf("\nbuffer reads:\n\n");
+		for( i = 0; i <length_; i++ ){ if( buf_[i] != 0x00 ){ 
+			putc(buf_[i]); }}
+		
+		rtc_read(); rtc_read(); // display each file for 2 secs
+		idx++;
+		if( idx==3 ){ idx=0; }
+	}
+}
+
+//test read_dentry_by_name
+void read_dentry_name_test(){
+	char* name = "verylargetextwithverylongname.txt";
+	dentry_t temp;
+	clear(); set_text_top();
+	if (read_dentry_by_name(name, &temp) == -1) printf("failed to find\n");
+	printf("file name was: %s\n", temp.file_name);
+	printf("file type was: %d\n", temp.file_type);
+	printf("inode was: %d\n", temp.inode_num);
+}
+
+void read_dentry_idx_test(){
+	dentry_t temp;	
+	clear();
+	if (read_dentry_by_index(10, &temp) == -1) printf("failed to find\n");
+	printf("file name was: %s\n", temp.file_name);
+	printf("file type was: %d\n", temp.file_type);
+	printf("inode was: %d\n", temp.inode_num);
+}
+
+void fread_test(){
+	char name[] = "ls";
+    int32_t fd = fopen(name);
+    if (fd == -1) {
+        printf("\nfailed to open %s\n", name);
+        while(1);
+    }
+
+	char buf[25000*10];
+    fread(fd, buf, sizeof(buf));
+
+	printf("\n\n%s", buf);
+
+}
+
+void dread_test(){
+	char name[] = ".";
+    int32_t fd = dopen(name);
+    if (fd == -1) {
+        printf("\nfailed to open %s\n", name);
+        while(1);
+    }
+
+	char buf[25*10];
+    dread(fd, buf, sizeof(buf));
+
+	//printf(buf);
+}
 /* wait
  * Inputs: None
  * Outputs: None
@@ -273,7 +369,6 @@ void terminal_test() {
 		printf("\n\n");
 	}
 }
-
 /* Checkpoint 3 tests */
 /* Checkpoint 4 tests */
 /* Checkpoint 5 tests */
@@ -284,6 +379,11 @@ void launch_tests(){
 	/* Checkpoint 2 */
 	// test_rtc_driver();
 	// terminal_test();
+	read_data_test();
+	// read_dentry_name_test();
+	// read_dentry_idx_test();
+	// fread_test();
+	// dread_test();
 
 	/* Checkpoint 1 */
 	// test_div_err();
