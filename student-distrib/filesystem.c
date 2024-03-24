@@ -13,7 +13,7 @@ bootBlock_t* boot_ptr;
 
 // inode_t inodes[]; // Inodes storage
 file_descriptor_t file_table[8]; // Open file table for a process
-dentry_t dentry;
+// dentry_t dentry;
 
 // Define the file_operations struct for a regular file
 file_operations_t reg_file_ops = {
@@ -52,7 +52,6 @@ void init_filesys_addr(uint32_t start_addr, uint32_t end_addr){
  * Outputs: None
  * Side Effects: None
  * Return Value: Returns 0 when everything is good, returns -1 if failed
- * notes: doing this without stdio.h was incredibly annoying
  */     
 int32_t read_dentry_by_name(const char* fname, dentry_t* dentry) {
     //check null entries
@@ -60,11 +59,11 @@ int32_t read_dentry_by_name(const char* fname, dentry_t* dentry) {
         return -1;      //invalid ptrs
     }
     //clean out fname to only include word
-    char file_name[32];
+    char file_name[FILE_NAME_LENGTH];
     int counter = 0;
     int str_end = 0;
     int fname_len = 0;
-    for(counter = 0; counter < 32; counter ++){
+    for(counter = 0; counter < FILE_NAME_LENGTH; counter ++){
         if (*fname == '\0' && str_end == 0) { //if first time reaching a null
             str_end = 1;
             fname_len = counter;
@@ -85,11 +84,11 @@ int32_t read_dentry_by_name(const char* fname, dentry_t* dentry) {
     // char dentry_name[32];
     for(i = 0; i < MAX_DENTRIES; i ++){
         //clean out dentry name and compare
-        char dentry_name[32];
+        char dentry_name[FILE_NAME_LENGTH];
         char* dname_ptr = boot_ptr->dentries[i].file_name;
         int dstr_end = 0;
         int dname_len = 0;
-        for(counter = 0; counter < 32; counter ++){
+        for(counter = 0; counter < FILE_NAME_LENGTH; counter ++){
             if (*dname_ptr == '\0' && dstr_end == 0) {      //if first time reaching a null
                 dstr_end = 1;
                 dname_len = counter;
@@ -141,7 +140,6 @@ int32_t read_dentry_by_name(const char* fname, dentry_t* dentry) {
  * Outputs: None
  * Side Effects: None
  * Return Value: Returns 0 when everything is good, returns -1 if failed
- * notes: doing this without stdio.h was incredibly annoying
  */ 
 int32_t read_dentry_by_index(uint32_t index, dentry_t* dentry) {
     //check null entry
@@ -156,7 +154,16 @@ int32_t read_dentry_by_index(uint32_t index, dentry_t* dentry) {
     return -1; // Index out of bounds
 }
 
-// Reads data from a file's inode into a buffer. Returns number of bytes read, or -1 on failure.
+/* read_data
+ * Description: given an inode, offset, and length, output the file contents in buf
+ * Inputs: inode: inode index
+ *          offset: number of bytes to move ahead before starting read
+ *          buf: the buffer to output file contents in
+ *          length: the number of bytes to read
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: Returns number of bytes read, returns -1 if failed
+ */   
 int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length) {
     //null check
     if(inode > boot_ptr->num_inodes) return -1;
@@ -211,6 +218,15 @@ int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length
     return true_length;
 }
 
+/* fread
+ * Description: given the inode index in fd and nbytes, output the file contents in buf
+ * Inputs: fd: inode index given through fopen
+ *          buf: the buffer with file contents output
+ *          nbytes: number of bytes to read
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: Returns number of bytes read, returns -1 if failed
+ */   
 int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
     uint32_t i;
 
@@ -239,27 +255,60 @@ int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
     return j; // Return the number of bytes read.
 }
 
+
+/* fwrite
+ * Description: currently does nothing
+ * Inputs: fd: inode index given through fopen
+ *          buf: the buffer with file contents output
+ *          nbytes: number of bytes to read
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: returns -1
+ */   
 int32_t fwrite(int32_t fd, const void* buf, int32_t nbytes) {
     return -1;
 }
 
+/* fopen
+ * Description: based on the file name input, output the inode index of that file
+ * Inputs: filename: the string file name to open
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: Returns inode index, returns -1 if failed
+ */   
 int32_t fopen(const char* filename) {
-    clear();
     // Attempt to find the directory entry by name.
+    dentry_t dentry;
 	if (read_dentry_by_name(filename, &dentry) == -1) {
         return -1;
 	}
     return dentry.inode_num;
 }
 
+/* fclose
+ * Description: currently does nothing
+ * Inputs: fd: inode index given through fopen
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: returns 0
+ */   
 int32_t fclose(int32_t fd) {
     return 0;
 }
 
-//   read write open close
+/* dread
+ * Description: prints out all the file names in the directory
+ * Inputs: fd: inode index given through dopen
+ *          buf: do nothing
+ *          nbytes: number of bytes to read
+ * Outputs: prints all the files in the directory
+ * Side Effects: prints the file names out into the kernal
+ * Return Value: returns -1 if a file failed to read, otherwise return 0
+ */   
 int32_t dread (int32_t fd, void* buf, int32_t nbytes){
     int i;
     int j;
+    dentry_t dentry;
 
     printf("\n\n");
     for(i = 0; i < boot_ptr->num_entries; i++)
@@ -282,12 +331,28 @@ int32_t dread (int32_t fd, void* buf, int32_t nbytes){
     return 0;
 }
 
+/* dwrite
+ * Description: currently does nothing
+ * Inputs: fd: inode index given through fopen
+ *          buf: the buffer with file contents output
+ *          nbytes: number of bytes to read
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: returns -1
+ */   
 int32_t dwrite (int32_t fd, const void* buf, int32_t nbytes){
     return -1;
 }
 
+/* dopen
+ * Description: finds the directory file name and returns the inode index of it.
+ * Inputs: filename: the name of the directory to open
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: returns -1 if failed to read, returns inode index otherwise
+ */   
 int32_t dopen (const char* filename){
-    clear();
+    dentry_t dentry;
     // Attempt to find the directory entry by name.
 	if (read_dentry_by_name(filename, &dentry) == -1) {
         return -1;
@@ -295,6 +360,13 @@ int32_t dopen (const char* filename){
     return dentry.inode_num;
 }
 
+/* dclose
+ * Description: currently does nothing
+ * Inputs: fd: inode index given through fopen
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: returns 0
+ */    
 int32_t dclose (int32_t fd){
     return 0;
 }
