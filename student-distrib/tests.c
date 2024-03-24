@@ -249,30 +249,29 @@ void read_dentry_idx_test(){
 }
 
 void fread_test(){
-	int k;
-	uint8_t name[] = "ls";
+	char name[] = "ls";
     int32_t fd = fopen(name);
     if (fd == -1) {
         printf("\nfailed to open %s\n", name);
         while(1);
     }
 
-	uint8_t buf[25000*10];
-    int j = fread(fd, buf, sizeof(buf));
+	char buf[25000*10];
+    fread(fd, buf, sizeof(buf));
 
 	printf("\n\n%s", buf);
 
 }
 
 void dread_test(){
-	uint8_t name[] = ".";
+	char name[] = ".";
     int32_t fd = dopen(name);
     if (fd == -1) {
         printf("\nfailed to open %s\n", name);
         while(1);
     }
 
-	uint8_t buf[25*10];
+	char buf[25*10];
     dread(fd, buf, sizeof(buf));
 
 	//printf(buf);
@@ -284,8 +283,16 @@ void dread_test(){
 
 /* Test suite entry point */
 void launch_tests(){
-	// TEST_OUTPUT("idt_test", idt_test());
-	// launch your tests here
+	/* Checkpoint 2 */
+	// test_rtc_driver();
+	// terminal_test();
+	read_data_test();
+	// read_dentry_name_test();
+	// read_dentry_idx_test();
+	// fread_test();
+	// dread_test();
+
+	/* Checkpoint 1 */
 	// test_div_err();
 	// test_bound_range_err();
 	// test_page_fault_err();
@@ -296,9 +303,4 @@ void launch_tests(){
 	// test_syscall();
 	// test_accessible_memory();
 	// test_inaccessible_memory();
-	//read_data_test();
-	// read_dentry_name_test();
-	// read_dentry_idx_test();
-	fread_test();
-	// dread_test();
 }

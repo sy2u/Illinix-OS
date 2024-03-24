@@ -11,7 +11,7 @@ uint32_t addr_end;
 // bootBlock *boot_ptr;
 bootBlock_t* boot_ptr;
 
-inode_t inodes[]; // Inodes storage
+// inode_t inodes[]; // Inodes storage
 file_descriptor_t file_table[8]; // Open file table for a process
 dentry_t dentry;
 
@@ -61,20 +61,19 @@ int32_t read_dentry_by_name(const char* fname, dentry_t* dentry) {
     }
     //clean out fname to only include word
     char file_name[32];
-    char* fname_ptr = fname;
     int counter = 0;
     int str_end = 0;
     int fname_len = 0;
     for(counter = 0; counter < 32; counter ++){
-        if (*fname_ptr == '\0' && str_end == 0) { //if first time reaching a null
+        if (*fname == '\0' && str_end == 0) { //if first time reaching a null
             str_end = 1;
             fname_len = counter;
         }
         if(str_end){    //if end of string fill in file  name with '\0'
             file_name[counter] = '\0';
         } else {
-            file_name[counter] = *fname_ptr;
-            fname_ptr++;
+            file_name[counter] = *fname;
+            fname++;
         }
         
     }
@@ -227,7 +226,7 @@ int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
     }
 
     //Remove NUL bytes from buf. (not working)
-    uint8_t* buffer = (uint8_t*)buf; // Cast to uint8_t* for byte-wise processing.
+    char* buffer = (char*)buf; // Cast to uint8_t* for byte-wise processing.
     uint32_t j = 0; // Index for writing next non-NUL byte.
     for (i = 0; i < result; ++i) {
         if (buffer[i] != '\0') {
@@ -244,7 +243,7 @@ int32_t fwrite(int32_t fd, const void* buf, int32_t nbytes) {
     return -1;
 }
 
-int32_t fopen(const uint8_t* filename) {
+int32_t fopen(const char* filename) {
     clear();
     // Attempt to find the directory entry by name.
 	if (read_dentry_by_name(filename, &dentry) == -1) {
@@ -287,7 +286,7 @@ int32_t dwrite (int32_t fd, const void* buf, int32_t nbytes){
     return -1;
 }
 
-int32_t dopen (const uint8_t* filename){
+int32_t dopen (const char* filename){
     clear();
     // Attempt to find the directory entry by name.
 	if (read_dentry_by_name(filename, &dentry) == -1) {

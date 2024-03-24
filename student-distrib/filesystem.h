@@ -28,7 +28,7 @@ typedef struct {
 
 // File operations jump table
 typedef struct file_operations {
-    int32_t (*open)(const uint8_t*);
+    int32_t (*open)(const char*);
     int32_t (*read)(int32_t, void*, int32_t);
     int32_t (*write)(int32_t, const void*, int32_t);
     int32_t (*close)(int32_t);
@@ -61,7 +61,7 @@ int32_t fread (int32_t fd, void* buf, int32_t nbytes);
 // do nothing, return -1
 int32_t fwrite (int32_t fd, const void* buf, int32_t nbytes);
 // initialize temporary structures, uses read_dentry_by_name, return 0
-int32_t fopen (const uint8_t* filename);
+int32_t fopen (const char* filename);
 // undo fopen, return 0
 int32_t fclose (int32_t fd);
 
@@ -70,6 +70,6 @@ int32_t dread (int32_t fd, void* buf, int32_t nbytes);
 // do nothing, return -1
 int32_t dwrite (int32_t fd, const void* buf, int32_t nbytes);
 // opens a directory file, return 0
-int32_t dopen (const uint8_t* filename);
+int32_t dopen (const char* filename);
 // probably does nothing, return 0
 int32_t dclose (int32_t fd);
