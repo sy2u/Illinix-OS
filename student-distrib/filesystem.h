@@ -6,6 +6,7 @@
 #define MAX_FILE_BLOCKS     1023
 #define LEN_BLOCK           4096
 #define MAX_DENTRIES        63
+#define FILE_NAME_LENGTH    32
 
 // Represents a specific file
 typedef struct {
@@ -20,7 +21,7 @@ typedef struct {
 // Represents a directory entry, a single component of a path
 typedef struct {
     char file_name[32]; // File name (up to 32 characters, zero-padded)
-    uint32_t file_type; // File type (0: RTC, 1: Directory, 2: Regular file)
+    uint32_t file_type; // File type (0: RTC, 1: Directory, 2: Regular file)    
     uint32_t inode_num; // Inode number (meaningful for regular files)
     uint8_t reserved[24]; //reserved bits
 } dentry_t;
@@ -65,10 +66,10 @@ int32_t fopen (const uint8_t* filename);
 int32_t fclose (int32_t fd);
 
 // read files filename by filename, including ".", uses read_dentry_by_index
-int32_t dread (dentry_t dentry, void* buf, int32_t nbytes);
+int32_t dread (int32_t fd, void* buf, int32_t nbytes);
 // do nothing, return -1
-int32_t dwrite (dentry_t dentry, const void* buf, int32_t nbytes);
+int32_t dwrite (int32_t fd, const void* buf, int32_t nbytes);
 // opens a directory file, return 0
-int32_t dopen (dentry_t* dentry);
+int32_t dopen (const uint8_t* filename);
 // probably does nothing, return 0
 int32_t dclose (int32_t fd);
