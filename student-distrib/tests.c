@@ -217,7 +217,7 @@ void read_dentry_name_test(){
 }
 
 void read_dentry_idx_test(){
-	dentry_t temp;
+	dentry_t temp;	
 	clear();
 	if (read_dentry_by_index(10, &temp) == -1) printf("failed to find\n");
 	printf("file name was: %s\n", temp.file_name);
@@ -226,7 +226,7 @@ void read_dentry_idx_test(){
 }
 
 void fread_test(){
-
+	int k;
 	uint8_t name[] = "ls";
     int32_t fd = fopen(name);
     if (fd == -1) {
@@ -234,12 +234,11 @@ void fread_test(){
         while(1);
     }
 
-	uint8_t buf[10000*10];
-    fread(fd, buf, sizeof(buf));
+	uint8_t buf[50*10];
+    int j = fread(fd, buf, sizeof(buf));
 
-	printf("\n\nbuffer reads:\n%s", buf);
-	// fwrite(buf, sizeof(buf) / sizeof(buf[0]), stdout);
-	
+	printf("\n\n%s", buf);
+
 }
 
 void dread_test(){

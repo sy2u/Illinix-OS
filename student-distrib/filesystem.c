@@ -220,18 +220,24 @@ int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
     uint32_t offset = 0;
     
     int32_t result = read_data(fd, offset, (uint8_t*)buf, (uint32_t)nbytes);
+    printf("%d", &result);
     if (result == -1) {
         // Reading data failed.
         return -1;
     }
 
-    // Remove NUL bytes from buf.
+    // Remove NUL bytes from buf. (not working)
     uint8_t* buffer = (uint8_t*)buf; // Cast to uint8_t* for byte-wise processing.
     int32_t j = 0; // Index for writing next non-NUL byte.
     for (i = 0; i < result; ++i) {
         if (buffer[i] != '\0') {
             buffer[j++] = buffer[i]; // Copy non-NUL byte and increment j.
         }
+        else {printf("1");}
+    }
+    // print characters one by one (not working)
+    for(i = 0; i < result; ++i){
+        printf("%c", buffer[i]);
     }
 
     return j; // Return the number of bytes read.
@@ -258,7 +264,7 @@ int32_t fclose(int32_t fd) {
 int32_t dread (int32_t fd, void* buf, int32_t nbytes){
     int i;
     int j;
-    
+
     printf("\n\n");
     for(i = 0; i < boot_ptr->num_entries; i++)
     {
