@@ -27,6 +27,8 @@
 #define R_SHIFT     (0x36)
 #define R_SHIFT_R   (0xB6)
 
+#define MAX_INPUT   127
+
 extern void keyboard_init(void);
 
 extern void keyboard_handler(void);

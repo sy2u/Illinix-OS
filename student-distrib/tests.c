@@ -229,8 +229,7 @@ void read_data_test(){
 
 		printf("file: %s\n",name);
 		printf("\nbuffer reads:\n\n");
-		for( i = 0; i <length_; i++ ){ if( buf_[i] != 0x00 ){ 
-			putc(buf_[i]); }}
+		for( i = 0; i <length_; i++ ){ if( buf_[i] != 0x00 ){  putc(buf_[i]); }}
 		
 		rtc_read(); rtc_read(); // display each file for 2 secs
 		idx++;
@@ -269,49 +268,6 @@ void read_dentry_idx_test(){
 	printf("file name was: %s\n", temp.file_name);
 	printf("file type was: %d\n", temp.file_type);
 	printf("inode was: %d\n", temp.inode_num);
-}
-
-/* fread_test
- * Inputs: None
- * Outputs: None
- * Side Effects: None
- * Coverage: fopen, fread on single file
- * Files: filesystem.h/c
- */
-void fread_test(){
-	char name[] = "ls";
-    int32_t fd = fopen(name);
-    if (fd == -1) {
-        printf("\nfailed to open %s\n", name);
-        while(1);
-    }
-
-	char buf[25000*10];
-    fread(fd, buf, sizeof(buf));
-
-	printf("\n\n%s", buf);
-
-}
-
-/* fread_test
- * Inputs: None
- * Outputs: None
- * Side Effects: None
- * Coverage: fopen, fread on single directory
- * Files: filesystem.h/c
- */
-void dread_test(){
-	char name[] = ".";
-    int32_t fd = dopen(name);
-    if (fd == -1) {
-        printf("\nfailed to open %s\n", name);
-        while(1);
-    }
-
-	char buf[25*10];
-    dread(fd, buf, sizeof(buf));
-
-	//printf(buf);
 }
 
 /* wait
@@ -361,8 +317,8 @@ void test_rtc_driver(){
 	// for( i = 0; i < 5; i++ ){ rtc_read(); test_interrupts();}
 	// clear();
 	// frequency test
-	printf("Test rtc_write with frequencies from 2 to 1024 Hz\n\n");
-	for( i = 2; i <= 1024; i = i*2){ 
+	printf("Test rtc_write with frequencies from 1 to 1024 Hz\n\n");
+	for( i = 1; i <= 1024; i = i*2){ 
 		printf("Test Frequency: %dHz\n",i);
 		test_rtc_helper(&i,4);
 		putc('\n');
@@ -387,7 +343,7 @@ void test_rtc_driver(){
  * Files: terminal.c/h, keyboard.c/h
  */
 void terminal_test() {
-	char buf[128];
+	char buf[128]; // max length 128 char
 	clear(); set_text_top(); printf("Limit nbytes test\n");
 	memset(buf, 0, sizeof (buf));
 	printf("read bytes %d\n",terminal_read(0, buf, 10));
@@ -403,6 +359,63 @@ void terminal_test() {
 		printf("\n\n");
 	}
 }
+
+/* fread_test
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Coverage: fopen, fread on single file
+ * Files: filesystem.h/c
+ */
+void fread_test(){
+	uint8_t	idx = 1;
+	char* name;
+	switch (idx){
+		case 0: name="frame0.txt"; break;
+		case 1: name="frame1.txt"; break;
+		case 2: name ="verylargetextwithverylongname.txt"; break;
+		case 3: name ="ls"; break;
+		case 4: name ="grep"; break;
+		default: break;
+	}
+    int32_t fd = fopen(name);
+    if (fd == -1) {
+        printf("\nfailed to open %s\n", name);
+        while(1);
+    }
+
+	char buf[25000*10];
+	memset(buf, 0, sizeof(buf));
+    fread(fd, buf, sizeof(buf));
+
+	// printf("\n\n%s", buf);
+	printf("\n\nReading File: %s\n\n", name);
+	int i;
+	for( i = 0; i <sizeof(buf); i++ ){ if( buf[i] != 0x00 ){  putc(buf[i]); }}
+
+}
+
+/* fread_test
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Coverage: fopen, fread on single directory
+ * Files: filesystem.h/c
+ */
+void dread_test(){
+	char name[] = ".";
+    int32_t fd = dopen(name);
+    if (fd == -1) {
+        printf("\nfailed to open %s\n", name);
+        while(1);
+    }
+
+	char buf[25*10];
+    dread(fd, buf, sizeof(buf));
+
+	//printf(buf);
+}
+
 /* Checkpoint 3 tests */
 /* Checkpoint 4 tests */
 /* Checkpoint 5 tests */
@@ -413,11 +426,11 @@ void launch_tests(){
 	/* Checkpoint 2 */
 	// test_rtc_driver();
 	// terminal_test();
-	read_data_test();
+	// fread_test();
+	dread_test();
+	// read_data_test();
 	// read_dentry_name_test();
 	// read_dentry_idx_test();
-	// fread_test();
-	// dread_test();
 
 	/* Checkpoint 1 */
 	// test_div_err();
@@ -430,5 +443,4 @@ void launch_tests(){
 	// test_syscall();
 	// test_accessible_memory();
 	// test_inaccessible_memory();
-	// terminal_test();
 }

@@ -106,11 +106,10 @@ void keyboard_handler(void) {
         } else {
             if (scan_code_tab[input][0] == BKS) {
                 if (term.len > 0) {
-                    if (scan_code_tab[input][0] == TAB){ for (i = 0; i < 3; i++){ backspace(); } } // delete extra 3 spaces for TAB
+                    if (term.buf[--term.len] == TAB){ for (i = 0; i < 3; i++){ backspace(); } } // delete extra 3 spaces for TAB
                     backspace();
-                    term.len--;
                 }
-            } else if( term.len<127 ){
+            } else if( term.len<127 ){ // input 127 chars for the max length, 1 reserved for '\n'
                 if (scan_code_tab[input][0] >= 'a' && scan_code_tab[input][0] <= 'z'){
                     tmp ^= shift;
                     tmp ^= caps;

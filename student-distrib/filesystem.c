@@ -245,9 +245,7 @@ int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
     char* buffer = (char*)buf; // Cast to uint8_t* for byte-wise processing.
     uint32_t j = 0; // Index for writing next non-NUL byte.
     for (i = 0; i < result; ++i) {
-        if (buffer[i] != '\0') {
-            buffer[j++] = buffer[i]; // Copy non-NUL byte and increment j.
-        }
+        buffer[j++] = buffer[i]; // Still copy NUL byte, just don't print them
     }
 
     printf("%d,%d", result, j);
