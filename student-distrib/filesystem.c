@@ -170,7 +170,7 @@ int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length
     if(buf == 0) return -1;
 
     uint32_t inode_addr = addr_start + inode*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
-    inode_t* inode_ptr = (inode_t*) inode_addr; //create inode 
+    inode_t* inode_ptr = (inode_t*) inode_addr; //create inode
     if(offset > inode_ptr->file_size) return -1;
 
 
@@ -326,7 +326,10 @@ int32_t dread (int32_t fd, void* buf, int32_t nbytes){
             {
                 printf("%c", dentry.file_name[j]);
             }
-            printf(", File Type: %d, inode num: %d\n", dentry.file_type, dentry.inode_num);        }
+            uint32_t inode_addr = addr_start + dentry.inode_num*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
+            inode_t* inode_ptr = (inode_t*) inode_addr; //create inode
+            printf(", File Type: %d, File Size: %d\n", dentry.file_type, inode_ptr->file_size);
+        }
     }
     return 0;
 }
