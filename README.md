@@ -1,9 +1,12 @@
 # Development Log
 **Finished:** Record main file modified and main methods used.  
 **In progress:** Keep track of current progress (in green), and record unsolved questions (in red).
+## Checkpoint 3
+Not started yet.
 ## Checkpoint 2
+[+Full points in demo! Congrats!+]  
 - [x] **RTC Driver**  
-[+ Pass all tests. Working confirmed. +]
+[-Potential issue reserved for final checkpoint: rtc runs slower than desired, may be caused by qemu emulation speed. May be solved by dynamically assign RTC frequency.-]
 - rtc.c: rtc_open(), rtc_close(), rtc_write(), rtc_read()
     - Virtualization Enabled
     - Only support single process
@@ -16,10 +19,13 @@
 Make sure term.len not exceeding 128  
 Write to keyboard buffer when terminal_read is called. Should input length now not limited. Discarding all inputs after 127.  
 - [X] **Terminal Driver**  
+[-Terminal return value update needed-]  
+[-BKS in first test has tiny bug: delete one more char than input-]  
 Terminal test pushed. Support keyboard buffer up to 128 bytes(including '\n') \
 Replace magic number with macros in lib.c  
 - [x] **File System**  
-[-Add some documents here-]
+[-Add some documents here. Briefly introduce how files are modified (e.g. kernel.c, filesystem.c) and how the file system is structed.-]  
+[-File_open Directory_open return value (should be a constant, plz refer to the document) update needed.-]
 ## Checkpoint 1
 [+All required functionality working+]  
 [+Full points in demo! Congrats!+]  
