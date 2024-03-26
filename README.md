@@ -24,8 +24,12 @@ Write to keyboard buffer when terminal_read is called. Should input length now n
 Terminal test pushed. Support keyboard buffer up to 128 bytes(including '\n') \
 Replace magic number with macros in lib.c  
 - [x] **File System**  
-[-Add some documents here. Briefly introduce how files are modified (e.g. kernel.c, filesystem.c) and how the file system is structed.-]  
-[-File_open Directory_open return value (should be a constant, plz refer to the document) update needed.-]
+- filesystem.c: init_filesys_addr(), read_dentry_by_name(), read_dentry_by_index(), read_data()
+- fread(), fwrite(), fopen(), fclose(), dread(), dwrite, dopen(), dclose()
+    - enables read data from files and directories
+    - allows up to 8 files open at once
+    - modifications were made to kernel.c to pass address of file system.
+[- TODO: change open and close to change a file descriptor and return 0 if working.]
 ## Checkpoint 1
 [+All required functionality working+]  
 [+Full points in demo! Congrats!+]  
