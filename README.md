@@ -2,11 +2,13 @@
 **Finished:** Record main file modified and main methods used.  
 **In progress:** Keep track of current progress (in green), and record unsolved questions (in red).
 ## Checkpoint 3
-Not started yet.
+Not started yet.  
+Disc Note: First shell in kernel.c (base shell) should be called directly, it doesn't need asm linkage. Base shell can't be halted, remember to check this.
+iret pop out 32-bit data -> pushl is needed.
 ## Checkpoint 2
 [+Full points in demo! Congrats!+]  
 - [x] **RTC Driver**  
-[-Potential issue reserved for final checkpoint: rtc runs slower than desired, may be caused by qemu emulation speed. May be solved by dynamically assign RTC frequency.-]
+[-Potential issue reserved for checkpoint 5: rtc runs too slow, may be caused by qemu emulation speed. Possibly try dynamically assign RTC frequency.-]
 - rtc.c: rtc_open(), rtc_close(), rtc_write(), rtc_read()
     - Virtualization Enabled
     - Only support single process
@@ -19,8 +21,6 @@ Not started yet.
 Make sure term.len not exceeding 128  
 Write to keyboard buffer when terminal_read is called. Should input length now not limited. Discarding all inputs after 127.  
 - [X] **Terminal Driver**  
-[-Terminal return value update needed-]  
-[-BKS in first test has tiny bug: delete one more char than input-]  
 Terminal test pushed. Support keyboard buffer up to 128 bytes(including '\n') \
 Replace magic number with macros in lib.c  
 - [x] **File System**  
@@ -56,3 +56,7 @@ Replace magic number with macros in lib.c
 - [x] **Init Paging**  
 - paging.c: Edit PDE and PTE for first 4kB and first 4MB
 - setup_paging.S: Setting cr0, cr3, cr4 to enable paging, 4MB page and TLB flash.
+## Potential Final Demo Questions
+1.  In cp3: Why use 2 lines to flush TLB?
+    - Simply touch CR3 would flush TLB
+    - CR3 content matters, which is paging information. So to avoid random number, use one line to read CR3 and one line to write to CR3.
