@@ -22,10 +22,10 @@ int32_t terminal_open (const uint8_t* filename) {
  * Inputs: fd - ignored
  * Outputs: None
  * Side Effects: None
- * Return Value: None
+ * Return Value: -1
  */
 int32_t terminal_close (int32_t fd) {
-    return 0;
+    return -1;
 }
 
 /* terminal_read

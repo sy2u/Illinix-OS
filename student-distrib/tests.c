@@ -425,9 +425,9 @@ void dread_test(){
 void launch_tests(){
 	/* Checkpoint 2 */
 	// test_rtc_driver();
-	// terminal_test();
+	terminal_test();
 	// fread_test();
-	dread_test();
+	// dread_test();
 	// read_data_test();
 	// read_dentry_name_test();
 	// read_dentry_idx_test();
