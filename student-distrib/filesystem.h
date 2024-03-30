@@ -75,3 +75,6 @@ int32_t dwrite (int32_t fd, const void* buf, int32_t nbytes);
 int32_t dopen (const uint8_t* filename);
 // probably does nothing, return 0
 int32_t dclose (int32_t fd);
+
+// helper function for system call
+int32_t get_file_size(int32_t inode);

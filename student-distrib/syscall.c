@@ -25,17 +25,19 @@ pcb_t* get_cur_pcb() {
 int32_t execute(const uint8_t* command){
     uint8_t* fname;
     uint8_t fbuf[4]; // 4 bytes reserved to read magic bytes for ELF and EIP
-    int32_t i, pid, entry;
+    int32_t i, pid, entry, phys_addr;
     dentry_t dentry;
     // parse args
     // check file validity
     for( i = 0; command[i] != ' ' && i < MAX_CMD; i++ ){ fname[i] = command[i]; } // get file name
     fname[i+1] = '\0'; // make sure file name is NULL terminated
     if( !read_dentry_by_name(fname, &dentry) ){ return -1; } // file doesn't exist
-    read_data(dentry.inode_num, 0, fbuf, 4); // check ELF
-    if( !(fbuf[0]=='7f' && fbuf[1]=='E' && fbuf[1]=='L' && fbuf[1]=='F') ){ return -1; } // not executable file
-    read_data(dentry.inode_num, 24, fbuf, 4); // read EIP
-    entry = (fbuf[3]<<24) | (fbuf[2]<<16) | (fbuf[1]<<8) | fbuf[0]<<24;
+     // check ELF, first 4 bytes
+    read_data(dentry.inode_num, 0, fbuf, 4);
+    if( !(fbuf[0]=='7f' && fbuf[1]=='E' && fbuf[1]=='L' && fbuf[1]=='F') ){ return -1; }
+    // read EIP, byte 24-27
+    read_data(dentry.inode_num, 24, fbuf, 4); 
+    entry = (fbuf[3]<<24) | (fbuf[2]<<16) | (fbuf[1]<<8) | fbuf[0];
     // get pid
     for( i = 0; i < MAX_PIDS; i++ ){
         if( pid_list[i] == 0 ){
@@ -47,10 +49,11 @@ int32_t execute(const uint8_t* command){
     // set up paging
     set_user_page(EIGHT_MB + pid * FOUR_MB);
     // load file into memory
+    read_data(dentry.inode_num, 0, PROGRAM_VIRT_ADDR, get_file_size(dentry.inode_num));
     // create pcb
-    // open fds
-    // stdin
-    // stdout
+        // open fds
+        // stdin
+        // stdout
     // prepare context switch
     // push IRET parameter
     // IRET

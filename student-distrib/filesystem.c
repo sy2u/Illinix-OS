@@ -477,3 +477,16 @@ int32_t dclose (int32_t fd){
     file_desc_table[fd].usage_flag = -1; //set this index to unused
     return 0;   //success
 }
+
+/* get_file_size
+ * Description: get file size of a specific inode
+ * Inputs: inode_num -- unique number for a inode
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: file size in bytes
+ */   
+int32_t get_file_size(int32_t inode){
+    uint32_t inode_addr = addr_start + inode*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
+    inode_t* inode_ptr =  inode_addr; //create inode
+    return inode_ptr->file_size;
+}
