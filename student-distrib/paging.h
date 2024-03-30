@@ -5,11 +5,20 @@
 
 // Definitions for page table entries (PTE) and page directory entries (PDE)
 #define ENTRY_NUM       1024
-#define KB_4            4096
+#define FOUR_KB         4096
+#define FOUR_MB         0x40000
 
 // Assume physical and virtual addresses match for simplicity
 #define VRAM_ADDR       0xB8000
 #define KERNEL_START    0x400000
+
+// Fixed user program virtual address
+#define PROGRAM_VIRT_ADDR   0x08000000
+
+// global variable
+// Align arrays to 4096 (4KB) boundary
+page_desc_t page_directory[ENTRY_NUM] __attribute__((aligned(KB_4)));
+page_desc_t page_table_vram[ENTRY_NUM] __attribute__((aligned(KB_4)));
 
 /* An paging directory/table descriptor entry */
 /* Structure refer to x86_desc.h, Descriptor refer to lecture slide */

@@ -11,6 +11,7 @@ extern "C" {
 
 // Declare functions implemented in assembly so that C files can call them.
 extern void enable_paging(uint32_t);
+extern void flush_tlb();
 
 #ifdef __cplusplus
 }

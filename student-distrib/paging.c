@@ -1,11 +1,6 @@
 #include "paging.h"
 #include "setup_paging.h"
 
-// global variable
-// Align arrays to 4096 (4KB) boundary
-page_desc_t page_directory[ENTRY_NUM] __attribute__((aligned(KB_4)));
-page_desc_t page_table_vram[ENTRY_NUM] __attribute__((aligned(KB_4)));
-
 /* paging_init
  * Description: Initialize paging and make b8000-b9000, 400000-800000 present
  * Inputs: None
@@ -27,7 +22,7 @@ void paging_init() {
 
     // Special case for video memory
     // Calculate the page table entry for video memory by dividing the video memory address by 4096 (size of a page)
-    int vram_pte_idx = VRAM_ADDR / KB_4;
+    int vram_pte_idx = VRAM_ADDR / FOUR_KB;
     page_table_vram[vram_pte_idx].addr = (VRAM_ADDR >> 12); // write base addr, 12 bits for offset
     page_table_vram[vram_pte_idx].present = 1;
 
@@ -42,4 +37,18 @@ void paging_init() {
 
     // Load the page directory address into CR3 and enable paging via assembly functions
     enable_paging((uint32_t)page_directory);
+}
+
+/* set_user_page
+ * Description: Set up new page for new called user program from execute. 4MB each.
+ * Outputs: None
+ * Side Effects: Modify paging related registers, cr0, cr3, cr4
+ * Return Value: None
+ */
+void set_user_page(uint32_t phys_addr){
+    uint32_t pde_idx = PROGRAM_VIRT_ADDR / FOUR_MB;
+    page_directory[pde_idx].addr = (phys_addr >> 12);  // write base addr, 12 bits for offset
+    page_directory[pde_idx].present = 1;
+    page_directory[pde_idx].page_size = 1; // 4MB page
+    flush_tlb();
 }

@@ -20,7 +20,7 @@ typedef struct {
 
 // Represents a directory entry, a single component of a path
 typedef struct {
-    char file_name[32]; // File name (up to 32 characters, zero-padded)
+    uint8_t file_name[32]; // File name (up to 32 characters, zero-padded)
     uint32_t file_type; // File type (0: RTC, 1: Directory, 2: Regular file)    
     uint32_t inode_num; // Inode number (meaningful for regular files)
     uint8_t reserved[24]; //reserved bits
@@ -28,7 +28,7 @@ typedef struct {
 
 // File operations jump table
 typedef struct file_operations {
-    int32_t (*open)(const char*);
+    int32_t (*open)(const uint8_t*);
     int32_t (*read)(int32_t, void*, int32_t);
     int32_t (*write)(int32_t, const void*, int32_t);
     int32_t (*close)(int32_t);
@@ -54,7 +54,7 @@ typedef struct {
 
 void init_filesys_addr(uint32_t start_addr,uint32_t addr_end);
 
-int32_t read_dentry_by_name (const char* fname, dentry_t* dentry);
+int32_t read_dentry_by_name (const uint8_t* fname, dentry_t* dentry);
 int32_t read_dentry_by_index (uint32_t index, dentry_t* dentry);
 int32_t read_data (uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length);
 
@@ -63,7 +63,7 @@ int32_t fread (int32_t fd, void* buf, int32_t nbytes);
 // do nothing, return -1
 int32_t fwrite (int32_t fd, const void* buf, int32_t nbytes);
 // initialize temporary structures, uses read_dentry_by_name, return 0
-int32_t fopen (const char* filename);
+int32_t fopen (const uint8_t* filename);
 // undo fopen, return 0
 int32_t fclose (int32_t fd);
 
@@ -72,6 +72,6 @@ int32_t dread (int32_t fd, void* buf, int32_t nbytes);
 // do nothing, return -1
 int32_t dwrite (int32_t fd, const void* buf, int32_t nbytes);
 // opens a directory file, return 0
-int32_t dopen (const char* filename);
+int32_t dopen (const uint8_t* filename);
 // probably does nothing, return 0
 int32_t dclose (int32_t fd);

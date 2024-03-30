@@ -19,3 +19,7 @@ enable_paging:
 	movl %eax, %cr3
     ret
 
+flush_tlb:
+    movl %cr3, %eax 
+	movl %eax, %cr3
+    ret

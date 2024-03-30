@@ -62,7 +62,7 @@ void init_filesys_addr(uint32_t start_addr, uint32_t end_addr){
  * Side Effects: None
  * Return Value: Returns 0 when everything is good, returns -1 if failed
  */     
-int32_t read_dentry_by_name(const char* fname, dentry_t* dentry) {
+int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
     //check null entries
     if (fname == 0 || dentry == 0){
         return -1;      //invalid ptrs
@@ -70,7 +70,7 @@ int32_t read_dentry_by_name(const char* fname, dentry_t* dentry) {
     //strncmp exists in lib.c so this was unnecesarry
     // will not be changing cause its not a problem
     //clean out fname to only include word
-    char file_name[FILE_NAME_LENGTH];
+    uint8_t file_name[FILE_NAME_LENGTH];
     int counter = 0;
     int str_end = 0;
     int fname_len = 0;
@@ -95,8 +95,8 @@ int32_t read_dentry_by_name(const char* fname, dentry_t* dentry) {
     // char dentry_name[32];
     for(i = 0; i < MAX_DENTRIES; i ++){
         //clean out dentry name and compare
-        char dentry_name[FILE_NAME_LENGTH];
-        char* dname_ptr = boot_ptr->dentries[i].file_name;
+        uint8_t dentry_name[FILE_NAME_LENGTH];
+        uint8_t* dname_ptr = boot_ptr->dentries[i].file_name;
         int dstr_end = 0;
         int dname_len = 0;
         for(counter = 0; counter < FILE_NAME_LENGTH; counter ++){
@@ -263,7 +263,7 @@ int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
     }
 
     //Remove NUL bytes from buf. (not working)
-    char* buffer = (char*)buf; // Cast to uint8_t* for byte-wise processing.
+    uint8_t* buffer = (uint8_t*)buf; // Cast to uint8_t* for byte-wise processing.
     uint32_t j = 0; // Index for writing next non-NUL byte.
     for (i = 0; i < result; ++i) {
         buffer[j++] = buffer[i]; // Still copy NUL byte, just don't print them
@@ -295,7 +295,7 @@ int32_t fwrite(int32_t fd, const void* buf, int32_t nbytes) {
  * Side Effects: changes file_desc_table contents
  * Return Value: Returns file descriptor index on success, returns -1 if failed
  */   
-int32_t fopen(const char* filename) {
+int32_t fopen(const uint8_t* filename) {
 	printf("entered fopen");
 
     //check invalid ptr filename
@@ -427,7 +427,7 @@ int32_t dwrite (int32_t fd, const void* buf, int32_t nbytes){
  * Side Effects: None
  * Return Value: returns -1 if failed to read, returns file descriptor index on success
  */   
-int32_t dopen (const char* filename){
+int32_t dopen (const uint8_t* filename){
     //check invalid ptr filename
     if(filename == 0) return -1;
     //attempt to allocate file descriptor
