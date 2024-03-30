@@ -39,7 +39,9 @@ typedef struct {
     file_operations_t* f_ops; // Pointer to the file operations jump table
     uint32_t inode; // Inode number for this file (0 for directories and RTC)
     uint32_t file_position; // Current read position in the file
-    uint32_t flags; // Flags for marking file descriptor as in-use, etc.
+    int8_t usage_flag; // -1 unalloc, 0 not in use, 1 in use
+    int8_t file_type_flag; // 0 file, 1 dir, 2 rtc
+    int8_t reserved_flags[2];  //reserved, change as needed
 } file_descriptor_t;
 
 typedef struct {

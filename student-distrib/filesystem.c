@@ -12,7 +12,7 @@ uint32_t addr_end;
 bootBlock_t* boot_ptr;
 
 // inode_t inodes[]; // Inodes storage
-file_descriptor_t file_table[8]; // Open file table for a process
+file_descriptor_t file_desc_table[8]; // Open file table for a process
 // dentry_t dentry;
 
 // Define the file_operations struct for a regular file
@@ -24,7 +24,7 @@ file_operations_t reg_file_ops = {
 };
 
 /* init_filesys_addr
- * Description: inits the file system by saving addresses
+ * Description: inits the file system
  * Inputs: start_addr: the address of the start of the file system link
  *          end_addr: the address of the end of the file system link
  * Outputs: None
@@ -39,10 +39,19 @@ void init_filesys_addr(uint32_t start_addr, uint32_t end_addr){
 
     boot_ptr = (bootBlock_t*)addr_start;
 
-    // init inode data
-    // to get the inodes dont even add them to a data structure
-    // just increment the addr_start by the wanted amount 
-    // int i = 0;  //for gdb usage to print boot_ptr, comment out when not needed
+    // init file descriptors
+    file_desc_table[0].usage_flag = 0; //set stdin
+    file_desc_table[0].file_position = 0; //set stdin
+
+
+    file_desc_table[1].usage_flag = 0; //set stdout
+    file_desc_table[1].file_position = 0; //set stdout
+
+    int i = 0;  
+    for (i = 2; i < 8; i ++){
+        file_desc_table[i].usage_flag = -1;   //set the 6 files to unalloc
+    }
+    
 }
 
 /* read_dentry_by_name
@@ -58,6 +67,8 @@ int32_t read_dentry_by_name(const char* fname, dentry_t* dentry) {
     if (fname == 0 || dentry == 0){
         return -1;      //invalid ptrs
     }
+    //strncmp exists in lib.c so this was unnecesarry
+    // will not be changing cause its not a problem
     //clean out fname to only include word
     char file_name[FILE_NAME_LENGTH];
     int counter = 0;
@@ -128,7 +139,7 @@ int32_t read_dentry_by_name(const char* fname, dentry_t* dentry) {
 	// printf("DEBUG: file type was: %d\n", boot_ptr->dentries[dentry_found_idx].file_type);
 	// printf("DEBUG: inode was: %d\n", boot_ptr->dentries[dentry_found_idx].inode_num);
     if (dentry_found_idx == -1) return -1;  //if not found return -1
-    *dentry = boot_ptr->dentries[dentry_found_idx];
+    *dentry = boot_ptr->dentries[dentry_found_idx]; //modify dentry input
     return 0;
 }
 
@@ -220,21 +231,31 @@ int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length
 
 /* fread
  * Description: given the inode index in fd and nbytes, output the file contents in buf
- * Inputs: fd: inode index given through fopen
+ * Inputs: fd: file descriptor index
  *          buf: the buffer with file contents output
  *          nbytes: number of bytes to read
  * Outputs: None
- * Side Effects: None
+ * Side Effects: changes file_desc_table contents
  * Return Value: Returns number of bytes read, returns -1 if failed
  */   
 int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
+	printf("entered fread");
+
     uint32_t i;
 
-    if (fd < 0 || nbytes < 0) return -1; // Invalid file descriptor
-
-    uint32_t offset = 0;
+    if (fd < 0 || fd > 7 || nbytes < 0) return -1; // Invalid inputs
+    if (file_desc_table[fd].usage_flag == -1) {
+        printf("Invalid file descriptor\n");
+        return -1;
+    }
+    if (file_desc_table[fd].file_type_flag != 0) {
+        printf("Invalid file type\n");
+        return -1;
+    }
+    uint32_t inode_idx = file_desc_table[fd].inode;
+    file_desc_table[fd].file_position = nbytes;
     
-    uint32_t result = read_data(fd, offset, (uint8_t*)buf, (uint32_t)nbytes);
+    uint32_t result = read_data(inode_idx, 0, (uint8_t*)buf, (uint32_t)nbytes);
     //printf("%d", &result);
     if (result == -1) {
         // Reading data failed.
@@ -271,27 +292,67 @@ int32_t fwrite(int32_t fd, const void* buf, int32_t nbytes) {
  * Description: based on the file name input, output the inode index of that file
  * Inputs: filename: the string file name to open
  * Outputs: None
- * Side Effects: None
- * Return Value: Returns inode index, returns -1 if failed
+ * Side Effects: changes file_desc_table contents
+ * Return Value: Returns file descriptor index on success, returns -1 if failed
  */   
 int32_t fopen(const char* filename) {
+	printf("entered fopen");
+
+    //check invalid ptr filename
+    if(filename == 0) return -1;
+    //attempt to allocate file descriptor
+    int32_t i = 0;
+    int32_t file_desc_idx = -1;
+    for (i = 2; i < 8; i++){
+        //check if flag is set to unalloc
+        if(file_desc_table[i].usage_flag == -1){
+            //allocate this file descriptor
+            file_desc_idx = i;
+            file_desc_table[i].usage_flag = 0; //set this fd flag to not in use
+            file_desc_table[i].file_position = 0;   //reset position
+            break;  // break out of for loop
+        }
+    }
+    // check if not allocated
+    if(file_desc_idx == -1) return -1;
+
     // Attempt to find the directory entry by name.
     dentry_t dentry;
 	if (read_dentry_by_name(filename, &dentry) == -1) {
         return -1;
 	}
-    return dentry.inode_num;
+
+    //make sure we read a file
+    if (dentry.inode_num == 0){
+        //if not a file unalloc file desc
+        file_desc_table[file_desc_idx].usage_flag = -1;
+        return -1; //not a file return
+    }
+    //change file descriptor inode index
+    file_desc_table[file_desc_idx].inode = dentry.inode_num;
+
+    return file_desc_idx;   //return file descriptor index on success *ta said so for checkpoint 3
 }
 
 /* fclose
- * Description: currently does nothing
- * Inputs: fd: inode index given through fopen
+ * Description: clears out item in file descriptor table
+ * Inputs: fd: file descriptor index
  * Outputs: None
- * Side Effects: None
- * Return Value: returns 0
+ * Side Effects: changes file_desc_table
+ * Return Value: returns 0 on success, returns -1 if fail
  */   
 int32_t fclose(int32_t fd) {
-    return 0;
+    if(fd < 0 || fd > 7) return -1; //fd out of range
+    if (file_desc_table[fd].usage_flag == -1) {
+        printf("Invalid file descriptor\n");
+        return -1;
+    }
+    if (file_desc_table[fd].file_type_flag != 0) {
+        printf("Invalid file type\n");
+        return -1;
+    }
+    file_desc_table[fd].usage_flag = -1; //set this index to unused
+    return 0;   //success
 }
 
 /* dread
@@ -300,15 +361,27 @@ int32_t fclose(int32_t fd) {
  *          buf: do nothing
  *          nbytes: number of bytes to read
  * Outputs: prints all the files in the directory
- * Side Effects: prints the file names out into the kernal
+ * Side Effects: prints the file names out into the kernel
  * Return Value: returns -1 if a file failed to read, otherwise return 0
  */   
 int32_t dread (int32_t fd, void* buf, int32_t nbytes){
+    //check fd input
+    if(fd < 0 || fd > 7) return -1; //fd out of range
+    if (file_desc_table[fd].usage_flag == -1) {
+        printf("Invalid file descriptor\n");
+        return -1;
+    }
+    if (file_desc_table[fd].file_type_flag != 1) {
+        printf("Invalid dir type\n");
+        return -1;
+    }
+    
+
     int i;
     int j;
     dentry_t dentry;
 
-    printf("\n\n");
+    // printf("\n\n"); //fake way to reset to the top
     for(i = 0; i < boot_ptr->num_entries; i++)
     {
         dentry = boot_ptr->dentries[i];
@@ -326,7 +399,9 @@ int32_t dread (int32_t fd, void* buf, int32_t nbytes){
             }
             uint32_t inode_addr = addr_start + dentry.inode_num*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
             inode_t* inode_ptr = (inode_t*) inode_addr; //create inode
-            printf(", File Type: %d, File Size: %d\n", dentry.file_type, inode_ptr->file_size);
+            // printf(", File Type: %d, File Size: %d\n", dentry.file_type, inode_ptr->file_size);
+            printf(", File Type: %d, File inode: %d\n", dentry.file_type, dentry.inode_num);
+
         }
     }
     return 0;
@@ -350,24 +425,55 @@ int32_t dwrite (int32_t fd, const void* buf, int32_t nbytes){
  * Inputs: filename: the name of the directory to open
  * Outputs: None
  * Side Effects: None
- * Return Value: returns -1 if failed to read, returns inode index otherwise
+ * Return Value: returns -1 if failed to read, returns file descriptor index on success
  */   
 int32_t dopen (const char* filename){
+    //check invalid ptr filename
+    if(filename == 0) return -1;
+    //attempt to allocate file descriptor
+    int32_t i = 0;
+    int32_t file_desc_idx = -1;
+    for (i = 2; i < 8; i++){
+        //check if flag is set to unalloc
+        if(file_desc_table[i].usage_flag == -1){
+            //allocate this file descriptor
+            file_desc_idx = i;
+            file_desc_table[i].usage_flag = 0; //set this fd flag to not in use
+            file_desc_table[i].file_type_flag = 1; //set file type to dir
+            file_desc_table[i].file_position = 0;   //reset position
+            file_desc_table[i].inode = 0;       //inode # for dir is 0
+            break;  // break out of for loop
+        }
+    }
+    // check if not allocated
+    if(file_desc_idx == -1) return -1;
+    
     dentry_t dentry;
     // Attempt to find the directory entry by name.
 	if (read_dentry_by_name(filename, &dentry) == -1) {
         return -1;
 	}
-    return dentry.inode_num;
+    
+    return file_desc_idx;
 }
 
 /* dclose
- * Description: currently does nothing
+ * Description: frees file descriptor related to opened dir
  * Inputs: fd: inode index given through fopen
  * Outputs: None
- * Side Effects: None
+ * Side Effects: changes file_desc_table
  * Return Value: returns 0
  */    
 int32_t dclose (int32_t fd){
-    return 0;
+    if(fd < 0 || fd > 7) return -1; //fd out of range
+    if (file_desc_table[fd].usage_flag == -1) {
+        printf("Invalid file descriptor\n");
+        return -1;
+    }
+    if (file_desc_table[fd].file_type_flag != 1) {
+        printf("Invalid dir type\n");
+        return -1;
+    }
+    file_desc_table[fd].usage_flag = -1; //set this index to unused
+    return 0;   //success
 }

@@ -29,7 +29,7 @@ Replace magic number with macros in lib.c
     - enables read data from files and directories
     - allows up to 8 files open at once
     - modifications were made to kernel.c to pass address of file system.
-[- TODO: change open and close to change a file descriptor and return 0 if working.]
+    - fopen and dopen return correct file descriptor indexes.
 ## Checkpoint 1
 [+All required functionality working+]  
 [+Full points in demo! Congrats!+]  

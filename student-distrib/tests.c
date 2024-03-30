@@ -386,12 +386,18 @@ void fread_test(){
 
 	char buf[25000*10];
 	memset(buf, 0, sizeof(buf));
-    fread(fd, buf, sizeof(buf));
+    fd = fread(fd, buf, sizeof(buf));
+	if (fd == -1) {
+        printf("\nfailed to read %s\n", name);
+        while(1);
+    }
 
 	// printf("\n\n%s", buf);
 	printf("\n\nReading File: %s\n\n", name);
 	int i;
 	for( i = 0; i <sizeof(buf); i++ ){ if( buf[i] != 0x00 ){  putc(buf[i]); }}
+	fclose(2);
+	
 
 }
 
@@ -416,6 +422,48 @@ void dread_test(){
 	//printf(buf);
 }
 
+void mult_open_test(){
+	char name[] = ".";
+    int32_t dir_fd = dopen(name);		//1
+	char* fname = "frame0.txt";
+	int32_t frame0_fd = fopen(fname);	//2
+	fname = "verylargetextwithverylongname.txt";
+	int32_t verylarge_fd = fopen(fname);//3
+	fname = "ls";
+	int32_t ls_fd = fopen(fname);		//4
+	fname = "grep";
+	int32_t grep_fd0 = fopen(fname);	//5
+	int32_t grep_fd1 = fopen(fname);	//6
+	int32_t grep_fd2 = fopen(fname);	//7th one, this should ret -1
+
+    if (grep_fd2 == -1) {
+        printf("\nfailed to open (good thing) %s\n", fname);
+		printf("dumping fds: dir: %d, frame: %d, very: %d, ls: %d", dir_fd, frame0_fd, verylarge_fd, ls_fd);
+		printf("dumping fds: grep 0: %d, grep 1: %d, grep 2: %d", grep_fd0, grep_fd1, grep_fd2);
+    }
+
+	char buf1[25*10];
+	printf("Reading Dir\n");
+    dread(dir_fd, buf1, sizeof(buf1));
+	dclose(dir_fd);
+
+	char buf2[25000*10];
+	memset(buf2, 0, sizeof(buf2));
+	int fd = fread(ls_fd, buf2, sizeof(buf2));
+	if (fd == -1) {
+        printf("\nfailed to read ls");
+        while(1);
+    }
+
+	// printf("\n\n%s", buf);
+	printf("\n\nReading File: ls");
+	int i;
+	for( i = 0; i <sizeof(buf2); i++ ){ if( buf2[i] != 0x00 ){  putc(buf2[i]); }}
+	fclose(ls_fd);
+
+	//printf(buf);
+}
+
 /* Checkpoint 3 tests */
 /* Checkpoint 4 tests */
 /* Checkpoint 5 tests */
@@ -425,9 +473,10 @@ void dread_test(){
 void launch_tests(){
 	/* Checkpoint 2 */
 	// test_rtc_driver();
-	terminal_test();
+	// terminal_test();
 	// fread_test();
 	// dread_test();
+	mult_open_test();
 	// read_data_test();
 	// read_dentry_name_test();
 	// read_dentry_idx_test();
