@@ -39,5 +39,6 @@ typedef union page_desc_t {
 } page_desc_t;
 
 void paging_init();
+void set_user_page(uint32_t phys_addr);
 
 #endif // PAGING_H

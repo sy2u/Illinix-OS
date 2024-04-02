@@ -4,10 +4,14 @@ pcb_t* get_pcb(uint32_t pid) {
     return (pcb_t*) (EIGHT_MB - (pid+1) * EIGHT_KB);
 }
 
+uint32_t get_cur_pid() {
+    register uint32_t saved_esp asm("esp"); 
+    uint32_t cur_pid = (EIGHT_MB - saved_esp) / EIGHT_KB;
+    return cur_pid;
+}
+
 pcb_t* get_cur_pcb() {
-    uint32_t esp;
-    asm("movl %%esp, %0" : "=r"(esp));
-    uint32_t cur_pid = (EIGHT_MB - esp) / EIGHT_KB;
+    uint32_t cur_pid = get_cur_pid();
     return get_pcb(cur_pid);
 }
 
@@ -27,6 +31,7 @@ int32_t execute(const uint8_t* command){
     uint8_t fbuf[4]; // 4 bytes reserved to read magic bytes for ELF and EIP
     int32_t i, pid, entry, phys_addr;
     dentry_t dentry;
+    pcb_t* pcb;
     // parse args
     // check file validity
     for( i = 0; command[i] != ' ' && i < MAX_CMD; i++ ){ fname[i] = command[i]; } // get file name
@@ -34,7 +39,7 @@ int32_t execute(const uint8_t* command){
     if( !read_dentry_by_name(fname, &dentry) ){ return -1; } // file doesn't exist
      // check ELF, first 4 bytes
     read_data(dentry.inode_num, 0, fbuf, 4);
-    if( !(fbuf[0]=='7f' && fbuf[1]=='E' && fbuf[1]=='L' && fbuf[1]=='F') ){ return -1; }
+    if( !(fbuf[0]== 0x7f && fbuf[1]=='E' && fbuf[1]=='L' && fbuf[1]=='F') ){ return -1; }
     // read EIP, byte 24-27
     read_data(dentry.inode_num, 24, fbuf, 4); 
     entry = (fbuf[3]<<24) | (fbuf[2]<<16) | (fbuf[1]<<8) | fbuf[0];
@@ -46,16 +51,65 @@ int32_t execute(const uint8_t* command){
             break;
         }
     }
+    // reach maximum numbers of processes
+    if (i == MAX_PIDS) 
+        return -1;
+        
+    // TODO: fix offset, load address?
+    // refer to appendix C, program starts at 0x08048000, not PROGRAM_VIRT_ADDR
+
     // set up paging
     set_user_page(EIGHT_MB + pid * FOUR_MB);
     // load file into memory
     read_data(dentry.inode_num, 0, PROGRAM_VIRT_ADDR, get_file_size(dentry.inode_num));
+
+
     // create pcb
-        // open fds
-        // stdin
-        // stdout
+    pcb = get_pcb(pid);
+    pcb->cur_pid = pid;
+    pcb->parent_pid = (pid == 0) ? 0 : get_cur_pid();
+    register uint32_t saved_ebp asm("ebp");
+    register uint32_t saved_esp asm("esp");
+    pcb->exe_ebp = saved_ebp;
+    pcb->exe_esp = saved_esp;
+    // open fds
+    // stdin
+    pcb->fds[0].f_ops->open = illegal_open;
+    pcb->fds[0].f_ops->close = illegal_close;
+    pcb->fds[0].f_ops->read = terminal_read;
+    pcb->fds[0].f_ops->write = illegal_write;
+    pcb->fds[0].usage_flag = 1;
+    // stdout
+    pcb->fds[0].f_ops->open = illegal_open;
+    pcb->fds[0].f_ops->close = illegal_close;
+    pcb->fds[0].f_ops->read = illegal_read;
+    pcb->fds[0].f_ops->write = terminal_write;
+    pcb->fds[0].usage_flag = 1;
     // prepare context switch
-    // push IRET parameter
-    // IRET
+    // setting ss0 to kernel’s stack segment
+    tss.ss0 = KERNEL_DS;
+    // kernel stack for a process grows form lower side of the 8-kb block
+    // -4 to make sure it doesn't go to another pcb
+    tss.esp0 = (uint32_t)get_pcb(pid - 1) - 4;
+    // setting up IRET context
+    // IRET needs 5 elements on stack
+    //  User_DS
+    //  ESP(user stack)
+    //  EFLAG
+    //  CS
+    //  EIP
+    asm volatile("pushl %0 \n\
+                  pushl %1 \n\
+                  pushfl   \n\
+                  pushl %2 \n\
+                  pushl %3 \n\
+                  iret     \n"
+                : /* no output */
+                : "r" (USER_DS), \
+                  "r" (PROGRAM_VIRT_ADDR + FOUR_MB - 4), \
+                  "r" (USER_CS), \
+                  "r" (entry)
+                : "memory");
     // return
+    return 0;
 }

@@ -10,12 +10,14 @@
 #define MAX_CMD             128
 #define EIGHT_MB            0x80000
 #define EIGHT_KB            0x2000
+#define PROGRAM_IMAGE       0x08048000
 
 uint8_t pid_list[MAX_PIDS] = {0,0,0,0,0,0}; // 0 for free, 1 for busy
 
 typedef struct pcb_t { 
     // don't need cur_pid, cause cur_pid and phys_addr is one-to-one mapping
     file_descriptor_t fds[MAX_DESCS];
+    uint32_t cur_pid;
     uint32_t parent_pid;
     uint32_t exe_esp;
     uint32_t exe_ebp;

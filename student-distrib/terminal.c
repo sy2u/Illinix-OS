@@ -76,3 +76,51 @@ int32_t terminal_write (int32_t fd, const void* buf, int32_t nbytes) {
     }
     return min(nbytes, strlen(buf));
 }
+
+/* illegal_open
+ * Description: do nothing for stdin/stdout
+ * Inputs: filename - ignored
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: None
+ */
+int32_t illegal_open (const uint8_t* filename) {
+    return -1;
+}
+
+/* illegal_close
+ * Description: do nothing for stdin/stdout
+ * Inputs: fd - ignored
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: -1
+ */
+int32_t illegal_close (int32_t fd) {
+    return -1;
+}
+
+/* illegal_read
+ * Description: do nothing for stdout
+ * Inputs: fd - ignored
+ *         buf - ignored
+ *         nbytes - ignored
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: -1
+ */
+int32_t illegal_read (int32_t fd, void* buf, int32_t nbytes) {
+    return -1;
+}
+
+/* illegal_write
+ * Description: do nothing for stdin
+ * Inputs: fd - ignored
+ *         buf - ignored
+ *         nbytes - ignored
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: -1
+ */
+int32_t illegal_write (int32_t fd, const void* buf, int32_t nbytes) {
+    return -1;
+}
