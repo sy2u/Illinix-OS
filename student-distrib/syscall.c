@@ -113,3 +113,42 @@ int32_t execute(const uint8_t* command){
     // return
     return 0;
 }
+
+
+int32_t halt(uint8_t status){
+    pcb_t* cur_pcb = get_cur_pcb();
+    uint32_t cur_pid = cur_pcb->cur_pid;
+    int i;
+    // clear opened file descriptors
+    for (i = 0; i < MAX_DESCS; i++)
+        if (cur_pcb->fds[i].usage_flag == 1) {
+            cur_pcb->fds[i].f_ops->close(i);
+            cur_pcb->fds[i].usage_flag = 0;
+        }
+    pid_list[cur_pid] = 0;
+    // cannot halt base terminal
+    if (cur_pcb->cur_pid == 0){
+        printf("cannot halt base shell\n");
+        execute((uint8_t *)"shell");
+        return 0;
+    }
+
+    // restore parent data
+    asm volatile("movl %0, %%ebp \n\
+                  movl %1, %%esp \n"
+                : /* no output */
+                : "r" (cur_pcb->exe_ebp), \
+                  "r" (cur_pcb->exe_esp)
+                : "ebp", "esp");
+
+    // restore parent paging
+    pcb_t* parent_pcb = get_pcb(cur_pcb->parent_pid);
+    set_user_page(EIGHT_MB + parent_pcb->cur_pid * FOUR_MB);
+    
+    // write parent process info into tss
+    // kernel stack for a process grows form lower side of the 8-kb block
+    // -4 to make sure it doesn't go to another pcb
+    tss.esp0 = EIGHT_MB - parent_pcb->cur_pid * EIGHT_KB - 4;
+
+    // TODO: Jump to execute return 
+}
