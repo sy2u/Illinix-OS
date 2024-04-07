@@ -1,5 +1,24 @@
 #include "syscall.h"
 
+uint8_t pid_list[MAX_PIDS] = {0,0,0,0,0,0}; // 0 for free, 1 for busy
+
+// instantiate operations
+// LEAVE THESE TABLE HERE, IT CAUSE STRANGE ERROR IN HEADERR FILE
+file_operations_t stdin_op = {
+    .open = terminal_open,
+    .close = terminal_close,
+    .read = terminal_read,
+    .write = illegal_write
+};
+
+file_operations_t stdout_op = {
+    .open = terminal_open,
+    .close = terminal_close,
+    .read = illegal_read,
+    .write = terminal_write
+};
+
+
 pcb_t* get_pcb(uint32_t pid) {
     return (pcb_t*) (EIGHT_MB - (pid+1) * EIGHT_KB);
 }
@@ -29,21 +48,26 @@ pcb_t* get_cur_pcb() {
 int32_t execute(const uint8_t* command){
     uint8_t* fname;
     uint8_t fbuf[4]; // 4 bytes reserved to read magic bytes for ELF and EIP
-    int32_t i, pid, entry, phys_addr;
+    int32_t i, ret, pid, entry;
     dentry_t dentry;
     pcb_t* pcb;
+
     // parse args
+
     // check file validity
-    for( i = 0; command[i] != ' ' && i < MAX_CMD; i++ ){ fname[i] = command[i]; } // get file name
+    if( command == 0 ){ return -1; } // check NULL ptr
+    for( i = 0; command[i] != ' ' && command[i] != '\0' && i < MAX_CMD; i++ ){ fname[i] = command[i]; } // get file name
     fname[i+1] = '\0'; // make sure file name is NULL terminated
-    if( !read_dentry_by_name(fname, &dentry) ){ return -1; } // file doesn't exist
+    ret = read_dentry_by_name(fname, &dentry);
+    if( ret == -1 ){ return -1; } // file doesn't exist
      // check ELF, first 4 bytes
-    read_data(dentry.inode_num, 0, fbuf, 4);
-    if( !(fbuf[0]== 0x7f && fbuf[1]=='E' && fbuf[1]=='L' && fbuf[1]=='F') ){ return -1; }
+    if( read_data(dentry.inode_num, 0, fbuf, 4) == -1 ){ return -1; }
+    if( !(fbuf[0]== 0x7f && fbuf[1]=='E' && fbuf[2]=='L' && fbuf[3]=='F') ){ return -1; }
     // read EIP, byte 24-27
-    read_data(dentry.inode_num, 24, fbuf, 4); 
+    if( read_data(dentry.inode_num, 24, fbuf, 4) == -1 ){ return -1; } 
     entry = (fbuf[3]<<24) | (fbuf[2]<<16) | (fbuf[1]<<8) | fbuf[0];
-    // get pid
+    
+    // get new pid
     for( i = 0; i < MAX_PIDS; i++ ){
         if( pid_list[i] == 0 ){
             pid = i;
@@ -52,45 +76,39 @@ int32_t execute(const uint8_t* command){
         }
     }
     // reach maximum numbers of processes
-    if (i == MAX_PIDS) 
-        return -1;
-        
-    // TODO: fix offset, load address?
-    // refer to appendix C, program starts at 0x08048000, not PROGRAM_VIRT_ADDR
-
+    if (i == MAX_PIDS) { return -1; }
+    
     // set up paging
     set_user_page(EIGHT_MB + pid * FOUR_MB);
     // load file into memory
-    read_data(dentry.inode_num, 0, PROGRAM_VIRT_ADDR, get_file_size(dentry.inode_num));
-
+    if( read_data(dentry.inode_num, 0, (uint8_t*)PROGRAM_IMAGE, get_file_size(dentry.inode_num)) == -1 ){ return -1; }
 
     // create pcb
     pcb = get_pcb(pid);
     pcb->cur_pid = pid;
-    pcb->parent_pid = (pid == 0) ? 0 : get_cur_pid();
+    if( pid != 0 ){ pcb->parent_pid = (pid == 0) ? 0 : get_cur_pid(); } // get_cur_pid() may not work for first shell
     register uint32_t saved_ebp asm("ebp");
     register uint32_t saved_esp asm("esp");
     pcb->exe_ebp = saved_ebp;
     pcb->exe_esp = saved_esp;
     // open fds
     // stdin
-    pcb->fds[0].f_ops->open = illegal_open;
-    pcb->fds[0].f_ops->close = illegal_close;
-    pcb->fds[0].f_ops->read = terminal_read;
-    pcb->fds[0].f_ops->write = illegal_write;
+    pcb->fds[0].f_ops = &stdin_op;
     pcb->fds[0].usage_flag = 1;
     // stdout
-    pcb->fds[0].f_ops->open = illegal_open;
-    pcb->fds[0].f_ops->close = illegal_close;
-    pcb->fds[0].f_ops->read = illegal_read;
-    pcb->fds[0].f_ops->write = terminal_write;
-    pcb->fds[0].usage_flag = 1;
+    pcb->fds[1].f_ops = &stdout_op;
+    pcb->fds[1].usage_flag = 1;
+
     // prepare context switch
     // setting ss0 to kernel’s stack segment
     tss.ss0 = KERNEL_DS;
     // kernel stack for a process grows form lower side of the 8-kb block
     // -4 to make sure it doesn't go to another pcb
     tss.esp0 = (uint32_t)get_pcb(pid - 1) - 4;
+
+    // syscall uses INT gate, enable interrupt
+    sti();
+
     // setting up IRET context
     // IRET needs 5 elements on stack
     //  User_DS
@@ -114,11 +132,26 @@ int32_t execute(const uint8_t* command){
     return 0;
 }
 
-
+/* halt
+ * Description: terminates a process, returning the specified value to its parent process.
+                This function interface is mainly copied from mp3 Appendix B.
+ * Inputs: Status -- return value from child process to be passed to parent process
+ * Outputs: Error message if error happens
+ * Side Effects: None
+ * Return Value: return value from child process, or 0 for first shell
+ */
 int32_t halt(uint8_t status){
     pcb_t* cur_pcb = get_cur_pcb();
     uint32_t cur_pid = cur_pcb->cur_pid;
     int i;
+
+    // cannot halt base terminal
+    if (cur_pcb->cur_pid == 0){
+        printf("cannot halt base shell\n");
+        execute((uint8_t *)"shell");
+        return 0;
+    }
+
     // clear opened file descriptors
     for (i = 0; i < MAX_DESCS; i++)
         if (cur_pcb->fds[i].usage_flag == 1) {
@@ -126,12 +159,6 @@ int32_t halt(uint8_t status){
             cur_pcb->fds[i].usage_flag = 0;
         }
     pid_list[cur_pid] = 0;
-    // cannot halt base terminal
-    if (cur_pcb->cur_pid == 0){
-        printf("cannot halt base shell\n");
-        execute((uint8_t *)"shell");
-        return 0;
-    }
 
     // restore parent data
     asm volatile("movl %0, %%ebp \n\
@@ -148,7 +175,63 @@ int32_t halt(uint8_t status){
     // write parent process info into tss
     // kernel stack for a process grows form lower side of the 8-kb block
     // -4 to make sure it doesn't go to another pcb
+    tss.ss0 = KERNEL_DS;
     tss.esp0 = EIGHT_MB - parent_pcb->cur_pid * EIGHT_KB - 4;
+    
+    // syscall uses INT gate, enable interrupt
+    sti();
 
-    // TODO: Jump to execute return 
+    // Jump to execute return 
+    asm volatile("movl %0, %%eax \n\
+                  movl %1, %%ebp \n\
+                  movl %2, %%esp \n\
+                  ret            \n"
+                : /* no output */
+                : "r" ((uint32_t)status), \
+                  "r" (cur_pcb->exe_ebp), \
+                  "r" (cur_pcb->exe_esp)
+                : "eax", "ebp", "esp");
+
+    return 0;
+}
+
+
+int32_t read (int32_t fd, void* buf, int32_t nbytes){
+    // place holder
+    return 0;
+}
+
+int32_t write (int32_t fd, const void* buf, int32_t nbytes){
+    // place holder
+    return 0;
+}
+
+int32_t open (const uint8_t* filename){
+    // place holder
+    return 0;
+}
+
+int32_t close (int32_t fd){
+    // place holder
+    return 0;
+}
+
+int32_t getargs (uint8_t* buf, int32_t nbytes){
+    // place holder
+    return 0;
+}
+
+int32_t vidmap (uint8_t** screen_start){
+    // place holder
+    return 0;
+}
+
+int32_t set_handler (int32_t signum, void* handler_address){
+    // place holder
+    return 0;
+}
+
+int32_t sigreturn (void){
+    // place holder
+    return 0;
 }

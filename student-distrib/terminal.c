@@ -45,7 +45,7 @@ int32_t terminal_read (int32_t fd, void* buf, int32_t nbytes) {
     while (term.flag==1);
     int len = min(nbytes, term.len);
     memcpy(buf, term.buf, len);
-    if( ((char*)buf)[len-1]!='\n'){ ((char*)buf)[len-1]='\n'; }
+    if( ((uint8_t*)buf)[len-1]!='\n'){ ((uint8_t*)buf)[len-1]='\n'; }
     // reset kb buffer
     term.flag = 0;
     memset(term.buf, 0, sizeof(term.buf));
@@ -68,7 +68,7 @@ int32_t terminal_write (int32_t fd, const void* buf, int32_t nbytes) {
     if( buf==NULL ){ return 0; }
     // write to VRAM
     for (i = 0; i < min(nbytes, strlen(buf)); i++){
-        char text = ((char*)buf)[i];
+        uint8_t text = ((uint8_t*)buf)[i];
         if( text != '\0' ){ // not print NUL char
             if( text == TAB ){ for( j = 0; j < 4; j++) putc(' '); }
             else{ putc(text); }

@@ -1,10 +1,4 @@
 #include "tests.h"
-#include "x86_desc.h"
-#include "lib.h"
-#include "rtc.h"
-#include "paging.h"
-#include "filesystem.h"
-#include "terminal.h"
 
 #define INT_MAX 2147483647
 #define INT_MIN	-2147483648
@@ -211,7 +205,7 @@ void read_data_test(){
 		}
 		dentry_t temp;
 		clear(); set_text_top();
-		if (read_dentry_by_name(name, &temp) == -1) {
+		if (read_dentry_by_name((uint8_t*)name, &temp) == -1) {
 			printf("\nfailed to find %s\n", name);
 			while(1);
 		}
@@ -248,7 +242,7 @@ void read_dentry_name_test(){
 	char* name = "verylargetextwithverylongname.txt";
 	dentry_t temp;
 	clear(); set_text_top();
-	if (read_dentry_by_name(name, &temp) == -1) printf("failed to find\n");
+	if (read_dentry_by_name((uint8_t*)name, &temp) == -1) printf("failed to find\n");
 	printf("file name was: %s\n", temp.file_name);
 	printf("file type was: %d\n", temp.file_type);
 	printf("inode was: %d\n", temp.inode_num);
@@ -378,7 +372,7 @@ void fread_test(){
 		case 4: name ="grep"; break;
 		default: break;
 	}
-    int32_t fd = fopen(name);
+    int32_t fd = fopen((uint8_t*)name);
     if (fd == -1) {
         printf("\nfailed to open %s\n", name);
         while(1);
@@ -409,7 +403,7 @@ void fread_test(){
  * Files: filesystem.h/c
  */
 void dread_test(){
-	char name[] = ".";
+	uint8_t* name = (uint8_t*)".";
     int32_t fd = dopen(name);
     if (fd == -1) {
         printf("\nfailed to open %s\n", name);
@@ -423,15 +417,15 @@ void dread_test(){
 }
 
 void mult_open_test(){
-	char name[] = ".";
+	uint8_t* name = (uint8_t*)".";
     int32_t dir_fd = dopen(name);		//1
-	char* fname = "frame0.txt";
+	uint8_t* fname = (uint8_t*)"frame0.txt";
 	int32_t frame0_fd = fopen(fname);	//2
-	fname = "verylargetextwithverylongname.txt";
+	fname = (uint8_t*)"verylargetextwithverylongname.txt";
 	int32_t verylarge_fd = fopen(fname);//3
-	fname = "ls";
+	fname = (uint8_t*)"ls";
 	int32_t ls_fd = fopen(fname);		//4
-	fname = "grep";
+	fname = (uint8_t*)"grep";
 	int32_t grep_fd0 = fopen(fname);	//5
 	int32_t grep_fd1 = fopen(fname);	//6
 	int32_t grep_fd2 = fopen(fname);	//7th one, this should ret -1
@@ -471,12 +465,16 @@ void mult_open_test(){
 
 /* Test suite entry point */
 void launch_tests(){
+	/* Checkpoint 3 */
+	terminal_open(0);
+	execute((uint8_t*)"shell");
+
 	/* Checkpoint 2 */
 	// test_rtc_driver();
 	// terminal_test();
 	// fread_test();
 	// dread_test();
-	mult_open_test();
+	// mult_open_test();
 	// read_data_test();
 	// read_dentry_name_test();
 	// read_dentry_idx_test();

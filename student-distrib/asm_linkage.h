@@ -28,7 +28,7 @@ extern void rtc_lnk(void);
 extern void kb_lnk(void);  
 
 /* system call handlers */
-extern void sys_lnk(void);
+extern void sys_lnk(void); // args in reg, no arg on stack
 
 
 #endif /*_ASM_LINKAGE_H*/

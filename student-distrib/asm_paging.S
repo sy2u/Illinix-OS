@@ -1,5 +1,6 @@
 
 .globl enable_paging
+.globl flush_tlb
 
 .align 4
 enable_paging:

@@ -1,3 +1,6 @@
+#ifndef IDT_H
+#define IDT_H
+
 #include "x86_desc.h"
 #include "types.h"
 #include "lib.h"
@@ -31,3 +34,5 @@ void syscall_hdl();
 //need an assembly linkage to store registers, flags, and the cause
 static char *exceptions[];
 void exception_handler(uint32_t index, uint32_t EFLAG, struct x86_registers regs);
+
+#endif  // IDT_H

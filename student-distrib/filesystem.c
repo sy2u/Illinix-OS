@@ -397,8 +397,8 @@ int32_t dread (int32_t fd, void* buf, int32_t nbytes){
             {
                 printf("%c", dentry.file_name[j]);
             }
-            uint32_t inode_addr = addr_start + dentry.inode_num*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
-            inode_t* inode_ptr = (inode_t*) inode_addr; //create inode
+            // uint32_t inode_addr = addr_start + dentry.inode_num*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
+            // inode_t* inode_ptr = (inode_t*) inode_addr; //create inode
             // printf(", File Type: %d, File Size: %d\n", dentry.file_type, inode_ptr->file_size);
             printf(", File Type: %d, File inode: %d\n", dentry.file_type, dentry.inode_num);
 
@@ -487,6 +487,6 @@ int32_t dclose (int32_t fd){
  */   
 int32_t get_file_size(int32_t inode){
     uint32_t inode_addr = addr_start + inode*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
-    inode_t* inode_ptr =  inode_addr; //create inode
+    inode_t* inode_ptr =  (inode_t*)inode_addr; //create inode
     return inode_ptr->file_size;
 }

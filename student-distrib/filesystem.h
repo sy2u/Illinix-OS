@@ -1,3 +1,6 @@
+#ifndef FILESYSTEM_H
+#define FILESYSTEM_H
+
 #include "types.h"
 #include "lib.h"
 
@@ -78,3 +81,5 @@ int32_t dclose (int32_t fd);
 
 // helper function for system call
 int32_t get_file_size(int32_t inode);
+
+#endif // FILESYSTEM_H

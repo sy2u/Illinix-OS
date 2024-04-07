@@ -72,8 +72,8 @@ exception_link(SIMD_FP, SIMD_FP_ERROR_CODE);
 
 
 
-/* Interrupt Handler and System Call Handler */
-#define int_sys_link(function_name, handler, IRQ)    \
+/* Interrupt Handler */
+#define int_link(function_name, handler, IRQ)    \
     .GLOBL function_name                            ;\
     function_name:                                  ;\
         PUSHAL                                      ;\
@@ -86,6 +86,64 @@ exception_link(SIMD_FP, SIMD_FP_ERROR_CODE);
         IRET                                
 
 /* interrupt call wrappers */
-int_sys_link(rtc_lnk, rtc_hdl, 0x28);
-int_sys_link(sys_lnk, syscall_hdl, 0x80);
-int_sys_link(kb_lnk, keyboard_handler, 0x21);
+int_link(rtc_lnk, rtc_hdl, 0x28);
+int_link(kb_lnk, keyboard_handler, 0x21);
+
+
+
+/* System Call Handler */
+.GLOBL sys_lnk                            
+sys_lnk:            
+    # eax shouldn't be saved, so don't use pushal
+    PUSHL       %edi
+    PUSHL       %esi
+    PUSHL       %ecx
+    PUSHL       %edx
+    PUSHL       %ebx
+    PUSHFL
+    # check eax parameter                                      
+    CMPL        $1, %eax
+    JL          invalid
+    CMPL        $10, %eax
+    JG          invalid
+    # parameters
+    PUSHL       %edx
+    PUSHL       %ecx
+    PUSHL       %ebx
+    # jump to corresponding system call
+    CALL         *jumptable(, %eax, 4)
+    # end of exec, pop all parameters
+    ADDL        $12, %esp
+    POPFL      
+    POPL        %ebx                                 
+    POPL        %edx
+    POPL        %ecx
+    POPL        %esi
+    POPL        %edi
+    IRET
+jumptable:
+    .long   0           # place holder
+    .long   halt
+    .long   execute
+    .long   read
+    .long   write
+    .long   open
+    .long   close
+    .long   getargs
+    .long   vidmap
+    .long   set_handler
+    .long   sigreturn
+invalid:
+    POPFL                                       
+    POPL    %ebx                                 
+    POPL    %edx
+    POPL    %ecx
+    POPL    %esi
+    POPL    %edi
+    POPL    %ebp
+    POPL    %ds
+    POPL    %es
+    POPL    %fs
+    MOVL    $-1, %eax
+    IRET 
+

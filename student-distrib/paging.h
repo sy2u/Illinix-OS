@@ -1,12 +1,13 @@
 #ifndef PAGING_H
 #define PAGING_H
 
+#include "asm_paging.h"
 #include "types.h" // for using standard integer types
 
 // Definitions for page table entries (PTE) and page directory entries (PDE)
 #define ENTRY_NUM       1024
 #define FOUR_KB         4096
-#define FOUR_MB         0x40000
+#define FOUR_MB         0x400000
 
 // Assume physical and virtual addresses match for simplicity
 #define VRAM_ADDR       0xB8000
@@ -14,11 +15,7 @@
 
 // Fixed user program virtual address
 #define PROGRAM_VIRT_ADDR   0x08000000
-
-// global variable
-// Align arrays to 4096 (4KB) boundary
-page_desc_t page_directory[ENTRY_NUM] __attribute__((aligned(KB_4)));
-page_desc_t page_table_vram[ENTRY_NUM] __attribute__((aligned(KB_4)));
+#define PROGRAM_PDE_IDX     PROGRAM_VIRT_ADDR / FOUR_MB
 
 /* An paging directory/table descriptor entry */
 /* Structure refer to x86_desc.h, Descriptor refer to lecture slide */
@@ -27,7 +24,7 @@ typedef union page_desc_t {
     struct {
         uint32_t present    : 1; // lowest bit
         uint32_t read_write : 1;
-        uint32_t user_kernel: 1;
+        uint32_t user_kernel: 1; // 0 for kernel only, 1 allow user access
         uint32_t reserved   : 2; // PWT & PCD, set to 0
         uint32_t accessed   : 1;
         uint32_t dirty      : 1;

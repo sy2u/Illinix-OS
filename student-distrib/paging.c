@@ -1,5 +1,9 @@
 #include "paging.h"
-#include "setup_paging.h"
+
+// global variable
+// Align arrays to 4096 (4KB) boundary
+page_desc_t page_directory[ENTRY_NUM] __attribute__((aligned(FOUR_KB)));
+page_desc_t page_table_vram[ENTRY_NUM] __attribute__((aligned(FOUR_KB)));
 
 /* paging_init
  * Description: Initialize paging and make b8000-b9000, 400000-800000 present
@@ -46,9 +50,9 @@ void paging_init() {
  * Return Value: None
  */
 void set_user_page(uint32_t phys_addr){
-    uint32_t pde_idx = PROGRAM_VIRT_ADDR / FOUR_MB;
-    page_directory[pde_idx].addr = (phys_addr >> 12);  // write base addr, 12 bits for offset
-    page_directory[pde_idx].present = 1;
-    page_directory[pde_idx].page_size = 1; // 4MB page
+    page_directory[PROGRAM_PDE_IDX].addr = (phys_addr >> 12);  // write base addr, 12 bits for offset
+    page_directory[PROGRAM_PDE_IDX].present = 1; // enable page
+    page_directory[PROGRAM_PDE_IDX].page_size = 1; // 4MB large page
+    page_directory[PROGRAM_PDE_IDX].user_kernel = 1; // allow user access
     flush_tlb();
 }
