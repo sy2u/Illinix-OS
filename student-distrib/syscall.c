@@ -60,7 +60,7 @@ pcb_t* get_cur_pcb() {
  * Return Value: -1 if the command cannot be executed, 0 for success
  */
 int32_t execute(const uint8_t* command){
-    uint8_t* fname;
+    uint8_t fname[MAX_CMD + 1];
     uint8_t fbuf[4]; // 4 bytes reserved to read magic bytes for ELF and EIP
     int32_t i, ret, pid, entry;
     dentry_t dentry;
