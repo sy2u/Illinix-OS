@@ -5,7 +5,7 @@
 #include "lib.h"
 
 
-#define MAX_OPEN_FILES      8
+#define MAX_DESCS      8
 #define MAX_FILE_BLOCKS     1023
 #define LEN_BLOCK           4096
 #define MAX_DENTRIES        63
@@ -47,7 +47,7 @@ typedef struct {
     int8_t reserved_flags[2];  //reserved, change as needed
 } file_descriptor_t;
 
-file_descriptor_t file_desc_table[8]; // Open file table for a process
+file_descriptor_t file_desc_table[MAX_DESCS]; // Open file table for a process
 
 typedef struct {
     uint32_t num_entries;
