@@ -203,8 +203,8 @@ int32_t read (int32_t fd, void* buf, int32_t nbytes){
     if (nbytes < 0) return -1;
 
     //use file descriptor table to call read
-    file_desc_table[fd].f_ops->read(0, buf, nbytes);
-    return 0;
+    pcb_t* curr_pcb = get_cur_pcb();
+    return curr_pcb->fds[fd].f_ops->read(fd, buf, nbytes);
 }
 
 int32_t write (int32_t fd, const void* buf, int32_t nbytes){
@@ -214,23 +214,25 @@ int32_t write (int32_t fd, const void* buf, int32_t nbytes){
     if (nbytes < 0) return -1;
 
     //use file descriptor table to call write
-    file_desc_table[fd].f_ops->write(0, buf, nbytes);
-    return 0;
+    pcb_t* curr_pcb = get_cur_pcb();
+    return curr_pcb->fds[fd].f_ops->write(fd, buf, nbytes);
 }
 
 int32_t open (const uint8_t* filename){
     //check invalid ptr filename
     if(filename == 0) return -1;
+    //get pcb
+    pcb_t* curr_pcb = get_cur_pcb();
     //attempt to allocate file descriptor
     int32_t i = 0;
     int32_t file_desc_idx = -1;
     for (i = 2; i < MAX_DESCS; i++){
         //check if flag is set to unalloc
-        if(file_desc_table[i].usage_flag == -1){
+        if(curr_pcb->fds[i].usage_flag == -1){
             //allocate this file descriptor
             file_desc_idx = i;
-            file_desc_table[i].usage_flag = 0; //set this fd flag to not in use
-            file_desc_table[i].file_position = 0;   //reset position
+            curr_pcb->fds[i].usage_flag = 0; //set this fd flag to not in use
+            curr_pcb->fds[i].file_position = 0;   //reset position
             break;  // break out of for loop
         }
     }
@@ -246,13 +248,12 @@ int32_t open (const uint8_t* filename){
     //make sure we read a file
     if (dentry.inode_num == 0){
         //if not a file unalloc file desc
-        file_desc_table[file_desc_idx].usage_flag = -1;
+        curr_pcb->fds[file_desc_idx].usage_flag = -1;
         return -1; //not a file return
     }
     //change file descriptor inode and file type
-    file_desc_table[file_desc_idx].inode = dentry.inode_num;
-    file_desc_table[file_desc_idx].file_type_flag = dentry.file_type;
-
+    curr_pcb->fds[file_desc_idx].inode = dentry.inode_num;
+    curr_pcb->fds[file_desc_idx].file_type_flag = dentry.file_type;
 
     return file_desc_idx;   //return file descriptor index on success *ta said so for checkpoint 3
 }
@@ -260,11 +261,12 @@ int32_t open (const uint8_t* filename){
 int32_t close (int32_t fd){
     //make sure fd is correct value
     if (fd < 2 || fd > 7) return -1;
-    
+    //get pcb
+    pcb_t* curr_pcb = get_cur_pcb();
     //check if already closed
-    if (file_desc_table[fd].usage_flag == -1) return -1;
+    if (curr_pcb->fds[fd].usage_flag == -1) return -1;
     //set usage to -1 for unlink
-    file_desc_table[fd].usage_flag = -1;    
+    curr_pcb->fds[fd].usage_flag = -1;    
     return 0;
 }
 
