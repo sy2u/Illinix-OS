@@ -47,6 +47,8 @@ typedef struct {
     int8_t reserved_flags[2];  //reserved, change as needed
 } file_descriptor_t;
 
+file_descriptor_t file_desc_table[8]; // Open file table for a process
+
 typedef struct {
     uint32_t num_entries;
     uint32_t num_inodes;
