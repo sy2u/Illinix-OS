@@ -47,7 +47,6 @@ typedef struct {
     int8_t reserved_flags[2];  //reserved, change as needed
 } file_descriptor_t;
 
-file_descriptor_t file_desc_table[MAX_DESCS]; // Open file table for a process
 
 typedef struct {
     uint32_t num_entries;
@@ -58,6 +57,7 @@ typedef struct {
 } bootBlock_t;
 
 void init_filesys_addr(uint32_t start_addr,uint32_t addr_end);
+void init_filedesc_t(file_descriptor_t* fdt);
 
 int32_t read_dentry_by_name (const uint8_t* fname, dentry_t* dentry);
 int32_t read_dentry_by_index (uint32_t index, dentry_t* dentry);

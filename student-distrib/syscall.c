@@ -204,6 +204,7 @@ int32_t read (int32_t fd, void* buf, int32_t nbytes){
 
     //use file descriptor table to call read
     pcb_t* curr_pcb = get_cur_pcb();
+    init_filedesc_t(curr_pcb->fds);
     return curr_pcb->fds[fd].f_ops->read(fd, buf, nbytes);
 }
 
@@ -215,6 +216,7 @@ int32_t write (int32_t fd, const void* buf, int32_t nbytes){
 
     //use file descriptor table to call write
     pcb_t* curr_pcb = get_cur_pcb();
+    init_filedesc_t(curr_pcb->fds);
     return curr_pcb->fds[fd].f_ops->write(fd, buf, nbytes);
 }
 
@@ -270,6 +272,8 @@ int32_t close (int32_t fd){
     return 0;
 }
 
+
+//below functions are for checkpoint 4
 int32_t getargs (uint8_t* buf, int32_t nbytes){
     // place holder
     return 0;

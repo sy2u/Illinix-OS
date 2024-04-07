@@ -12,6 +12,8 @@ uint32_t addr_end;
 bootBlock_t* boot_ptr;
 
 // inode_t inodes[]; // Inodes storage
+file_descriptor_t file_desc_table[MAX_DESCS]; // Open file table for a process
+
 
 // dentry_t dentry;
 
@@ -52,6 +54,18 @@ void init_filesys_addr(uint32_t start_addr, uint32_t end_addr){
         file_desc_table[i].usage_flag = -1;   //set the 6 files to unalloc
     }
     
+}
+
+void init_filedesc_t(file_descriptor_t* fdt){
+    //null check
+    if(fdt == 0) return -1;
+    
+    //loop to fill in current file_desc_table
+    int i = 0;
+    for (i = 0; i < MAX_DESCS; i++){
+        file_desc_table[i] = *fdt;
+        fdt++;
+    }
 }
 
 /* read_dentry_by_name
