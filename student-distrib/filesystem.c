@@ -226,7 +226,7 @@ int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length
             index_byte++;
         }
     }
-    return true_length;
+    return 0;
 }
 
 /* fread
@@ -241,6 +241,7 @@ int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length
 int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
 	printf("entered fread");
 
+    dentry_t dentry;
     uint32_t i;
 
     if (fd < 0 || fd > 7 || nbytes < 0) return -1; // Invalid inputs
@@ -255,7 +256,10 @@ int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
     uint32_t inode_idx = file_desc_table[fd].inode;
     file_desc_table[fd].file_position = nbytes;
     
-    uint32_t result = read_data(inode_idx, 0, (uint8_t*)buf, (uint32_t)nbytes);
+    read_data(inode_idx, 0, (uint8_t*)buf, (uint32_t)nbytes);
+    uint32_t inode_addr = addr_start + inode_idx*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
+    inode_t* inode_ptr = (inode_t*) inode_addr; //create inode
+    uint32_t result = inode_ptr->file_size;
     //printf("%d", &result);
     if (result == -1) {
         // Reading data failed.
@@ -397,11 +401,10 @@ int32_t dread (int32_t fd, void* buf, int32_t nbytes){
             {
                 printf("%c", dentry.file_name[j]);
             }
-            // uint32_t inode_addr = addr_start + dentry.inode_num*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
-            // inode_t* inode_ptr = (inode_t*) inode_addr; //create inode
-            // printf(", File Type: %d, File Size: %d\n", dentry.file_type, inode_ptr->file_size);
-            printf(", File Type: %d, File inode: %d\n", dentry.file_type, dentry.inode_num);
-
+            uint32_t inode_addr = addr_start + dentry.inode_num*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
+            inode_t* inode_ptr = (inode_t*) inode_addr; //create inode
+            printf(", File Type: %d, File Size: %d\n", dentry.file_type, inode_ptr->file_size);
+            //printf(", File Type: %d, File inode: %d\n", dentry.file_type, dentry.inode_num);
         }
     }
     return 0;
