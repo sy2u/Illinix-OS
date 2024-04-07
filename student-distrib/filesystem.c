@@ -12,7 +12,7 @@ uint32_t addr_end;
 bootBlock_t* boot_ptr;
 
 // inode_t inodes[]; // Inodes storage
-file_descriptor_t file_desc_table[8]; // Open file table for a process
+
 // dentry_t dentry;
 
 // Define the file_operations struct for a regular file
@@ -239,9 +239,8 @@ int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length
  * Return Value: Returns number of bytes read, returns -1 if failed
  */   
 int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
-	printf("entered fread");
+	printf("entered fread\n");
 
-    dentry_t dentry;
     uint32_t i;
 
     if (fd < 0 || fd > 7 || nbytes < 0) return -1; // Invalid inputs
@@ -300,7 +299,7 @@ int32_t fwrite(int32_t fd, const void* buf, int32_t nbytes) {
  * Return Value: Returns file descriptor index on success, returns -1 if failed
  */   
 int32_t fopen(const uint8_t* filename) {
-	printf("entered fopen");
+	printf("entered fopen\n");
 
     //check invalid ptr filename
     if(filename == 0) return -1;
