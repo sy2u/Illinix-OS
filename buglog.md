@@ -1,6 +1,9 @@
 # BUGLOG
+## Checkpoint 3
+- Page Fault in execute  
+Page fault was thrown when it comes to assign file operation to f_ops->open directly. It's caused by we only allocate the address of file descriptor, but not file operation pointer. The f_op ptr is 0x00 which can't be accessed. Solved by instantiate file operation pointers as global variable in syscall.c. Please make sure those table in .c file but not .h file. Placing it in header file could cause strange compile errors.  
 ## Checkpoint 2
-- RTC test first frame too slow: siyingy3  
+- RTC test first frame too slow
 When ceating tests for frequencies 1, 2, 4, 8, ..., 1024Hz, the first frame of each frequency is always slower than desired. That's caused by not updating current rtc counter when rtc_write, so the first frame would remain in old frequency. Fixed by set rtc_cnt in rtc_set_freq().
 - `terminal_read, terminal_write` generate some random characters besides the buffer that was read, number of bytes also incorrect: xyin16\  
 Clear the keyboard buffer every time and reset the length field to 0  
