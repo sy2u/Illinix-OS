@@ -17,14 +17,6 @@ file_descriptor_t file_desc_table[MAX_DESCS]; // Open file table for a process
 
 // dentry_t dentry;
 
-// Define the file_operations struct for a regular file
-file_operations_t reg_file_ops = {
-    .open = fopen,
-    .read = fread,
-    .write = fwrite,
-    .close = fclose,
-};
-
 /* init_filesys_addr
  * Description: inits the file system
  * Inputs: start_addr: the address of the start of the file system link

@@ -18,6 +18,20 @@ file_operations_t stdout_op = {
     .write = terminal_write
 };
 
+// Define the file_operations struct for a regular file
+file_operations_t reg_file_ops = {
+    .open = fopen,
+    .read = fread,
+    .write = fwrite,
+    .close = fclose,
+};
+
+file_operations_t dir_file_ops = {
+    .open = dopen,
+    .read = dread,
+    .write = dwrite,
+    .close = dclose
+};
 
 pcb_t* get_pcb(uint32_t pid) {
     return (pcb_t*) (EIGHT_MB - (pid+1) * EIGHT_KB);
@@ -57,7 +71,7 @@ int32_t execute(const uint8_t* command){
     // check file validity
     if( command == 0 ){ return -1; } // check NULL ptr
     for( i = 0; command[i] != ' ' && command[i] != '\0' && i < MAX_CMD; i++ ){ fname[i] = command[i]; } // get file name
-    fname[i+1] = '\0'; // make sure file name is NULL terminated
+    fname[i] = '\0'; // make sure file name is NULL terminated
     ret = read_dentry_by_name(fname, &dentry);
     if( ret == -1 ){ return -1; } // file doesn't exist
      // check ELF, first 4 bytes
@@ -255,7 +269,21 @@ int32_t open (const uint8_t* filename){
     }
     //change file descriptor inode and file type
     curr_pcb->fds[file_desc_idx].inode = dentry.inode_num;
+
+    //based off of file type fill in the f_ops
     curr_pcb->fds[file_desc_idx].file_type_flag = dentry.file_type;
+    switch (dentry.file_type){
+        case 0: //file
+            curr_pcb->fds[file_desc_idx].f_ops = &reg_file_ops;
+            break;
+        case 1: //dir
+            curr_pcb->fds[file_desc_idx].f_ops = &dir_file_ops;
+            break;
+        default: //default temp insert
+            //temp insert for rtc
+            curr_pcb->fds[file_desc_idx].f_ops = &reg_file_ops;
+            break;
+    }
 
     return file_desc_idx;   //return file descriptor index on success *ta said so for checkpoint 3
 }
