@@ -2,14 +2,13 @@
 **Finished:** Record main file modified and main methods used.  
 **In progress:** Keep track of current progress (in green), and record unsolved questions (in red).
 ## Checkpoint 3
-**Disc Note:** First shell in kernel.c (base shell) should be called directly, it doesn't need asm linkage. Base shell can't be halted, remember to check this.
-iret pop out 32-bit data -> pushl is needed.
+**Disc Note:** iret pop out 32-bit data -> pushl is needed.
 - [ ] **execute**  
-[-Multiple file should be supported in pcb, but it's already in filesystem.c. Not sure how to merge them. Also, current file_descriptor_t is not the same as the one in the cp3 document.-]
     - paging.c: add function to set up user page & TLB flush
     - filesystem.c: add get_file_size() to copy user program to 128MB virtual memory space.  
-    - syscall.c: Implemented file & ELF check, pid arrangement and paging set up. Functionality not confirmed. Stuck at pcb set up for filesystem related issue above.
+    - syscall.c: [-Progress: can access main in user program now, not sure if linkage is working-]  
 - [ ] **halt** 
+    - paging.c: [-Progress: just implemented without warning, further test needed-]  
 - [ ] **open** 
 - [ ] **close** 
 - [ ] **read** 
