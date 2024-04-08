@@ -46,7 +46,7 @@ pcb_t* get_cur_pcb() {
  * Return Value: -1 if the command cannot be executed, 0 for success
  */
 int32_t execute(const uint8_t* command){
-    uint8_t* fname;
+    uint8_t* fname = (uint8_t*)"";
     uint8_t fbuf[4]; // 4 bytes reserved to read magic bytes for ELF and EIP
     int32_t i, ret, pid, entry;
     dentry_t dentry;
@@ -57,7 +57,7 @@ int32_t execute(const uint8_t* command){
     // check file validity
     if( command == 0 ){ return -1; } // check NULL ptr
     for( i = 0; command[i] != ' ' && command[i] != '\0' && i < MAX_CMD; i++ ){ fname[i] = command[i]; } // get file name
-    fname[i+1] = '\0'; // make sure file name is NULL terminated
+    fname[i] = '\0'; // make sure file name is NULL terminated
     ret = read_dentry_by_name(fname, &dentry);
     if( ret == -1 ){ return -1; } // file doesn't exist
      // check ELF, first 4 bytes
@@ -160,23 +160,15 @@ int32_t halt(uint8_t status){
         }
     pid_list[cur_pid] = 0;
 
-    // restore parent data
-    asm volatile("movl %0, %%ebp \n\
-                  movl %1, %%esp \n"
-                : /* no output */
-                : "r" (cur_pcb->exe_ebp), \
-                  "r" (cur_pcb->exe_esp)
-                : "ebp", "esp");
-
     // restore parent paging
-    pcb_t* parent_pcb = get_pcb(cur_pcb->parent_pid);
-    set_user_page(EIGHT_MB + parent_pcb->cur_pid * FOUR_MB);
+    uint32_t parent_pid = cur_pcb->parent_pid;
+    set_user_page(EIGHT_MB + parent_pid * FOUR_MB);
     
     // write parent process info into tss
     // kernel stack for a process grows form lower side of the 8-kb block
     // -4 to make sure it doesn't go to another pcb
     tss.ss0 = KERNEL_DS;
-    tss.esp0 = EIGHT_MB - parent_pcb->cur_pid * EIGHT_KB - 4;
+    tss.esp0 = EIGHT_MB - parent_pid * EIGHT_KB - 4;
     
     // syscall uses INT gate, enable interrupt
     sti();
@@ -185,6 +177,7 @@ int32_t halt(uint8_t status){
     asm volatile("movl %0, %%eax \n\
                   movl %1, %%ebp \n\
                   movl %2, %%esp \n\
+                  leave          \n\
                   ret            \n"
                 : /* no output */
                 : "r" ((uint32_t)status), \
