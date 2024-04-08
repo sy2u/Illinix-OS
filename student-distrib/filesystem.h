@@ -3,9 +3,9 @@
 
 #include "types.h"
 #include "lib.h"
+#include "syscall.h"
 
 
-#define MAX_DESCS      8
 #define MAX_FILE_BLOCKS     1023
 #define LEN_BLOCK           4096
 #define MAX_DENTRIES        63
@@ -29,24 +29,6 @@ typedef struct {
     uint8_t reserved[24]; //reserved bits
 } dentry_t;
 
-// File operations jump table
-typedef struct file_operations {
-    int32_t (*open)(const uint8_t*);
-    int32_t (*read)(int32_t, void*, int32_t);
-    int32_t (*write)(int32_t, const void*, int32_t);
-    int32_t (*close)(int32_t);
-} file_operations_t;
-
-// Represents an open file as associated with a process
-typedef struct {
-    file_operations_t* f_ops; // Pointer to the file operations jump table
-    uint32_t inode; // Inode number for this file (0 for directories and RTC)
-    uint32_t file_position; // Current read position in the file
-    int8_t usage_flag; // -1 unalloc, 0 not in use, 1 in use
-    int8_t file_type_flag; // 0 rtc, 1 dir, 2 reg file
-    int8_t reserved_flags[2];  //reserved, change as needed
-} file_descriptor_t;
-
 
 typedef struct {
     uint32_t num_entries;
@@ -57,7 +39,6 @@ typedef struct {
 } bootBlock_t;
 
 void init_filesys_addr(uint32_t start_addr,uint32_t addr_end);
-void init_filedesc_t(file_descriptor_t* fdt);
 
 int32_t read_dentry_by_name (const uint8_t* fname, dentry_t* dentry);
 int32_t read_dentry_by_index (uint32_t index, dentry_t* dentry);

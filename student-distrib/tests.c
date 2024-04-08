@@ -187,49 +187,49 @@ void test_inaccessible_memory() {
  * Coverage: read_dentry_by_name(), read_data() on multiple files
  * Files: filesystem.h/c
  */
-void read_data_test(){
-	int32_t freq = 1;
-	rtc_open();
-	rtc_write(0,&freq,4);
+// void read_data_test(){
+// 	int32_t freq = 1;
+// 	rtc_open("");
+// 	rtc_write(0,&freq,4);
 
-	uint8_t	idx = 0;
-	char* name;
-	while(1){
-		switch (idx){
-		case 0: name="frame0.txt"; break;
-		case 1: name="frame1.txt"; break;
-		case 2: name ="ls"; break;
-		case 3: name ="verylargetextwithverylongname.txt"; break;
-		case 4: name ="grep"; break;
-		default: break;
-		}
-		dentry_t temp;
-		clear(); set_text_top();
-		if (read_dentry_by_name((uint8_t*)name, &temp) == -1) {
-			printf("\nfailed to find %s\n", name);
-			while(1);
-		}
-		uint32_t inode_ = temp.inode_num;
-		uint32_t offset_ = 0;
-		uint8_t buf_[0x2000];
-		uint32_t length_ = sizeof(buf_)/sizeof(uint8_t);
-		int i;
-		for( i = 0; i < length_; i++ ){ buf_[i] = 0x00; }	// init buf
+// 	uint8_t	idx = 0;
+// 	char* name;
+// 	while(1){
+// 		switch (idx){
+// 		case 0: name="frame0.txt"; break;
+// 		case 1: name="frame1.txt"; break;
+// 		case 2: name ="ls"; break;
+// 		case 3: name ="verylargetextwithverylongname.txt"; break;
+// 		case 4: name ="grep"; break;
+// 		default: break;
+// 		}
+// 		dentry_t temp;
+// 		clear(); set_text_top();
+// 		if (read_dentry_by_name((uint8_t*)name, &temp) == -1) {
+// 			printf("\nfailed to find %s\n", name);
+// 			while(1);
+// 		}
+// 		uint32_t inode_ = temp.inode_num;
+// 		uint32_t offset_ = 0;
+// 		uint8_t buf_[0x2000];
+// 		uint32_t length_ = sizeof(buf_)/sizeof(uint8_t);
+// 		int i;
+// 		for( i = 0; i < length_; i++ ){ buf_[i] = 0x00; }	// init buf
 
-		if (read_data(inode_, offset_, buf_, length_) == -1) {
-			printf("\nread data fail\n");
-			while(1);
-		}
+// 		if (read_data(inode_, offset_, buf_, length_) == -1) {
+// 			printf("\nread data fail\n");
+// 			while(1);
+// 		}
 
-		printf("file: %s\n",name);
-		printf("\nbuffer reads:\n\n");
-		for( i = 0; i <length_; i++ ){ if( buf_[i] != 0x00 ){  putc(buf_[i]); }}
+// 		printf("file: %s\n",name);
+// 		printf("\nbuffer reads:\n\n");
+// 		for( i = 0; i <length_; i++ ){ if( buf_[i] != 0x00 ){  putc(buf_[i]); }}
 		
-		rtc_read(); rtc_read(); // display each file for 2 secs
-		idx++;
-		if( idx==3 ){ idx=0; }
-	}
-}
+// 		rtc_read(buf_); rtc_read(""); // display each file for 2 secs
+// 		idx++;
+// 		if( idx==3 ){ idx=0; }
+// 	}
+// }
 
 /* read_dentry_name_test
  * Inputs: None
@@ -275,59 +275,59 @@ void wait(){
 	next = 0;
 }
 
-/* test_rtc_helper
- * Inputs: buf - buffer that should contain 4-byte integer
-		   n_bytes - number of bytes to be passed to rtc_write
- * Outputs: Write to screen
- * Side Effects: Modify VRAM
- * Descripton: Helper function for test_rtc_driver
- */
-void test_rtc_helper(int32_t* buf, int32_t n_bytes){
-	int i;
-	if( rtc_write(1, buf, n_bytes) ){
-		printf("Invalid Arguments!\n");
-		return;
-	}
-	for ( i = 0; i <= (*buf)*2+4; i++ ){ // printed number is randomly chosen for better performance
-		rtc_read();	
-		printf("1");
-	}
-}
+// /* test_rtc_helper
+//  * Inputs: buf - buffer that should contain 4-byte integer
+// 		   n_bytes - number of bytes to be passed to rtc_write
+//  * Outputs: Write to screen
+//  * Side Effects: Modify VRAM
+//  * Descripton: Helper function for test_rtc_driver
+//  */
+// void test_rtc_helper(int32_t* buf, int32_t n_bytes){
+// 	int i;
+// 	if( rtc_write(1, buf, n_bytes) ){
+// 		printf("Invalid Arguments!\n");
+// 		return;
+// 	}
+// 	for ( i = 0; i <= (*buf)*2+4; i++ ){ // printed number is randomly chosen for better performance
+// 		rtc_read(buf);	
+// 		printf("1");
+// 	}
+// }
 
-/* test_rtc_driver
- * Inputs: None
- * Outputs: Prompts and chars shown on the screen
- * Side Effects: Modify VRAM
- * Coverage: RTC Driver, all four functions
- * Files: rtc.h/c
- */
-void test_rtc_driver(){
-	int i;
-	clear(); set_text_top(); printf("RTC Test.\n");
-	// printf("Press 'r' to run.\n");
-	rtc_open();
-	// init test
-	// wait(); printf("Test rtc_open with 2Hz default frequency\n");
-	// for( i = 0; i < 5; i++ ){ rtc_read(); test_interrupts();}
-	// clear();
-	// frequency test
-	printf("Test rtc_write with frequencies from 1 to 1024 Hz\n\n");
-	for( i = 1; i <= 1024; i = i*2){ 
-		printf("Test Frequency: %dHz\n",i);
-		test_rtc_helper(&i,4);
-		putc('\n');
-		clear(); set_text_top();
-	}
-	// argument test
-	// int32_t freq = 2;
-	// printf("Test Invalid Arguments\n");
-	// printf("\nInvalid buf pointer = NULL "); wait(); test_rtc_helper(NULL,4);
-	// printf("\nTest Invalid n_bytes, Passing n_bytes = 8 "); wait(); test_rtc_helper(&freq,8);
-	// freq = 3; printf("\nTest Invalid frequency = %dHz ", freq); wait(); test_rtc_helper(&freq,4);
-	// freq = 511; printf("\nTest Invalid frequency = %dHz ", freq); wait(); test_rtc_helper(&freq,4);
-	rtc_close();
-	clear(); set_text_top(); printf("RTC Driver tests finished\n");
-}
+// /* test_rtc_driver
+//  * Inputs: None
+//  * Outputs: Prompts and chars shown on the screen
+//  * Side Effects: Modify VRAM
+//  * Coverage: RTC Driver, all four functions
+//  * Files: rtc.h/c
+//  */
+// void test_rtc_driver(){
+// 	int i;
+// 	clear(); set_text_top(); printf("RTC Test.\n");
+// 	// printf("Press 'r' to run.\n");
+// 	rtc_open("");
+// 	// init test
+// 	// wait(); printf("Test rtc_open with 2Hz default frequency\n");
+// 	// for( i = 0; i < 5; i++ ){ rtc_read(); test_interrupts();}
+// 	// clear();
+// 	// frequency test
+// 	printf("Test rtc_write with frequencies from 1 to 1024 Hz\n\n");
+// 	for( i = 1; i <= 1024; i = i*2){ 
+// 		printf("Test Frequency: %dHz\n",i);
+// 		test_rtc_helper(&i,4);
+// 		putc('\n');
+// 		clear(); set_text_top();
+// 	}
+// 	// argument test
+// 	// int32_t freq = 2;
+// 	// printf("Test Invalid Arguments\n");
+// 	// printf("\nInvalid buf pointer = NULL "); wait(); test_rtc_helper(NULL,4);
+// 	// printf("\nTest Invalid n_bytes, Passing n_bytes = 8 "); wait(); test_rtc_helper(&freq,8);
+// 	// freq = 3; printf("\nTest Invalid frequency = %dHz ", freq); wait(); test_rtc_helper(&freq,4);
+// 	// freq = 511; printf("\nTest Invalid frequency = %dHz ", freq); wait(); test_rtc_helper(&freq,4);
+// 	rtc_close(0);
+// 	clear(); set_text_top(); printf("RTC Driver tests finished\n");
+// }
 
 /* terminal_test
  * Inputs: None

@@ -5,15 +5,32 @@
 #include "terminal.h"
 #include "paging.h"
 
-// #define MAX_DESCS           8        defined in filesystem.h
+#define MAX_DESCS           8
 #define MAX_PIDS            6
 #define MAX_CMD             128
 #define EIGHT_MB            0x800000
 #define EIGHT_KB            0x2000
 #define PROGRAM_IMAGE       0x08048000
 
+// File operations jump table
+typedef struct file_operations {
+    int32_t (*open)(const uint8_t*);
+    int32_t (*read)(int32_t, void*, int32_t);
+    int32_t (*write)(int32_t, const void*, int32_t);
+    int32_t (*close)(int32_t);
+} file_operations_t;
+
+// Represents an open file as associated with a process
+typedef struct {
+    file_operations_t* f_ops; // Pointer to the file operations jump table
+    uint32_t inode; // Inode number for this file (0 for directories and RTC)
+    uint32_t file_position; // Current read position in the file
+    int8_t usage_flag; // -1 unalloc, 0 not in use, 1 in use
+    int8_t file_type_flag; // 0 rtc, 1 dir, 2 reg file
+    int8_t reserved_flags[2];  //reserved, change as needed
+} file_descriptor_t;
+
 typedef struct pcb_t { 
-    // don't need cur_pid, cause cur_pid and phys_addr is one-to-one mapping
     file_descriptor_t fds[MAX_DESCS];
     uint32_t cur_pid;
     uint32_t parent_pid;
@@ -22,8 +39,8 @@ typedef struct pcb_t {
     uint8_t args[BUF_SIZE];
 } pcb_t;
 
-pcb_t* get_pcb(uint32_t pid);
-pcb_t* get_cur_pcb();
+extern pcb_t* get_pcb(uint32_t pid);
+extern pcb_t* get_cur_pcb();
 
 // system call function interface from Appendix B
 extern int32_t execute (const uint8_t* command);

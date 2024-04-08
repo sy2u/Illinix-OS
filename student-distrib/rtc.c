@@ -65,7 +65,7 @@ void rtc_hdl(){
  * Side Effects: None
  * Return Value: Always 0
  */
-int32_t rtc_open(){
+int32_t rtc_open(const uint8_t* filename){
     rtc_set_freq(2); // set to 2Hz by default
     rtc_int = 0;
     rtc_en = 1;
@@ -79,7 +79,7 @@ int32_t rtc_open(){
  * Side Effects: None
  * Return Value: Always 0
  */
-int32_t rtc_close(){
+int32_t rtc_close(int32_t fd){
     rtc_en = 0;
     return 0;
 }
@@ -91,7 +91,7 @@ int32_t rtc_close(){
  * Side Effects: Reset rtc_int back to 0
  * Return Value: Always 0
  */
-int32_t rtc_read(){
+int32_t rtc_read(int32_t fd, void* buf, int32_t nbytes){
     while(!rtc_int);   // wait for interrupt
     rtc_int = 0;
     return 0;

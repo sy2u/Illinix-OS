@@ -20,17 +20,17 @@ file_operations_t stdout_op = {
 
 // Define the file_operations struct for a regular file
 file_operations_t reg_file_ops = {
-    .open = fopen,
+    .open = illegal_open,
     .read = fread,
     .write = fwrite,
-    .close = fclose,
+    .close = illegal_close
 };
 
 file_operations_t dir_file_ops = {
-    .open = dopen,
+    .open = illegal_open,
     .read = dread,
     .write = dwrite,
-    .close = dclose
+    .close = illegal_close
 };
 
 file_operations_t rtc_file_ops = {
@@ -229,7 +229,6 @@ int32_t read (int32_t fd, void* buf, int32_t nbytes){
 
     //use file descriptor table to call read
     pcb_t* curr_pcb = get_cur_pcb();
-    init_filedesc_t(curr_pcb->fds);
     return curr_pcb->fds[fd].f_ops->read(fd, buf, nbytes);
 }
 
@@ -241,7 +240,6 @@ int32_t write (int32_t fd, const void* buf, int32_t nbytes){
 
     //use file descriptor table to call write
     pcb_t* curr_pcb = get_cur_pcb();
-    init_filedesc_t(curr_pcb->fds);
     return curr_pcb->fds[fd].f_ops->write(fd, buf, nbytes);
 }
 
@@ -253,6 +251,13 @@ int32_t open (const uint8_t* filename){
     //attempt to allocate file descriptor
     int32_t i = 0;
     int32_t file_desc_idx = -1;
+    
+    // Attempt to find the directory entry by name.
+    dentry_t dentry;
+	if (read_dentry_by_name(filename, &dentry) == -1) {
+        return -1;
+	}
+
     for (i = 2; i < MAX_DESCS; i++){
         //check if flag is set to unalloc
         if(curr_pcb->fds[i].usage_flag == -1){
@@ -265,12 +270,6 @@ int32_t open (const uint8_t* filename){
     }
     // check if not allocated
     if(file_desc_idx == -1) return -1;
-
-    // Attempt to find the directory entry by name.
-    dentry_t dentry;
-	if (read_dentry_by_name(filename, &dentry) == -1) {
-        return -1;
-	}
 
     //change file descriptor inode and file type
     curr_pcb->fds[file_desc_idx].inode = dentry.inode_num;
@@ -288,6 +287,8 @@ int32_t open (const uint8_t* filename){
             curr_pcb->fds[file_desc_idx].f_ops = &reg_file_ops;
             break;
     }
+
+    curr_pcb->fds[file_desc_idx].f_ops->open(filename);
 
     return file_desc_idx;   //return file descriptor index on success *ta said so for checkpoint 3
 }
