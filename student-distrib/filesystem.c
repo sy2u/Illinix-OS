@@ -245,7 +245,7 @@ int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length
  * Return Value: Returns number of bytes read, returns -1 if failed
  */   
 int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
-	printf("entered fread\n");
+	// printf("entered fread\n");
 
     uint32_t i;
 
@@ -305,7 +305,7 @@ int32_t fwrite(int32_t fd, const void* buf, int32_t nbytes) {
  * Return Value: Returns file descriptor index on success, returns -1 if failed
  */   
 int32_t fopen(const uint8_t* filename) {
-	printf("entered fopen\n");
+	// printf("entered fopen\n");
 
     //check invalid ptr filename
     if(filename == 0) return -1;
