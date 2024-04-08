@@ -278,7 +278,7 @@ int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
         buffer[j++] = buffer[i]; // Still copy NUL byte, just don't print them
     }
 
-    printf("%d,%d", result, j);
+    // printf("%d,%d", result, j);
 
     return j; // Return the number of bytes read.
 }
