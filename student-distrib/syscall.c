@@ -272,12 +272,6 @@ int32_t open (const uint8_t* filename){
         return -1;
 	}
 
-    //make sure we read a file
-    if (dentry.inode_num == 0){
-        //if not a file unalloc file desc
-        curr_pcb->fds[file_desc_idx].usage_flag = -1;
-        return -1; //not a file return
-    }
     //change file descriptor inode and file type
     curr_pcb->fds[file_desc_idx].inode = dentry.inode_num;
 
