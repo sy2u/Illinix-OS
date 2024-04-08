@@ -172,12 +172,8 @@ int32_t execute(const uint8_t* command){
 int32_t halt(uint8_t status){
     pcb_t* cur_pcb = get_cur_pcb();
     uint32_t cur_pid = cur_pcb->cur_pid;
+    uint32_t ret = (uint32_t)status;
     int i;
-
-    if(cur_pcb->exception == 1){
-        printf("%s\n", exceptions[status]);
-        cur_pcb->exception = 0;
-    }
 
     // cannot halt base terminal
     if (cur_pid == 0){
@@ -209,6 +205,13 @@ int32_t halt(uint8_t status){
     // -4 to make sure it doesn't go to another pcb
     tss.ss0 = KERNEL_DS;
     tss.esp0 = EIGHT_MB - parent_pid * EIGHT_KB - 4;
+
+    // handle exception
+    if(cur_pcb->exception == 1){
+        printf("%s\n", exceptions[status]);
+        ret = 256; // error code set by shell
+        cur_pcb->exception = 0;
+    }
     
     // syscall uses INT gate, enable interrupt
     sti();
@@ -220,7 +223,7 @@ int32_t halt(uint8_t status){
                   leave          \n\
                   ret            \n"
                 : /* no output */
-                : "r" ((uint32_t)status), \
+                : "r" (ret), \
                   "r" (cur_pcb->exe_ebp), \
                   "r" (cur_pcb->exe_esp)
                 : "eax", "ebp", "esp");
