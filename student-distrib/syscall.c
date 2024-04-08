@@ -18,6 +18,27 @@ file_operations_t stdout_op = {
     .write = terminal_write
 };
 
+// Define the file_operations struct for a regular file
+file_operations_t reg_file_ops = {
+    .open = fopen,
+    .read = fread,
+    .write = fwrite,
+    .close = fclose,
+};
+
+file_operations_t dir_file_ops = {
+    .open = dopen,
+    .read = dread,
+    .write = dwrite,
+    .close = dclose
+};
+
+file_operations_t rtc_file_ops = {
+    .open = rtc_open,
+    .read = rtc_read,
+    .write = rtc_write,
+    .close = rtc_close
+};
 
 pcb_t* get_pcb(uint32_t pid) {
     return (pcb_t*) (EIGHT_MB - (pid+1) * EIGHT_KB);
@@ -46,7 +67,7 @@ pcb_t* get_cur_pcb() {
  * Return Value: -1 if the command cannot be executed, 0 for success
  */
 int32_t execute(const uint8_t* command){
-    uint8_t* fname = (uint8_t*)"";
+    uint8_t fname[MAX_CMD];
     uint8_t fbuf[4]; // 4 bytes reserved to read magic bytes for ELF and EIP
     int32_t i, ret, pid, entry;
     dentry_t dentry;
@@ -99,7 +120,13 @@ int32_t execute(const uint8_t* command){
     pcb->fds[1].f_ops = &stdout_op;
     pcb->fds[1].usage_flag = 1;
 
+    //set fds
+    for (i = 2; i < 8; i ++){
+        pcb->fds[i].usage_flag = -1;   //set the 6 files to unalloc
+    }
+
     // prepare context switch
+    // flush_tlb();
     // setting ss0 to kernel’s stack segment
     tss.ss0 = KERNEL_DS;
     // kernel stack for a process grows form lower side of the 8-kb block
@@ -145,6 +172,11 @@ int32_t halt(uint8_t status){
     uint32_t cur_pid = cur_pcb->cur_pid;
     int i;
 
+    // Validate the current PID is within the expected range and the parent PID is active
+    if (cur_pid <= 0 || cur_pid >= MAX_PIDS || !pid_list[cur_pcb->parent_pid] || cur_pcb->parent_pid == NULL) {
+        return -1;
+    }
+    
     // cannot halt base terminal
     if (cur_pcb->cur_pid == 0){
         printf("cannot halt base shell\n");
@@ -154,9 +186,9 @@ int32_t halt(uint8_t status){
 
     // clear opened file descriptors
     for (i = 0; i < MAX_DESCS; i++)
-        if (cur_pcb->fds[i].usage_flag == 1) {
+        if (cur_pcb->fds[i].usage_flag >= 0) {
             cur_pcb->fds[i].f_ops->close(i);
-            cur_pcb->fds[i].usage_flag = 0;
+            cur_pcb->fds[i].usage_flag = -1;    //set to -1 as unused
         }
     pid_list[cur_pid] = 0;
 
@@ -248,7 +280,20 @@ int32_t open (const uint8_t* filename){
     }
     //change file descriptor inode and file type
     curr_pcb->fds[file_desc_idx].inode = dentry.inode_num;
+
+    //based off of file type fill in the f_ops
     curr_pcb->fds[file_desc_idx].file_type_flag = dentry.file_type;
+    switch (dentry.file_type){
+        case 0: //file
+            curr_pcb->fds[file_desc_idx].f_ops = &reg_file_ops;
+            break;
+        case 1: //dir
+            curr_pcb->fds[file_desc_idx].f_ops = &dir_file_ops;
+            break;
+        case 2: //rtc
+            curr_pcb->fds[file_desc_idx].f_ops = &rtc_file_ops;
+            break;
+    }
 
     return file_desc_idx;   //return file descriptor index on success *ta said so for checkpoint 3
 }
