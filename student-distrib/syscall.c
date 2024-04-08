@@ -20,17 +20,17 @@ file_operations_t stdout_op = {
 
 // Define the file_operations struct for a regular file
 file_operations_t reg_file_ops = {
-    .open = illegal_open,
+    .open = fopen,
     .read = fread,
     .write = fwrite,
-    .close = illegal_close
+    .close = fclose
 };
 
 file_operations_t dir_file_ops = {
-    .open = illegal_open,
+    .open = dopen,
     .read = dread,
     .write = dwrite,
-    .close = illegal_close
+    .close = dclose
 };
 
 file_operations_t rtc_file_ops = {
