@@ -278,14 +278,14 @@ int32_t open (const uint8_t* filename){
     //based off of file type fill in the f_ops
     curr_pcb->fds[file_desc_idx].file_type_flag = dentry.file_type;
     switch (dentry.file_type){
-        case 0: //file
-            curr_pcb->fds[file_desc_idx].f_ops = &reg_file_ops;
+        case 0: //rtc
+            curr_pcb->fds[file_desc_idx].f_ops = &rtc_file_ops;
             break;
         case 1: //dir
             curr_pcb->fds[file_desc_idx].f_ops = &dir_file_ops;
             break;
-        case 2: //rtc
-            curr_pcb->fds[file_desc_idx].f_ops = &rtc_file_ops;
+        case 2: //reg
+            curr_pcb->fds[file_desc_idx].f_ops = &reg_file_ops;
             break;
     }
 

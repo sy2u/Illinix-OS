@@ -254,7 +254,7 @@ int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
         printf("Invalid file descriptor\n");
         return -1;
     }
-    if (file_desc_table[fd].file_type_flag != 0) {
+    if (file_desc_table[fd].file_type_flag != 2) {
         printf("Invalid file type\n");
         return -1;
     }
@@ -356,7 +356,7 @@ int32_t fclose(int32_t fd) {
         printf("Invalid file descriptor\n");
         return -1;
     }
-    if (file_desc_table[fd].file_type_flag != 0) {
+    if (file_desc_table[fd].file_type_flag != 2) {
         printf("Invalid file type\n");
         return -1;
     }
