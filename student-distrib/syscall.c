@@ -173,7 +173,7 @@ int32_t halt(uint8_t status){
     int i;
 
     // Validate the current PID is within the expected range and the parent PID is active
-    if (cur_pid <= 0 || cur_pid >= MAX_PIDS || !pid_list[cur_pcb->parent_pid] || cur_pcb->parent_pid == NULL) {
+    if (cur_pid <= 0 || cur_pid >= MAX_PIDS || !pid_list[cur_pcb->parent_pid]) {
         return -1;
     }
     
