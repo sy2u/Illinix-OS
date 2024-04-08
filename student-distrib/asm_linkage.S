@@ -140,10 +140,6 @@ invalid:
     POPL    %ecx
     POPL    %esi
     POPL    %edi
-    POPL    %ebp
-    POPL    %ds
-    POPL    %es
-    POPL    %fs
     MOVL    $-1, %eax
     IRET 
 

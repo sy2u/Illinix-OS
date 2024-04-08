@@ -38,7 +38,7 @@ void init_filesys_addr(uint32_t start_addr, uint32_t end_addr){
  */     
 int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
     //check null entries
-    if (fname == 0 || dentry == 0){
+    if (fname == 0 || dentry == 0 || *fname == '\0'){
         return -1;      //invalid ptrs
     }
     //strncmp exists in lib.c so this was unnecesarry
@@ -52,6 +52,7 @@ int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
         if (*fname == '\0' && str_end == 0) { //if first time reaching a null
             str_end = 1;
             fname_len = counter;
+            break;
         }
         if(str_end){    //if end of string fill in file  name with '\0'
             file_name[counter] = '\0';

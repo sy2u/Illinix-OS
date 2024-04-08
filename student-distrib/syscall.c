@@ -115,10 +115,10 @@ int32_t execute(const uint8_t* command){
     // open fds
     // stdin
     pcb->fds[0].f_ops = &stdin_op;
-    pcb->fds[0].usage_flag = 1;
+    pcb->fds[0].usage_flag = 0;
     // stdout
     pcb->fds[1].f_ops = &stdout_op;
-    pcb->fds[1].usage_flag = 1;
+    pcb->fds[1].usage_flag = 0;
 
     //set fds
     for (i = 2; i < 8; i ++){
@@ -223,6 +223,7 @@ int32_t halt(uint8_t status){
 
 
 int32_t read (int32_t fd, void* buf, int32_t nbytes){
+    int32_t ret;
     //validate inputs
     if (fd < 0 || fd > 7) return -1;
     if (buf == 0) return -1;
@@ -230,10 +231,15 @@ int32_t read (int32_t fd, void* buf, int32_t nbytes){
 
     //use file descriptor table to call read
     pcb_t* curr_pcb = get_cur_pcb();
-    return curr_pcb->fds[fd].f_ops->read(fd, buf, nbytes);
+    if( curr_pcb->fds[fd].usage_flag != 0){ return -1; }
+    curr_pcb->fds[fd].usage_flag = 1;
+    ret = curr_pcb->fds[fd].f_ops->read(fd, buf, nbytes);
+    curr_pcb->fds[fd].usage_flag = 0;
+    return ret;
 }
 
 int32_t write (int32_t fd, const void* buf, int32_t nbytes){
+    int32_t ret;
     //validate inputs
     if (fd < 0 || fd > 7) return -1;
     if (buf == 0) return -1;
@@ -241,7 +247,11 @@ int32_t write (int32_t fd, const void* buf, int32_t nbytes){
 
     //use file descriptor table to call write
     pcb_t* curr_pcb = get_cur_pcb();
-    return curr_pcb->fds[fd].f_ops->write(fd, buf, nbytes);
+    if( curr_pcb->fds[fd].usage_flag != 0){ return -1; }
+    curr_pcb->fds[fd].usage_flag = 1;
+    ret = curr_pcb->fds[fd].f_ops->write(fd, buf, nbytes);
+    curr_pcb->fds[fd].usage_flag = 0;
+    return ret;
 }
 
 int32_t open (const uint8_t* filename){
