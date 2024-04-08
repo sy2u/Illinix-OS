@@ -112,6 +112,8 @@ int32_t execute(const uint8_t* command){
     register uint32_t saved_esp asm("esp");
     pcb->exe_ebp = saved_ebp;
     pcb->exe_esp = saved_esp;
+    // set exception flag
+    pcb->exception = 0;
     // open fds
     // stdin
     pcb->fds[0].f_ops = &stdin_op;
@@ -171,6 +173,11 @@ int32_t halt(uint8_t status){
     pcb_t* cur_pcb = get_cur_pcb();
     uint32_t cur_pid = cur_pcb->cur_pid;
     int i;
+
+    if(cur_pcb->exception == 1){
+        printf("%s\n", exceptions[status]);
+        cur_pcb->exception = 0;
+    }
 
     // cannot halt base terminal
     if (cur_pid == 0){
@@ -316,13 +323,12 @@ int32_t close (int32_t fd){
     return 0;
 }
 
-
-//below functions are for checkpoint 4
 int32_t getargs (uint8_t* buf, int32_t nbytes){
     // place holder
     return 0;
 }
 
+//below functions are for checkpoint 4
 int32_t vidmap (uint8_t** screen_start){
     // place holder
     return 0;
@@ -337,3 +343,27 @@ int32_t sigreturn (void){
     // place holder
     return 0;
 }
+
+//storing the reasoning strings
+static char *exceptions[] = {
+        "Exception 0x00 Divide Error is raised.",
+        "Exception 0x01 Intel Reserved is raised.",
+        "Exception 0x02 NMI Interrupt is raised.",
+        "Exception 0x03 Breakpoint is raised.",
+        "Exception 0x04 Overflow is raised.",
+        "Exception 0x05 BOUND Range Exceeded is raised.",
+        "Exception 0x06 Invalid Opcode is raised.",
+        "Exception 0x07 Device Not Available is raised.",
+        "Exception 0x08 Double Fault is raised.",
+        "Exception 0x09 Coprocessor Segment Overrun is raised.",
+        "Exception 0x0A Invalid TSS is raised.",
+        "Exception 0x0B Segment Not Present is raised.",
+        "Exception 0x0C Stack-Segment Fault is raised.",
+        "Exception 0x0D General Protection is raised.",
+        "Exception 0x0E Page Fault is raised.",
+        "Exception 0x0F Intel Reserved is raised.",
+        "Exception 0x10 x87 FPU Floating-Point Error is raised.",
+        "Exception 0x11 Alignment Check is raised.",
+        "Exception 0x12 Machine Check is raised.",
+        "Exception 0x13 SIMD Floating-Point is raised."
+};

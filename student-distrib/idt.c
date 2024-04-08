@@ -89,45 +89,25 @@ void syscall_hdl(){  printf("System call.\n");  while(1);}
  * Return Value: None
  */
 void exception_handler(uint32_t index, uint32_t EFLAG, struct x86_registers regs){
-    blue();
-    clear(); //clear the screen
-    printf("\n\n\n\n"); //adding spacing to make it appear at the top
-    printf("you died skill issue\n");
-    printf("\nreasoning: %s\n", exceptions[index]);
-    printf("\nprinting out regs\n");
-    printf("EAX: %u\n", regs.eax);
-    printf("EBX: %u\n", regs.ebx);
-    printf("ECX: %u\n", regs.ecx);
-    printf("EDX: %u\n", regs.edx);
-    printf("ESI: %u\n", regs.esi);
-    printf("EDI: %u\n", regs.edi);
-    printf("EBP: %u\n", regs.ebp);
-    printf("ESP: %u\n", regs.esp);
-    printf("\nprinting out EFLAGS\n");
-    printf("EFLAGS: %u", EFLAG);
-    while(1);
+    // squash exception
+    pcb_t* pcb = get_cur_pcb();
+    pcb->exception = 1;
+    halt(index);
+    // blue();
+    // clear(); //clear the screen
+    // printf("\n\n\n\n"); //adding spacing to make it appear at the top
+    // printf("you died skill issue\n");
+    // printf("\nreasoning: %s\n", exceptions[index]);
+    // printf("\nprinting out regs\n");
+    // printf("EAX: %u\n", regs.eax);
+    // printf("EBX: %u\n", regs.ebx);
+    // printf("ECX: %u\n", regs.ecx);
+    // printf("EDX: %u\n", regs.edx);
+    // printf("ESI: %u\n", regs.esi);
+    // printf("EDI: %u\n", regs.edi);
+    // printf("EBP: %u\n", regs.ebp);
+    // printf("ESP: %u\n", regs.esp);
+    // printf("\nprinting out EFLAGS\n");
+    // printf("EFLAGS: %u", EFLAG);
+    // while(1);
 }
-
-//storing the reasoning strings
-static char *exceptions[] = {
-        "Exception 0x00 Divide Error is raised.",
-        "Exception 0x01 Intel Reserved is raised.",
-        "Exception 0x02 NMI Interrupt is raised.",
-        "Exception 0x03 Breakpoint is raised.",
-        "Exception 0x04 Overflow is raised.",
-        "Exception 0x05 BOUND Range Exceeded is raised.",
-        "Exception 0x06 Invalid Opcode is raised.",
-        "Exception 0x07 Device Not Available is raised.",
-        "Exception 0x08 Double Fault is raised.",
-        "Exception 0x09 Coprocessor Segment Overrun is raised.",
-        "Exception 0x0A Invalid TSS is raised.",
-        "Exception 0x0B Segment Not Present is raised.",
-        "Exception 0x0C Stack-Segment Fault is raised.",
-        "Exception 0x0D General Protection is raised.",
-        "Exception 0x0E Page Fault is raised.",
-        "Exception 0x0F Intel Reserved is raised.",
-        "Exception 0x10 x87 FPU Floating-Point Error is raised.",
-        "Exception 0x11 Alignment Check is raised.",
-        "Exception 0x12 Machine Check is raised.",
-        "Exception 0x13 SIMD Floating-Point is raised."
-};

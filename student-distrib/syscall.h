@@ -37,6 +37,7 @@ typedef struct pcb_t {
     uint32_t exe_esp;
     uint32_t exe_ebp;
     uint8_t args[BUF_SIZE];
+    uint8_t exception;
 } pcb_t;
 
 extern pcb_t* get_pcb(uint32_t pid);
@@ -53,5 +54,7 @@ extern int32_t getargs (uint8_t* buf, int32_t nbytes);
 extern int32_t vidmap (uint8_t** screen_start);
 extern int32_t set_handler (int32_t signum, void* handler_address);
 extern int32_t sigreturn (void);
+
+static char *exceptions[];
 
 #endif // _SYSCALL_H

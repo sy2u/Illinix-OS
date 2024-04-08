@@ -6,6 +6,7 @@
 #include "lib.h"
 #include "asm_linkage.h"
 #include "rtc.h"
+#include "syscall.h"
 
 #define NUM_EXC     0x14
 #define NUM_INT     0x20
@@ -32,7 +33,6 @@ struct  x86_registers {
 /* define various idt functions*/
 void syscall_hdl();
 //need an assembly linkage to store registers, flags, and the cause
-static char *exceptions[];
 void exception_handler(uint32_t index, uint32_t EFLAG, struct x86_registers regs);
 
 #endif  // IDT_H
