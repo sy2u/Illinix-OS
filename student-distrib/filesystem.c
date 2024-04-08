@@ -49,19 +49,16 @@ int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
     int str_end = 0;
     int fname_len = 0;
     for(counter = 0; counter < FILE_NAME_LENGTH; counter ++){
-        if (*fname == '\0' && str_end == 0) { //if first time reaching a null
+        if (*fname == '\0') { //if first time reaching a null
             str_end = 1;
             fname_len = counter;
             break;
         }
-        if(str_end){    //if end of string fill in file  name with '\0'
-            file_name[counter] = '\0';
-        } else {
-            file_name[counter] = *fname;
-            fname++;
-        }
+        file_name[counter] = *fname;
+        fname++;
         
     }
+    file_name[counter] = '\0';  //if end of string fill in file  name with '\0'
         
     //loop through dentry list to find one with correct name, unable to do direct comparison
     // roman is an uncommitted change smhhh
@@ -75,18 +72,15 @@ int32_t read_dentry_by_name(const uint8_t* fname, dentry_t* dentry) {
         int dstr_end = 0;
         int dname_len = 0;
         for(counter = 0; counter < FILE_NAME_LENGTH; counter ++){
-            if (*dname_ptr == '\0' && dstr_end == 0) {      //if first time reaching a null
+            if (*dname_ptr == '\0') {      //if first time reaching a null
                 dstr_end = 1;
                 dname_len = counter;
+                break;
             }
-            if(dstr_end){    //if end of string fill in file  name with '\0'
-                dentry_name[counter] = '\0';
-            } else {
-                dentry_name[counter] = *dname_ptr;
-                dname_ptr++;
-            }
-            
+            dentry_name[counter] = *dname_ptr;
+            dname_ptr++;
         }
+        dentry_name[counter] = '\0';    //if end of string fill in file  name with '\0'
 
         //once done making strings check string similarity        
         if (fname_len == dname_len){  //check lengths match
