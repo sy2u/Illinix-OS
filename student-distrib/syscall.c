@@ -172,16 +172,17 @@ int32_t halt(uint8_t status){
     uint32_t cur_pid = cur_pcb->cur_pid;
     int i;
 
-    // Validate the current PID is within the expected range and the parent PID is active
-    if (cur_pid <= 0 || cur_pid >= MAX_PIDS || !pid_list[cur_pcb->parent_pid]) {
-        return -1;
-    }
-    
     // cannot halt base terminal
-    if (cur_pcb->cur_pid == 0){
-        printf("cannot halt base shell\n");
-        execute((uint8_t *)"shell");
+    if (cur_pid == 0){
+        printf("can NOT halt base shell\n");
+        pid_list[0] = 0; // reset base shell pid for next run
+        execute((uint8_t*)"shell");
         return 0;
+    }
+
+    // Validate the current PID is within the expected range and the parent PID is active
+    if (cur_pid < 0 || cur_pid >= MAX_PIDS || !pid_list[cur_pcb->parent_pid]) {
+        return -1;
     }
 
     // clear opened file descriptors

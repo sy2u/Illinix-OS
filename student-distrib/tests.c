@@ -459,6 +459,21 @@ void mult_open_test(){
 }
 
 /* Checkpoint 3 tests */
+void test_base_shell_halt(){
+	asm volatile ("                    \
+			PUSHL	%EBX              ;\
+			MOVL	$1,%EAX ;\
+			MOVL	8(%ESP),%EBX      ;\
+			MOVL	12(%ESP),%ECX     ;\
+			MOVL	16(%ESP),%EDX     ;\
+			INT	$0x80             ;\
+			CMP	$0xFFFFC000,%EAX  ;\
+			JBE	1f                ;\
+			MOVL	$-1,%EAX	  ;\
+		1:	POPL	%EBX              ;\
+			RET                        \
+		");
+}
 /* Checkpoint 4 tests */
 /* Checkpoint 5 tests */
 
@@ -466,8 +481,9 @@ void mult_open_test(){
 /* Test suite entry point */
 void launch_tests(){
 	/* Checkpoint 3 */
-	terminal_open(0);
-	execute((uint8_t*)"shell");
+    /* Run Shell */
+    clear();
+    execute((uint8_t*)"shell");
 
 	/* Checkpoint 2 */
 	// test_rtc_driver();
