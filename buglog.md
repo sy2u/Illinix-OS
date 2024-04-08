@@ -6,7 +6,7 @@ Page fault was thrown when it comes to assign file operation to f_ops->open dire
 in the file descriptor I labeled the file type flag as opposite of the dentry file type flag on accident. This caused our program to fail reading from rtc and files since the file type indescrapancy would fail argument checks. fixed this by making dentry file type and file descriptor file type flags match exactly
 - Open function only allowed regular files  
 our open function was copied directly from file open function, because of this it had a file type checker. this file type checker would return -1 if the file opened was not a regular file. this caused our LS function to not work for a while
-- Pingpong freezes at the first line
+- Pingpong freezes at the first line  
 Open in syscall initially only allocate the file in file_desc_table, but never call the corresponding open function. So for pingpong, rtc_open is never called and rtc is never enabled. Pingpong stucked in waiting for rtc_read() return. Fixed by calling corresponding open function after file_desc allocation.
 ## Checkpoint 2
 - RTC test first frame too slow

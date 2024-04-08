@@ -229,6 +229,16 @@ int32_t halt(uint8_t status){
 }
 
 
+/* read
+ * Description: reads data from the keyboard, a file, device (RTC), or directory.
+                This function interface is mainly copied from mp3 Appendix B.
+ * Inputs: fd -- file index in pcb fd array
+           buf -- pointer to the buffer
+           nbytes -- number of bytes need to be read
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: 0 if success, -1 if fail
+ */
 int32_t read (int32_t fd, void* buf, int32_t nbytes){
     int32_t ret;
     //validate inputs
@@ -238,13 +248,25 @@ int32_t read (int32_t fd, void* buf, int32_t nbytes){
 
     //use file descriptor table to call read
     pcb_t* curr_pcb = get_cur_pcb();
+    // make sure it's already opened and not in use
     if( curr_pcb->fds[fd].usage_flag != 0){ return -1; }
+    // read
     curr_pcb->fds[fd].usage_flag = 1;
     ret = curr_pcb->fds[fd].f_ops->read(fd, buf, nbytes);
     curr_pcb->fds[fd].usage_flag = 0;
     return ret;
 }
 
+/* write
+ * Description: writes data to the terminal or to a device (RTC).
+                This function interface is mainly copied from mp3 Appendix B.
+ * Inputs: fd -- file index in pcb fd array
+           buf -- pointer to the buffer
+           nbytes -- number of bytes need to be read
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: 0 if success, -1 if fail
+ */
 int32_t write (int32_t fd, const void* buf, int32_t nbytes){
     int32_t ret;
     //validate inputs
@@ -254,13 +276,23 @@ int32_t write (int32_t fd, const void* buf, int32_t nbytes){
 
     //use file descriptor table to call write
     pcb_t* curr_pcb = get_cur_pcb();
-    if( curr_pcb->fds[fd].usage_flag != 0){ return -1; }
+    // make sure it's already opened and not in use
+    if( curr_pcb->fds[fd].usage_flag != 0){ return -1; } 
+    // write
     curr_pcb->fds[fd].usage_flag = 1;
     ret = curr_pcb->fds[fd].f_ops->write(fd, buf, nbytes);
     curr_pcb->fds[fd].usage_flag = 0;
     return ret;
 }
 
+/* open 
+ * Description: provides access to the file system
+                This function interface is mainly copied from mp3 Appendix B.
+ * Inputs: filename -- name of the file to be opened
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: 0 if success, -1 if fail
+ */
 int32_t open (const uint8_t* filename){
     //check invalid ptr filename
     if(filename == 0) return -1;
@@ -305,12 +337,20 @@ int32_t open (const uint8_t* filename){
             curr_pcb->fds[file_desc_idx].f_ops = &reg_file_ops;
             break;
     }
-
+    // open
     curr_pcb->fds[file_desc_idx].f_ops->open(filename);
 
     return file_desc_idx;   //return file descriptor index on success *ta said so for checkpoint 3
 }
 
+/* close 
+ * Description: closes the specified file descriptor and makes it available for return from later calls to open.
+                This function interface is mainly copied from mp3 Appendix B.
+ * Inputs: fd -- file index in pcb fd array
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: 0 if success, -1 if fail
+ */
 int32_t close (int32_t fd){
     //make sure fd is correct value
     if (fd < 2 || fd > 7) return -1;
@@ -319,8 +359,9 @@ int32_t close (int32_t fd){
     //check if already closed
     if (curr_pcb->fds[fd].usage_flag == -1) return -1;
     //set usage to -1 for unlink
-    curr_pcb->fds[fd].usage_flag = -1;    
-    return 0;
+    curr_pcb->fds[fd].usage_flag = -1;
+    // close
+    return curr_pcb->fds[fd].f_ops->close(fd); 
 }
 
 int32_t getargs (uint8_t* buf, int32_t nbytes){
