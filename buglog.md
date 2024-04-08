@@ -9,7 +9,7 @@ our open function was copied directly from file open function, because of this i
 - Pingpong freezes at the first line  
 Open in syscall initially only allocate the file in file_desc_table, but never call the corresponding open function. So for pingpong, rtc_open is never called and rtc is never enabled. Pingpong stucked in waiting for rtc_read() return. Fixed by calling corresponding open function after file_desc allocation.
 ## Checkpoint 2
-- RTC test first frame too slow
+- RTC test first frame too slow  
 When ceating tests for frequencies 1, 2, 4, 8, ..., 1024Hz, the first frame of each frequency is always slower than desired. That's caused by not updating current rtc counter when rtc_write, so the first frame would remain in old frequency. Fixed by set rtc_cnt in rtc_set_freq().
 - `terminal_read, terminal_write` generate some random characters besides the buffer that was read, number of bytes also incorrect: xyin16\  
 Clear the keyboard buffer every time and reset the length field to 0  

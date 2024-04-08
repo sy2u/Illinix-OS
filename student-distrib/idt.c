@@ -72,15 +72,6 @@ void init_idt(){
     SET_IDT_ENTRY(idt[0x80], sys_lnk);
 }
 
-/* syscall_hdl
- * Description: System call handler
- * Inputs: None
- * Outputs: Print system call to screen
- * Side Effects: None
- * Return Value: None
- */
-void syscall_hdl(){  printf("System call.\n");  while(1);}
-
 /* exception_handler
  * Description: Exception common handler for 0x00-0x13
  * Inputs: Exception index, EFLAGS, Registers
