@@ -69,15 +69,15 @@ pcb_t* get_cur_pcb() {
 int32_t execute(const uint8_t* command){
     uint8_t fname[MAX_CMD];
     uint8_t fbuf[4]; // 4 bytes reserved to read magic bytes for ELF and EIP
-    int32_t i, ret, pid, entry;
+    uint8_t argbuf[MAX_CMD];
+    int32_t i, j, ret, pid, entry;
     dentry_t dentry;
     pcb_t* pcb;
 
-    // parse args
-
     // check file validity
     if( command == 0 ){ return -1; } // check NULL ptr
-    for( i = 0; command[i] != ' ' && command[i] != '\0' && i < MAX_CMD; i++ ){ fname[i] = command[i]; } // get file name
+    // get file name
+    for( i = 0; command[i] != ' ' && command[i] != '\0' && i < MAX_CMD; i++ ){ fname[i] = command[i]; } 
     fname[i] = '\0'; // make sure file name is NULL terminated
     ret = read_dentry_by_name(fname, &dentry);
     if( ret == -1 ){ return -1; } // file doesn't exist
@@ -87,6 +87,10 @@ int32_t execute(const uint8_t* command){
     // read EIP, byte 24-27
     if( read_data(dentry.inode_num, 24, fbuf, 4) == -1 ){ return -1; } 
     entry = (fbuf[3]<<24) | (fbuf[2]<<16) | (fbuf[1]<<8) | fbuf[0];
+
+    // parse args
+    for( i++, j = 0; command[i] != '\0'; i++, j++){ argbuf[j] = command[i]; }
+    argbuf[j] = '\0'; 
     
     // get new pid
     for( i = 0; i < MAX_PIDS; i++ ){
@@ -125,7 +129,11 @@ int32_t execute(const uint8_t* command){
     //set fds
     for (i = 2; i < 8; i ++){
         pcb->fds[i].usage_flag = -1;   //set the 6 files to unalloc
+        pcb->fds[i].file_position = 0;
     }
+
+    // add arguments
+    memcpy(pcb->args, argbuf, MAX_CMD);
 
     // prepare context switch
     // flush_tlb();
@@ -193,6 +201,7 @@ int32_t halt(uint8_t status){
         if (cur_pcb->fds[i].usage_flag >= 0) {
             cur_pcb->fds[i].f_ops->close(i);
             cur_pcb->fds[i].usage_flag = -1;    //set to -1 as unused
+            cur_pcb->fds[i].file_position = 0;
         }
     pid_list[cur_pid] = 0;
 
@@ -257,6 +266,7 @@ int32_t read (int32_t fd, void* buf, int32_t nbytes){
     curr_pcb->fds[fd].usage_flag = 1;
     ret = curr_pcb->fds[fd].f_ops->read(fd, buf, nbytes);
     curr_pcb->fds[fd].usage_flag = 0;
+
     return ret;
 }
 
@@ -294,7 +304,7 @@ int32_t write (int32_t fd, const void* buf, int32_t nbytes){
  * Inputs: filename -- name of the file to be opened
  * Outputs: None
  * Side Effects: None
- * Return Value: 0 if success, -1 if fail
+ * Return Value: file descriptor index on success, -1 if fail
  */
 int32_t open (const uint8_t* filename){
     //check invalid ptr filename
@@ -367,25 +377,50 @@ int32_t close (int32_t fd){
     return curr_pcb->fds[fd].f_ops->close(fd); 
 }
 
+/* getargs 
+ * Description: reads the program’s command line arguments into a user-level buffer.
+                This function interface is mainly copied from mp3 Appendix B.
+ * Inputs: buf -- buffer to hold arguments
+           nbytes -- number of bytes of argument to be read
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: 0 if success, -1 if fail
+ */
 int32_t getargs (uint8_t* buf, int32_t nbytes){
-    // place holder
+    // sanity check
+    if((uint32_t)buf < PROGRAM_VIRT_ADDR || (uint32_t)buf >= PROGRAM_VIRT_ADDR+FOUR_MB ){ return -1; }
+    pcb_t* curr_pcb = get_cur_pcb();
+    if( nbytes > MAX_CMD ){ nbytes = MAX_CMD; }
+    memcpy(buf, curr_pcb->args, nbytes);
     return 0;
 }
 
-//below functions are for checkpoint 4
+/* vidmap 
+ * Description: maps the text-mode video memory into user space at a pre-set virtual address.
+                This function interface is mainly copied from mp3 Appendix B.
+ * Inputs: screen_start -- start address of the video memory virtual address
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: 0 if success, -1 if fail
+ */
 int32_t vidmap (uint8_t** screen_start){
-    // place holder
+    // sanity check
+    if((uint32_t)screen_start < PROGRAM_VIRT_ADDR || (uint32_t)screen_start >= PROGRAM_VIRT_ADDR+FOUR_MB ){ return -1; }
+    // enable vidmap
+    enable_vidmap_page();
+    *screen_start = (uint8_t*)VIDMAP_ADDR;
     return 0;
 }
 
+// below function for for extra credit (signals)
 int32_t set_handler (int32_t signum, void* handler_address){
     // place holder
-    return 0;
+    return -1;
 }
 
 int32_t sigreturn (void){
     // place holder
-    return 0;
+    return -1;
 }
 
 //storing the reasoning strings

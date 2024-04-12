@@ -147,8 +147,10 @@ int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length
 
     uint32_t inode_addr = addr_start + inode*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
     inode_t* inode_ptr = (inode_t*) inode_addr; //create inode
-    if(offset > inode_ptr->file_size) return -1;
 
+    // position check
+    if(offset == inode_ptr->file_size + 1) return 0;
+    if(offset > inode_ptr->file_size + 1) return -1;
 
     //calculate how many bytes to check
     //every 4096 bytes, move to the next block
@@ -159,8 +161,8 @@ int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length
     int index_byte = offset - index_block*LEN_BLOCK;
     int i = 0;
     int true_length = length; 
-    if (true_length > inode_ptr->file_size - offset) {
-        true_length = inode_ptr->file_size - offset+1; //include the termination at the end
+    if (true_length > inode_ptr->file_size - offset ) {
+        true_length = inode_ptr->file_size - offset + 1; //include the termination at the end
         // printf("original: %d new: %d, max length: %d", length, offset+true_length, inode_ptr->file_size);
     }
 
@@ -191,7 +193,8 @@ int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length
             index_byte++;
         }
     }
-    return 0;
+
+    return true_length;
 }
 
 /* fread
@@ -206,7 +209,6 @@ int32_t read_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length
 int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
 	// printf("entered fread\n");
 
-    uint32_t i;
     pcb_t* curr_pcb = get_cur_pcb();
 
     if (fd < 0 || fd > 7 || nbytes < 0) return -1; // Invalid inputs
@@ -219,28 +221,21 @@ int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
         return -1;
     }
     uint32_t inode_idx = curr_pcb->fds[fd].inode;
-    curr_pcb->fds[fd].file_position = nbytes;
     
-    read_data(inode_idx, 0, (uint8_t*)buf, (uint32_t)nbytes);
+    int32_t read_len;
+    read_len = read_data(inode_idx, curr_pcb->fds[fd].file_position, (uint8_t*)buf, (uint32_t)nbytes);
     uint32_t inode_addr = addr_start + inode_idx*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
     inode_t* inode_ptr = (inode_t*) inode_addr; //create inode
-    uint32_t result = inode_ptr->file_size;
     //printf("%d", &result);
-    if (result == -1) {
+    if (read_len == -1) {
         // Reading data failed.
         return -1;
     }
 
-    //Remove NUL bytes from buf. (not working)
-    uint8_t* buffer = (uint8_t*)buf; // Cast to uint8_t* for byte-wise processing.
-    uint32_t j = 0; // Index for writing next non-NUL byte.
-    for (i = 0; i < result; ++i) {
-        buffer[j++] = buffer[i]; // Still copy NUL byte, just don't print them
-    }
-
-    // printf("%d,%d", result, j);
-
-    return j; // Return the number of bytes read.
+    curr_pcb->fds[fd].file_position += read_len;
+    if(curr_pcb->fds[fd].file_position == inode_ptr->file_size){ return 0; }
+    
+    return read_len;
 }
 
 

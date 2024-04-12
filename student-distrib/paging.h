@@ -15,7 +15,8 @@
 
 // Fixed user program virtual address
 #define PROGRAM_VIRT_ADDR   0x08000000
-#define PROGRAM_PDE_IDX     PROGRAM_VIRT_ADDR / FOUR_MB
+#define PROGRAM_PDE_IDX     (PROGRAM_VIRT_ADDR / FOUR_MB)
+#define VIDMAP_ADDR         (PROGRAM_VIRT_ADDR + FOUR_MB)
 
 /* An paging directory/table descriptor entry */
 /* Structure refer to x86_desc.h, Descriptor refer to lecture slide */
@@ -37,5 +38,6 @@ typedef union page_desc_t {
 
 void paging_init();
 void set_user_page(uint32_t phys_addr);
+void enable_vidmap_page();
 
 #endif // PAGING_H

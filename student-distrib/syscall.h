@@ -6,7 +6,7 @@
 #include "paging.h"
 
 #define MAX_DESCS           8
-#define MAX_PIDS            6
+#define MAX_PIDS            6 // as required by cp4
 #define MAX_CMD             128
 #define EIGHT_MB            0x800000
 #define EIGHT_KB            0x2000

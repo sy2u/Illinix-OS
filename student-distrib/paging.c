@@ -4,6 +4,7 @@
 // Align arrays to 4096 (4KB) boundary
 page_desc_t page_directory[ENTRY_NUM] __attribute__((aligned(FOUR_KB)));
 page_desc_t page_table_vram[ENTRY_NUM] __attribute__((aligned(FOUR_KB)));
+page_desc_t page_table_vidmap[ENTRY_NUM] __attribute__((aligned(FOUR_KB)));
 
 /* paging_init
  * Description: Initialize paging and make b8000-b9000, 400000-800000 present
@@ -21,6 +22,8 @@ void paging_init() {
         page_directory[i].val = 0;
         page_table_vram[i].val = 0;
         page_table_vram[i].read_write = 1;
+        page_table_vidmap[i].val = 0;
+        page_table_vidmap[i].read_write = 1;
         page_directory[i].read_write = 1;  
     }
 
@@ -39,12 +42,21 @@ void paging_init() {
     page_directory[1].present = 1;
     page_directory[1].page_size = 1;
 
+    // add vidmap page
+    // write base addr, 12 bits for offset
+    page_directory[VIDMAP_ADDR / FOUR_MB].addr = ((uint32_t)page_table_vidmap >> 12);
+    page_table_vidmap[0].addr = (VRAM_ADDR >> 12); 
+    // allow user access
+    page_directory[VIDMAP_ADDR / FOUR_MB].user_kernel = 1;
+    page_table_vidmap[0].user_kernel = 1;
+
     // Load the page directory address into CR3 and enable paging via assembly functions
     enable_paging((uint32_t)page_directory);
 }
 
 /* set_user_page
  * Description: Set up new page for new called user program from execute. 4MB each.
+   Inputs: phys_addr -- physical address to be mapped for the user program.
  * Outputs: None
  * Side Effects: Modify paging related registers, cr0, cr3, cr4
  * Return Value: None
@@ -55,4 +67,15 @@ void set_user_page(uint32_t phys_addr){
     page_directory[PROGRAM_PDE_IDX].page_size = 1; // 4MB large page
     page_directory[PROGRAM_PDE_IDX].user_kernel = 1; // allow user access
     flush_tlb();
+}
+
+/* enable_vidmap_page
+ * Description: Set present bit of vidmap page to 1
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: None
+ */
+void enable_vidmap_page(){
+    page_directory[VIDMAP_ADDR / FOUR_MB].present = 1;
+    page_table_vidmap[0].present = 1;
 }
