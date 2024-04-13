@@ -56,7 +56,7 @@ asm volatile ("                         \n\
 .GLOBAL _start                          \n\
 _start:                                 \n\
 	MOVL	%ESP,start_esp          \n\
-        CALL	main                    \n\
+    CALL	main                    \n\
 	PUSHL	%EAX                    \n\
 	CALL	ece391_halt             \n\
 ");

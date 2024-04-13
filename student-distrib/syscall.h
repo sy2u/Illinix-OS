@@ -6,7 +6,8 @@
 #include "paging.h"
 
 #define MAX_DESCS           8
-#define MAX_PIDS            6 // as required by cp4
+#define MAX_PIDS            6
+#define MAX_SHELL           3
 #define MAX_CMD             128
 #define EIGHT_MB            0x800000
 #define EIGHT_KB            0x2000
@@ -38,6 +39,7 @@ typedef struct pcb_t {
     uint32_t exe_ebp;
     uint8_t args[BUF_SIZE];
     uint8_t exception;
+    uint8_t shell_flag;
 } pcb_t;
 
 extern pcb_t* get_pcb(uint32_t pid);

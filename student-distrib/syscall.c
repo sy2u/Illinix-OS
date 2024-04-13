@@ -1,6 +1,7 @@
 #include "syscall.h"
 
 uint8_t pid_list[MAX_PIDS] = {0,0,0,0,0,0}; // 0 for free, 1 for busy
+uint8_t shell_cnt = 0;
 
 // instantiate operations
 // LEAVE THESE TABLE HERE, IT CAUSE STRANGE ERROR IN HEADERR FILE
@@ -70,6 +71,7 @@ int32_t execute(const uint8_t* command){
     uint8_t fname[MAX_CMD];
     uint8_t fbuf[4]; // 4 bytes reserved to read magic bytes for ELF and EIP
     uint8_t argbuf[MAX_CMD];
+    uint8_t shell_flag = 0;
     int32_t i, j, ret, pid, entry;
     dentry_t dentry;
     pcb_t* pcb;
@@ -81,7 +83,17 @@ int32_t execute(const uint8_t* command){
     fname[i] = '\0'; // make sure file name is NULL terminated
     ret = read_dentry_by_name(fname, &dentry);
     if( ret == -1 ){ return -1; } // file doesn't exist
-     // check ELF, first 4 bytes
+    // check shell num
+    if(strncmp((int8_t*)fname, (int8_t*)"shell", 5) == 0){
+        if( shell_cnt == MAX_SHELL ){
+            printf("Maximum number of shell is reached!\n");
+            return -1;
+        } else {
+            shell_flag = 1;
+            shell_cnt++;
+        }
+    }
+    // check ELF, first 4 bytes
     if( read_data(dentry.inode_num, 0, fbuf, 4) == -1 ){ return -1; }
     if( !(fbuf[0]== 0x7f && fbuf[1]=='E' && fbuf[2]=='L' && fbuf[3]=='F') ){ return -1; }
     // read EIP, byte 24-27
@@ -101,7 +113,10 @@ int32_t execute(const uint8_t* command){
         }
     }
     // reach maximum numbers of processes
-    if (i == MAX_PIDS) { return -1; }
+    if (i == MAX_PIDS) {
+        printf("Maximum number of pid is reached!\n");
+        return -1;
+    }
     
     // set up paging
     set_user_page(EIGHT_MB + pid * FOUR_MB);
@@ -134,6 +149,8 @@ int32_t execute(const uint8_t* command){
 
     // add arguments
     memcpy(pcb->args, argbuf, MAX_CMD);
+    // record shell
+    pcb->shell_flag = shell_flag;
 
     // prepare context switch
     // flush_tlb();
@@ -186,7 +203,8 @@ int32_t halt(uint8_t status){
     // cannot halt base terminal
     if (cur_pid == 0){
         printf("can NOT halt base shell\n");
-        pid_list[0] = 0; // reset base shell pid for next run
+        pid_list[0] = 0; // reset base shell pid
+        shell_cnt = 0; // reset shell cnt
         execute((uint8_t*)"shell");
         return 0;
     }
@@ -194,6 +212,12 @@ int32_t halt(uint8_t status){
     // Validate the current PID is within the expected range and the parent PID is active
     if (cur_pid < 0 || cur_pid >= MAX_PIDS || !pid_list[cur_pcb->parent_pid]) {
         return -1;
+    }
+
+    // maintain shell_cnt
+    if( cur_pcb->shell_flag ){
+        cur_pcb->shell_flag = 0;
+        shell_cnt--;
     }
 
     // clear opened file descriptors
