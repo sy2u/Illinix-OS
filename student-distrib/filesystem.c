@@ -279,13 +279,16 @@ int32_t fclose(int32_t fd) {
 /* dread
  * Description: prints out all the file names in the directory
  * Inputs: fd: inode index given through dopen
- *          buf: do nothing
- *          nbytes: number of bytes to read
+ *         buf: buffer to hold file names
+ *         nbytes: number of bytes to read
  * Outputs: prints all the files in the directory
  * Side Effects: prints the file names out into the kernel
  * Return Value: returns -1 if a file failed to read, otherwise return 0
  */   
 int32_t dread (int32_t fd, void* buf, int32_t nbytes){
+    int i;
+    dentry_t dentry;
+
     //check fd input
     if(fd < 0 || fd > 7) return -1; //fd out of range
     pcb_t* curr_pcb = get_cur_pcb();
@@ -297,35 +300,18 @@ int32_t dread (int32_t fd, void* buf, int32_t nbytes){
         printf("Invalid dir type\n");
         return -1;
     }
-    
 
-    int i;
-    int j;
-    dentry_t dentry;
+    // read and position check
+    if (curr_pcb->fds[fd].file_position >= boot_ptr->num_entries) return 0; 
+    if (read_dentry_by_index(curr_pcb->fds[fd].file_position, &dentry) == -1) return -1;
+    curr_pcb->fds[fd].file_position++;
 
-    // printf("\n\n"); //fake way to reset to the top
-    for(i = 0; i < boot_ptr->num_entries; i++)
-    {
-        dentry = boot_ptr->dentries[i];
-        if (read_dentry_by_index(i, &dentry) == -1)
-        {
-            return -1;
-        }
-
-        else
-        {
-            printf("Filename: ");
-            for (j = 0; j < FILE_NAME_LENGTH; j++)
-            {
-                printf("%c", dentry.file_name[j]);
-            }
-            uint32_t inode_addr = addr_start + dentry.inode_num*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
-            inode_t* inode_ptr = (inode_t*) inode_addr; //create inode
-            printf(", File Type: %d, File Size: %d\n", dentry.file_type, inode_ptr->file_size);
-            //printf(", File Type: %d, File inode: %d\n", dentry.file_type, dentry.inode_num);
-        }
+    for(i = 0; i < FILE_NAME_LENGTH && dentry.file_name[i]!='\0'; i++){
+        ((uint8_t*)buf)[i] = dentry.file_name[i];
     }
-    return 0;
+    ((uint8_t*)buf)[i] = '\0';
+
+    return i; // return length of file name
 }
 
 /* dwrite

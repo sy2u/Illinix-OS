@@ -23,7 +23,7 @@ typedef struct {
 
 // Represents a directory entry, a single component of a path
 typedef struct {
-    uint8_t file_name[32]; // File name (up to 32 characters, zero-padded)
+    uint8_t file_name[FILE_NAME_LENGTH]; // File name (up to 32 characters, zero-padded)
     uint32_t file_type; // File type (0: RTC, 1: Directory, 2: Regular file)    
     uint32_t inode_num; // Inode number (meaningful for regular files)
     uint8_t reserved[24]; //reserved bits
