@@ -1,6 +1,8 @@
 # Development Log
 **Finished:** Record main file modified and main methods used.  
 **In progress:** Keep track of current progress (in green), and record unsolved questions (in red).
+## Checkpoint 5
+Time to start cp5 and extra credits!
 ## Checkpoint 3 & 4
 **Disc Note:** iret pop out 32-bit data -> pushl is needed.
 - [x] **execute**  
