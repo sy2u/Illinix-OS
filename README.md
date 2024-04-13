@@ -1,18 +1,20 @@
 # Development Log
 **Finished:** Record main file modified and main methods used.  
 **In progress:** Keep track of current progress (in green), and record unsolved questions (in red).
-## Checkpoint 3
+## Checkpoint 3 & 4
 **Disc Note:** iret pop out 32-bit data -> pushl is needed.
-- [ ] **execute**  
+- [x] **execute**  
     - paging.c: add function to set up user page & TLB flush
     - filesystem.c: add get_file_size() to copy user program to 128MB virtual memory space.  
-    - syscall.c: [-Progress: can access main in user program now, not sure if linkage is working-]  
-- [ ] **halt** 
-    - paging.c: [-Progress: just implemented without warning, further test needed-]  
-- [ ] **open** 
-- [ ] **close** 
-- [ ] **read** 
-- [ ] **write** 
+    - syscall.c: all functions
+- [x] **halt** 
+    - paging.c: switch user program page
+    - syscall.c: all functions
+- [x] **getargs** 
+- [x] **vidmap** 
+- [x] **updating filesystem and terminal** 
+    - filesystem: fread, dread, read_data: add file_postion function, change return value
+    - terminal_write: write nbytes, not strlen
 ## Checkpoint 2
 [+Full points in demo! Congrats!+]  
 - [x] **RTC Driver**  
