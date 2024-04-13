@@ -6,12 +6,14 @@
 - [x] **execute**  
     - paging.c: add function to set up user page & TLB flush
     - filesystem.c: add get_file_size() to copy user program to 128MB virtual memory space.  
-    - syscall.c: all functions
+    - syscall.c: context switch, details in comments
 - [x] **halt** 
     - paging.c: switch user program page
-    - syscall.c: all functions
+    - syscall.c: context switch, details in comments
 - [x] **getargs** 
+    - syscall.c: get stored arguments in pcb
 - [x] **vidmap** 
+    - syscall.c: map user pointer to the fixed pre-set user vedio memory address
 - [x] **updating filesystem and terminal** 
     - filesystem: fread, dread, read_data: add file_postion function, change return value
     - terminal_write: write nbytes, not strlen
