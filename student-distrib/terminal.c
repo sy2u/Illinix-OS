@@ -67,14 +67,14 @@ int32_t terminal_write (int32_t fd, const void* buf, int32_t nbytes) {
     // sanity check
     if( buf==NULL ){ return 0; }
     // write to VRAM
-    for (i = 0; i < min(nbytes, strlen(buf)); i++){
+    for (i = 0; i < nbytes; i++){
         uint8_t text = ((uint8_t*)buf)[i];
         if( text != '\0' ){ // not print NUL char
             if( text == TAB ){ for( j = 0; j < 4; j++) putc(' '); }
             else{ putc(text); }
         }
     }
-    return min(nbytes, strlen(buf));
+    return nbytes;
 }
 
 /* illegal_open
