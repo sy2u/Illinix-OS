@@ -1,4 +1,11 @@
 # BUGLOG
+## Checkpoint 4
+- Page Fault for vidmap  
+When fish is running, page fault is raised. This is caused by when adding a new page table, write priority is not given. Solved by set writing priority bit in both PDE and PTE.  
+- cat "executable" can only print out first few chars  
+We initially only write min(nbytes,strlen(buf)) to terminal. But for executables, buf is not a string, there're a lot of NUL before the file actually ends. Fixed by write nbytes to the terminal.  
+- fish: all slashes
+We fish is called for the first time, the whole screen was occupied by slashes. This is caused by not supporting file_position function in file descriptor tables. So the program keep reading the first char in frame0/1.txt, but can't move forward. Fixed by adding file_position support in read_data and fread.  
 ## Checkpoint 3
 - Page Fault in execute  
 Page fault was thrown when it comes to assign file operation to f_ops->open directly. It's caused by we only allocate the address of file descriptor, but not file operation pointer. The f_op ptr is 0x00 which can't be accessed. Solved by instantiate file operation pointers as global variable in syscall.c. Please make sure those table in .c file but not .h file. Placing it in header file could cause strange compile errors.  
