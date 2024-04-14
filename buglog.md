@@ -4,9 +4,9 @@
 When fish is running, page fault is raised. This is caused by when adding a new page table, write priority is not given. Solved by set writing priority bit in both PDE and PTE.  
 - cat "executable" can only print out first few chars  
 We initially only write min(nbytes,strlen(buf)) to terminal. But for executables, buf is not a string, there're a lot of NUL before the file actually ends. Fixed by write nbytes to the terminal.  
-- fish: all slashes
+- fish: all slashes 
 We fish is called for the first time, the whole screen was occupied by slashes. This is caused by not supporting file_position function in file descriptor tables. So the program keep reading the first char in frame0/1.txt, but can't move forward. Fixed by adding file_position support in read_data and fread.  
-- cat verylargetextwithverylongname.txt
+- cat verylargetextwithverylongname.txt 
 Originally we did not have a filter for argument length so cat verylargetextwithverylongname.txt would read the file. This is not expected behavior so we added a string length filter in our get args function. Now cat verylargetextwithverylongname.txt prints "could not read arguments". cat verylargetextwithverylongname.tx now works as the command to print the very large text file.
 ## Checkpoint 3
 - Page Fault in execute  
