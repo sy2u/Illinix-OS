@@ -9,6 +9,7 @@
 #define MAX_PIDS            6
 #define MAX_SHELL           3
 #define MAX_CMD             128
+#define MAX_ARGLEN          32
 #define EIGHT_MB            0x800000
 #define EIGHT_KB            0x2000
 #define PROGRAM_IMAGE       0x08048000

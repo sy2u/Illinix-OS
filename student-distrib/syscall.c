@@ -414,7 +414,10 @@ int32_t getargs (uint8_t* buf, int32_t nbytes){
     // sanity check
     if((uint32_t)buf < PROGRAM_VIRT_ADDR || (uint32_t)buf >= PROGRAM_VIRT_ADDR+FOUR_MB ){ return -1; }
     pcb_t* curr_pcb = get_cur_pcb();
-    if( nbytes > MAX_CMD ){ nbytes = MAX_CMD; }
+    //if argument length is longer than 32, fail entry
+    int arglen = strlen(curr_pcb->args);
+    if( arglen > MAX_ARGLEN) {return -1;}  
+    // if( nbytes > MAX_CMD ){ nbytes = MAX_CMD; }
     memcpy(buf, curr_pcb->args, nbytes);
     return 0;
 }

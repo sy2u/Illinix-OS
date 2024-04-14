@@ -482,8 +482,8 @@ void test_base_shell_halt(){
 void launch_tests(){
 	/* Checkpoint 3 */
     /* Run Shell */
-    clear();
-    execute((uint8_t*)"shell");
+    // clear();
+    // execute((uint8_t*)"shell");
 
 	/* Checkpoint 2 */
 	// test_rtc_driver();
