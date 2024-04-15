@@ -41,16 +41,37 @@ file_operations_t rtc_file_ops = {
     .close = rtc_close
 };
 
+/* get_pcb
+ * Description: Get PCB for given PID
+ * Inputs: pid -- Process ID for the PCB
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: PCB pointer
+ */
 pcb_t* get_pcb(uint32_t pid) {
     return (pcb_t*) (EIGHT_MB - (pid+1) * EIGHT_KB);
 }
 
+/* get_cur_pid
+ * Description: Get PID for current process
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: PID
+ */
 uint32_t get_cur_pid() {
     register uint32_t saved_esp asm("esp"); 
     uint32_t cur_pid = (EIGHT_MB - saved_esp) / EIGHT_KB;
     return cur_pid;
 }
 
+/* get_cur_pcb
+ * Description: Get PCB pointer for current process
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: pcb pointer
+ */
 pcb_t* get_cur_pcb() {
     uint32_t cur_pid = get_cur_pid();
     return get_pcb(cur_pid);
@@ -415,7 +436,7 @@ int32_t getargs (uint8_t* buf, int32_t nbytes){
     if((uint32_t)buf < PROGRAM_VIRT_ADDR || (uint32_t)buf >= PROGRAM_VIRT_ADDR+FOUR_MB ){ return -1; }
     pcb_t* curr_pcb = get_cur_pcb();
     //if argument length is longer than 32, fail entry
-    int arglen = strlen(curr_pcb->args);
+    int arglen = strlen((int8_t*)curr_pcb->args);
     if( arglen > MAX_ARGLEN) {return -1;}  
     // if( nbytes > MAX_CMD ){ nbytes = MAX_CMD; }
     memcpy(buf, curr_pcb->args, nbytes);
