@@ -67,8 +67,10 @@ int check_special(uint32_t input) {
  */
 void keyboard_handler(void) {
     uint32_t input = inb(PS2_DATA), tmp = 0, i;
-    // for test control
-    next = (scan_code_tab[input][0]=='r');
+    // switch terminal
+    if(alt && input == F1){ terminal_switch(0); }
+    if(alt && input == F2){ terminal_switch(1); }
+    if(alt && input == F3){ terminal_switch(2); }
     // functional keys
     if (check_special(input)){
         send_eoi(KB_IRQ);
@@ -80,7 +82,7 @@ void keyboard_handler(void) {
         sti();
         return;
     }
-    if (ctrl && scan_code_tab[input][0] == 'l') {
+    if (ctrl && scan_code_tab[input][0] == F1) {
         clear();
         input_len = 0;
         term.len = 0;

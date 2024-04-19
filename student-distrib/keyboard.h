@@ -7,6 +7,7 @@
 #include "lib.h"
 #include "asm_linkage.h"
 #include "rtc.h"
+#include "schedule.h"
 
 #define BKS         (0x08)
 #define TAB         (0x09)
@@ -26,6 +27,10 @@
 
 #define R_SHIFT     (0x36)
 #define R_SHIFT_R   (0xB6)
+
+#define F1          (0X3B)
+#define F2          (0X3C)
+#define F3          (0X3D)
 
 #define MAX_INPUT   127
 

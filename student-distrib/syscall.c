@@ -1,7 +1,7 @@
 #include "syscall.h"
 
 uint8_t pid_list[MAX_PIDS] = {0,0,0,0,0,0}; // 0 for free, 1 for busy
-uint8_t shell_cnt = 0;
+int8_t term_id;
 
 // instantiate operations
 // LEAVE THESE TABLE HERE, IT CAUSE STRANGE ERROR IN HEADERR FILE
@@ -92,10 +92,11 @@ int32_t execute(const uint8_t* command){
     uint8_t fname[MAX_CMD];
     uint8_t fbuf[4]; // 4 bytes reserved to read magic bytes for ELF and EIP
     uint8_t argbuf[MAX_CMD];
-    uint8_t shell_flag = 0;
+    uint8_t base_shell_flag = 0;
     int32_t i, j, ret, pid, entry;
     dentry_t dentry;
     pcb_t* pcb;
+    pcb_t* cur_pcb = get_cur_pcb();
 
     // check file validity
     if( command == 0 ){ return -1; } // check NULL ptr
@@ -104,16 +105,18 @@ int32_t execute(const uint8_t* command){
     fname[i] = '\0'; // make sure file name is NULL terminated
     ret = read_dentry_by_name(fname, &dentry);
     if( ret == -1 ){ return -1; } // file doesn't exist
-    // check shell num
+
+    // check base shell, reserve pid 0-2 for base shells
     if(strncmp((int8_t*)fname, (int8_t*)"shell", 5) == 0){
-        if( shell_cnt == MAX_SHELL ){
-            printf("Maximum number of shell is reached!\n");
-            return -1;
-        } else {
-            shell_flag = 1;
-            shell_cnt++;
+        if( term_id >= 0 && term_id <= 2 ){
+            if( pid_list[term_id] == 1 ){ return -1; }
+            pid_list[term_id] = 1;
+            pid = term_id;
+            term_id = -1;
+            base_shell_flag = 1;
         }
     }
+
     // check ELF, first 4 bytes
     if( read_data(dentry.inode_num, 0, fbuf, 4) == -1 ){ return -1; }
     if( !(fbuf[0]== 0x7f && fbuf[1]=='E' && fbuf[2]=='L' && fbuf[3]=='F') ){ return -1; }
@@ -125,18 +128,20 @@ int32_t execute(const uint8_t* command){
     for( i++, j = 0; command[i] != '\0'; i++, j++){ argbuf[j] = command[i]; }
     argbuf[j] = '\0'; 
     
-    // get new pid
-    for( i = 0; i < MAX_PIDS; i++ ){
-        if( pid_list[i] == 0 ){
-            pid = i;
-            pid_list[i] = 1;
-            break;
+    // get new pid for child processes
+    if(base_shell_flag != 1){
+        for( i = MIN_PROCESS_PID; i < MAX_PIDS; i++ ){
+            if( pid_list[i] == 0 ){
+                pid = i;
+                pid_list[i] = 1;
+                break;
+            }
         }
-    }
-    // reach maximum numbers of processes
-    if (i == MAX_PIDS) {
-        printf("Maximum number of pid is reached!\n");
-        return -1;
+        // reach maximum numbers of processes
+        if (i == MAX_PIDS) {
+            printf("Maximum number of pid is reached!\n");
+            return -1;
+        }
     }
     
     // set up paging
@@ -146,14 +151,27 @@ int32_t execute(const uint8_t* command){
 
     // create pcb
     pcb = get_pcb(pid);
+
+    // terminal info
+    if( base_shell_flag ){
+        pcb->term_id = pid;
+    } else {
+        pcb->term_id = cur_pcb->term_id;
+        cur_pcb->child_flag = 0;
+    }
+    pcb->child_flag = 1;
+
+    // common syscall info
     pcb->cur_pid = pid;
     if( pid != 0 ){ pcb->parent_pid = (pid == 0) ? 0 : get_cur_pid(); } // get_cur_pid() may not work for first shell
     register uint32_t saved_ebp asm("ebp");
     register uint32_t saved_esp asm("esp");
-    pcb->exe_ebp = saved_ebp;
-    pcb->exe_esp = saved_esp;
+    cur_pcb->exe_ebp = saved_ebp;
+    cur_pcb->exe_esp = saved_esp;
+
     // set exception flag
     pcb->exception = 0;
+
     // open fds
     // stdin
     pcb->fds[0].f_ops = &stdin_op;
@@ -170,11 +188,8 @@ int32_t execute(const uint8_t* command){
 
     // add arguments
     memcpy(pcb->args, argbuf, MAX_CMD);
-    // record shell
-    pcb->shell_flag = shell_flag;
 
     // prepare context switch
-    // flush_tlb();
     // setting ss0 to kernel’s stack segment
     tss.ss0 = KERNEL_DS;
     // kernel stack for a process grows form lower side of the 8-kb block
@@ -216,16 +231,17 @@ int32_t execute(const uint8_t* command){
  * Return Value: return value from child process, or 0 for first shell
  */
 int32_t halt(uint8_t status){
+    pcb_t* parent_pcb;
     pcb_t* cur_pcb = get_cur_pcb();
     uint32_t cur_pid = cur_pcb->cur_pid;
     uint32_t ret = (uint32_t)status;
     int i;
 
     // cannot halt base terminal
-    if (cur_pid == 0){
+    if (cur_pid >= 0 && cur_pid <= 2){
         printf("can NOT halt base shell\n");
-        pid_list[0] = 0; // reset base shell pid
-        shell_cnt = 0; // reset shell cnt
+        pid_list[cur_pid] = 0; // reset base shell pid
+        term_id = cur_pid;
         execute((uint8_t*)"shell");
         return 0;
     }
@@ -233,12 +249,6 @@ int32_t halt(uint8_t status){
     // Validate the current PID is within the expected range and the parent PID is active
     if (cur_pid < 0 || cur_pid >= MAX_PIDS || !pid_list[cur_pcb->parent_pid]) {
         return -1;
-    }
-
-    // maintain shell_cnt
-    if( cur_pcb->shell_flag ){
-        cur_pcb->shell_flag = 0;
-        shell_cnt--;
     }
 
     // clear opened file descriptors
@@ -253,6 +263,7 @@ int32_t halt(uint8_t status){
     // restore parent paging
     uint32_t parent_pid = cur_pcb->parent_pid;
     set_user_page(EIGHT_MB + parent_pid * FOUR_MB);
+    parent_pcb = get_pcb(parent_pid);
     
     // write parent process info into tss
     // kernel stack for a process grows form lower side of the 8-kb block
@@ -266,6 +277,7 @@ int32_t halt(uint8_t status){
         ret = 256; // error code set by shell
         cur_pcb->exception = 0;
     }
+
     
     // syscall uses INT gate, enable interrupt
     sti();
@@ -278,8 +290,8 @@ int32_t halt(uint8_t status){
                   ret            \n"
                 : /* no output */
                 : "r" (ret), \
-                  "r" (cur_pcb->exe_ebp), \
-                  "r" (cur_pcb->exe_esp)
+                  "r" (parent_pcb->exe_ebp), \
+                  "r" (parent_pcb->exe_esp)
                 : "eax", "ebp", "esp");
 
     return 0;
