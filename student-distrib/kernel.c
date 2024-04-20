@@ -13,6 +13,7 @@
 #include "paging.h"
 #include "filesystem.h"
 #include "pit.h"
+#include "schedule.h"
 
 #define RUN_TESTS 0
 
@@ -155,6 +156,7 @@ void entry(unsigned long magic, unsigned long addr) {
 
     /* Initialize devices, memory, filesystem, enable device interrupts on the
      * PIC, any other initialization stuff... */
+    tbuf_init();
     keyboard_init();
     rtc_init();
     pit_init();

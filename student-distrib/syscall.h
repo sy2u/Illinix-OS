@@ -4,6 +4,7 @@
 #include "filesystem.h"
 #include "terminal.h"
 #include "paging.h"
+#include "schedule.h"
 
 #define MIN_PROCESS_PID     3
 #define MAX_DESCS           8
@@ -42,8 +43,6 @@ typedef struct pcb_t {
     uint32_t sched_ebp;
     uint8_t args[BUF_SIZE];
     uint8_t exception;
-    uint8_t term_id;
-    uint8_t child_flag;
 } pcb_t;
 
 extern pcb_t* get_pcb(uint32_t pid);

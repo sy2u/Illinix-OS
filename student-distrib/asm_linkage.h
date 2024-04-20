@@ -24,6 +24,7 @@ extern void machine(void);
 extern void SIMD_FP(void);
 
 /* interrupt handlers */
+extern void pit_lnk(void);
 extern void rtc_lnk(void);
 extern void kb_lnk(void);  
 

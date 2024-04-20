@@ -143,3 +143,14 @@ invalid:
     MOVL    $-1, %eax
     IRET 
 
+/* PIT Handler */
+.GLOBL pit_lnk                            
+pit_lnk:            
+    # eax shouldn't be saved, so don't use pushal
+    PUSHAL  
+    PUSHFL
+    CALL        scheduler
+    # end of exec, pop all parameters
+    POPAL
+    POPFL      
+    IRET

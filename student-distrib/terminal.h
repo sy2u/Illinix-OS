@@ -12,6 +12,9 @@ struct terminal{
 };
 typedef struct terminal terminal;
 
+extern void get_term_buf(terminal* dest);
+extern void set_term_buf(terminal* src);
+
 int32_t terminal_open (const uint8_t* filename);
 int32_t terminal_close (int32_t fd);
 int32_t terminal_read (int32_t fd, void* buf, int32_t nbytes);

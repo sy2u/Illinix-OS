@@ -50,6 +50,8 @@ void paging_init() {
     page_directory[1].page_size = 1;
 
     // add vidmap page
+    page_directory[VIDMAP_ADDR / FOUR_MB].present = 1;
+    page_table_vidmap[0].present = 1;
     // write base addr, 12 bits for offset
     page_directory[VIDMAP_ADDR / FOUR_MB].addr = ((uint32_t)page_table_vidmap >> 12);
     page_table_vidmap[0].addr = (VRAM_ADDR >> 12); 
@@ -76,13 +78,14 @@ void set_user_page(uint32_t phys_addr){
     flush_tlb();
 }
 
-/* enable_vidmap_page
- * Description: Set present bit of vidmap page to 1
+/* set_vidmap
+ * Description: change VRAM mapping
  * Outputs: None
  * Side Effects: None
  * Return Value: None
  */
-void enable_vidmap_page(){
-    page_directory[VIDMAP_ADDR / FOUR_MB].present = 1;
-    page_table_vidmap[0].present = 1;
+void set_vidmap(uint32_t phys_addr){
+    page_table_vram[VRAM_ADDR/FOUR_KB].addr = (phys_addr >> 12); // write base addr, 12 bits for offset
+    page_table_vidmap[0].addr = (phys_addr >> 12);  // write base addr, 12 bits for offset
+    flush_tlb();
 }

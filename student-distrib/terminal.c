@@ -3,6 +3,24 @@
 terminal term;
 #define min(a, b) (a<b?a:b)
 
+/* get_term_buf
+ * Description: Copy current terminal buffer to the given destination
+ * Inputs: dest - destination buffer
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: None
+ */
+void get_term_buf(terminal* dest) { *dest = term; }
+
+/* set_term_buf
+ * Description: Set current terminal buffer
+ * Inputs: src - source buffer
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: None
+ */
+void set_term_buf(terminal* src) { term = *src; }
+
 /* terminal_open
  * Description: Initialize variables for terminal
  * Inputs: filename - ignored

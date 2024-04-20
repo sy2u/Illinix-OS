@@ -11,6 +11,7 @@
 
 // Assume physical and virtual addresses match for simplicity
 #define VRAM_ADDR       0xB8000
+#define VBUF_ADDR       (VRAM_ADDR + FOUR_KB)
 #define KERNEL_START    0x400000
 
 // Fixed user program virtual address
@@ -39,5 +40,6 @@ typedef union page_desc_t {
 void paging_init();
 void set_user_page(uint32_t phys_addr);
 void enable_vidmap_page();
+void set_vidmap(uint32_t phys_addr);
 
 #endif // PAGING_H

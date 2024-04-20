@@ -69,6 +69,18 @@ void update_cursor(int x, int y)
 	outb((uint8_t) ((pos >> 8) & 0xFF), VGA_PORT_2);
 }
 
+/* void update_cursor_pos(int pos);
+ * Inputs: x, y -- position of cursor
+ * Return Value: none
+ * Function: update cursor to the given position*/
+void update_cursor_pos(int pos)
+{
+	outb(LOWER, VGA_PORT_1);
+	outb((uint8_t) (pos & 0xFF), VGA_PORT_2);
+	outb(UPPER, VGA_PORT_1);
+	outb((uint8_t) ((pos >> 8) & 0xFF), VGA_PORT_2);
+}
+
 /* void get_cursor_position(void);
  * Inputs: none
  * Return Value: position in form of y * NUM_COLS + x
