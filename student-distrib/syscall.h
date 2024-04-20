@@ -39,6 +39,7 @@ typedef struct pcb_t {
     uint32_t parent_pid;
     uint32_t exe_esp;
     uint32_t exe_ebp;
+    uint32_t sched_ebp;
     uint8_t args[BUF_SIZE];
     uint8_t exception;
     uint8_t term_id;

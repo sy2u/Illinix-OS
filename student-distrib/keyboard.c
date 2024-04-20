@@ -1,5 +1,6 @@
 #include "keyboard.h"
 #include "terminal.h"
+#include "schedule.h"
 // extern int flag;
 extern terminal term;
 extern int next;
@@ -82,7 +83,7 @@ void keyboard_handler(void) {
         sti();
         return;
     }
-    if (ctrl && scan_code_tab[input][0] == F1) {
+    if (ctrl && scan_code_tab[input][0] == 'l') {
         clear();
         input_len = 0;
         term.len = 0;

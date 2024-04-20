@@ -12,6 +12,7 @@
 #include "keyboard.h"
 #include "paging.h"
 #include "filesystem.h"
+#include "pit.h"
 
 #define RUN_TESTS 0
 
@@ -156,6 +157,7 @@ void entry(unsigned long magic, unsigned long addr) {
      * PIC, any other initialization stuff... */
     keyboard_init();
     rtc_init();
+    pit_init();
 
     /* Enable interrupts */
     /* Do not enable the following until after you have set up your

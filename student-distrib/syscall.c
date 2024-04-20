@@ -1,7 +1,7 @@
 #include "syscall.h"
 
 uint8_t pid_list[MAX_PIDS] = {0,0,0,0,0,0}; // 0 for free, 1 for busy
-int8_t term_id;
+int8_t term_id = 0;
 
 // instantiate operations
 // LEAVE THESE TABLE HERE, IT CAUSE STRANGE ERROR IN HEADERR FILE

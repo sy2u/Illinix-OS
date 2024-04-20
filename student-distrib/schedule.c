@@ -1,6 +1,9 @@
 #include "schedule.h"
+#include "lib.h"
 
+int sched_arr[SCHED_NUM] = {NO_TERM, NO_TERM, NO_TERM};
 extern int8_t term_id = -1;
+int cur_sched = 0;
 
 int32_t terminal_switch(int tar_term){
     int32_t i, cur_term;
@@ -8,6 +11,7 @@ int32_t terminal_switch(int tar_term){
     // sanity check
     if( tar_term > 2 || tar_term < 0 ){ return -1; }
     // switch VRAM
+    // cur_term not correct now, causing program to pause.
     cur_term = (int32_t)get_cur_pid();
     memcpy((uint8_t*)VRAM_ADDR+(cur_term+1)*FOUR_KB ,(uint8_t*)VRAM_ADDR, 0x1000);
     memcpy((uint8_t*)VRAM_ADDR, (uint8_t*)VRAM_ADDR+(tar_term+1)*FOUR_KB, 0x1000);
@@ -48,4 +52,34 @@ int32_t terminal_switch(int tar_term){
                         : "ebp", "esp");
     }
     return 0;
+}
+
+void scheduler() {
+    pcb_t* cur_pcb = get_cur_pcb();
+    register uint32_t saved_ebp asm("ebp");
+    cur_pcb->sched_ebp = saved_ebp;
+    cur_sched = (cur_sched + 1) % SCHED_NUM;
+    // 
+    if (sched_arr[cur_sched] == NO_TERM) {
+        // TODO: set vidmap
+        execute((uint8_t*)"shell");
+    }
+    // TODO: set vidmap
+
+    tss.ss0 = KERNEL_DS;
+    tss.esp0 = EIGHT_MB - sched_arr[cur_sched] * EIGHT_KB - 4;
+
+    set_user_page(EIGHT_MB + sched_arr[cur_sched] * FOUR_MB);
+    pcb_t* next_pcb = get_pcb(sched_arr[cur_sched]);
+    // Jump to nex return 
+    asm volatile("movl %0, %%ebp \n\
+                  leave          \n\
+                  ret            \n"
+                : /* no output */
+                : "r" (next_pcb->sched_ebp), \
+                : "ebp");
+
+    return 0;
+
+
 }
