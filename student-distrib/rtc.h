@@ -5,6 +5,13 @@
 #include "i8259.h"
 
 // RTC Interrupt Interface
+typedef struct {
+    uint32_t rtc_cnt;
+    uint32_t rtc_set_cnt;
+    uint8_t  rtc_int;
+    uint8_t  rtc_en;
+} rtc_t;
+
 /* RTC Handler in IDT */
 extern void rtc_hdl();
 /* Initialize RTC */

@@ -1,12 +1,10 @@
 /* rtc.c - Functions to interact with the real timing clock */
-/* NOTE: only support SINGLE process, virtualization ENABLED*/
+
 #include "rtc.h"
+#include "schedule.h"
 
 // global variable
-uint32_t    rtc_cnt;
-uint32_t    rtc_set_cnt;
-uint8_t     rtc_int;
-uint8_t     rtc_en;
+rtc_t rtc_info[NUM_TERM];
 
 // RTC Interrupt Interface
 /* rtc_init
@@ -41,12 +39,16 @@ void rtc_init(){
  */
 void rtc_hdl(){
     // for rtc virtualization
-    if(rtc_en){
-        rtc_cnt--;
-        if(rtc_cnt <= 0){
-            rtc_int = 1;
-            rtc_cnt = rtc_set_cnt;
+    // update all opening rtc counters
+    int i;
+    for(i = 0; i < NUM_TERM; i++){
+        if(rtc_info[i].rtc_en){
+            rtc_info[i].rtc_cnt--;
+        if(rtc_info[i].rtc_cnt <= 0){
+                rtc_info[i].rtc_int = 1;
+                rtc_info[i].rtc_cnt = rtc_info[i].rtc_set_cnt;
             }
+        }
     }
     // make sure keep receiving interrupts
     outb(REG_C, REG_PORT);  // select reg C
@@ -66,9 +68,10 @@ void rtc_hdl(){
  * Return Value: Always 0
  */
 int32_t rtc_open(const uint8_t* filename){
+    int32_t cur_sched = get_cur_sched();
     rtc_set_freq(2); // set to 2Hz by default
-    rtc_int = 0;
-    rtc_en = 1;
+    rtc_info[cur_sched].rtc_int = 0;
+    rtc_info[cur_sched].rtc_en = 1;
     return 0;
 }
 
@@ -80,7 +83,8 @@ int32_t rtc_open(const uint8_t* filename){
  * Return Value: Always 0
  */
 int32_t rtc_close(int32_t fd){
-    rtc_en = 0;
+    int32_t cur_sched = get_cur_sched();
+    rtc_info[cur_sched].rtc_en = 0;
     return 0;
 }
 
@@ -92,8 +96,9 @@ int32_t rtc_close(int32_t fd){
  * Return Value: Always 0
  */
 int32_t rtc_read(int32_t fd, void* buf, int32_t nbytes){
-    while(!rtc_int);   // wait for interrupt
-    rtc_int = 0;
+    int32_t cur_sched = get_cur_sched();
+    while(!rtc_info[cur_sched].rtc_int);   // wait for interrupt
+    rtc_info[cur_sched].rtc_int = 0;
     return 0;
 }
 
@@ -127,10 +132,7 @@ int32_t rtc_write(int32_t fd, const void* buf, int32_t nbytes){
  * Return Value: None
  */
 void rtc_set_freq(int32_t freq){
-    // critical section
-    // avoid rtc_set_cnt simultanous read by hdl & write by set_frq
-    cli();
-    rtc_set_cnt = RTC_MAX_FREQ / freq;
-    rtc_cnt = rtc_set_cnt;
-    sti();
+    int32_t cur_sched = get_cur_sched();
+    rtc_info[cur_sched].rtc_set_cnt = RTC_MAX_FREQ / freq;
+    rtc_info[cur_sched].rtc_cnt = rtc_info[cur_sched].rtc_set_cnt;
 }
