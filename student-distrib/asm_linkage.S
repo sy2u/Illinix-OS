@@ -147,10 +147,18 @@ invalid:
 .GLOBL pit_lnk                            
 pit_lnk:            
     # eax shouldn't be saved, so don't use pushal
-    PUSHAL  
+    PUSHL       %edi
+    PUSHL       %esi
+    PUSHL       %ecx
+    PUSHL       %edx
+    PUSHL       %ebx
     PUSHFL
     CALL        scheduler
     # end of exec, pop all parameters
-    POPAL
+    POPL        %ebx                                 
+    POPL        %edx
+    POPL        %ecx
+    POPL        %esi
+    POPL        %edi
     POPFL      
     IRET

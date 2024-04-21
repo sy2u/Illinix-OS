@@ -38,9 +38,8 @@ typedef struct pcb_t {
     file_descriptor_t fds[MAX_DESCS];
     uint32_t cur_pid;
     uint32_t parent_pid;
-    uint32_t exe_esp;
-    uint32_t exe_ebp;
-    uint32_t sched_ebp;
+    uint32_t esp;
+    uint32_t ebp;
     uint8_t args[BUF_SIZE];
     uint8_t exception;
 } pcb_t;

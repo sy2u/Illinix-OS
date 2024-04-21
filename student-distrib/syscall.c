@@ -74,16 +74,6 @@ int32_t execute(const uint8_t* command){
     dentry_t dentry;
     pcb_t *new_pcb, *cur_pcb;
 
-    // check if all base shells are launched
-    if ( !(pid_list[1] && pid_list[2]) ){
-        if( get_pit_flag() ){
-            clear_pit_flag();
-        } else {
-            printf("Base shells are launching. Try again.\n");
-            return -1;
-        }
-    }
-
     // check file validity
     if( command == 0 ){ return -1; } // check NULL ptr
     // get file name
@@ -123,9 +113,12 @@ int32_t execute(const uint8_t* command){
         cur_pcb = get_cur_pcb();
         register uint32_t saved_ebp asm("ebp");
         register uint32_t saved_esp asm("esp");
-        cur_pcb->exe_ebp = saved_ebp;
-        cur_pcb->exe_esp = saved_esp;
+        cur_pcb->ebp = saved_ebp;
+        cur_pcb->esp = saved_esp;
     }
+
+    // update sched_arr
+    sched_arr[get_cur_sched()] = pid;
 
     // create pcb
     new_pcb = get_pcb(pid);
@@ -212,6 +205,9 @@ int32_t halt(uint8_t status){
         return -1;
     }
 
+    // update cur_sched
+    sched_arr[get_cur_sched()] = cur_pcb->parent_pid;
+
     // clear opened file descriptors
     for (i = 0; i < MAX_DESCS; i++)
         if (cur_pcb->fds[i].usage_flag >= 0) {
@@ -249,8 +245,8 @@ int32_t halt(uint8_t status){
                   ret            \n"
                 : /* no output */
                 : "r" (ret), \
-                  "r" (par_pcb->exe_ebp), \
-                  "r" (par_pcb->exe_esp)
+                  "r" (par_pcb->ebp), \
+                  "r" (par_pcb->esp)
                 : "eax", "ebp", "esp");
 
     return 0;

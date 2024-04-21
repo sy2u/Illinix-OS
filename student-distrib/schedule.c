@@ -1,15 +1,13 @@
 #include "schedule.h"
 
-int32_t cur_sched = 0; // TA
+int32_t cur_sched = -1; // TA
 uint8_t cur_term = 0; // TS
 
 int32_t sched_arr[SCHED_NUM] = {NO_TERM, NO_TERM, NO_TERM};
 uint16_t cursor_pos[NUM_TERM];
 terminal term_buf[NUM_TERM];
 
-uint8_t pit_call = 0;
-uint8_t get_pit_flag(){ return pit_call; }
-void clear_pit_flag(){ pit_call = 0; }
+int32_t get_cur_sched(){ return cur_sched; }
 
 void tbuf_init(){
     int i;
@@ -17,7 +15,7 @@ void tbuf_init(){
     for(i = 0; i < NUM_TERM; i++){
         memset(term_buf[i].buf, 0, BUF_SIZE*sizeof(char));
         term_buf[i].len = 0;
-        term_buf[i].flag = 0;
+        term_buf[i].flag = 1;
     }
 }
 
@@ -50,17 +48,21 @@ int32_t terminal_switch(int tar_term){
 int32_t scheduler() {
     pcb_t* cur_pcb = get_cur_pcb();
     register uint32_t saved_ebp asm("ebp");
-    cur_pcb->sched_ebp = saved_ebp;
+    register uint32_t saved_esp asm("esp");
+    cur_pcb->ebp = saved_ebp;
+    cur_pcb->esp = saved_esp;
     cur_sched = (cur_sched + 1) % SCHED_NUM; // already updated here
 
     // launch base shells
     if (sched_arr[cur_sched] == NO_TERM) {
-        // TODO: set vidmap // ready need this? 
-        pit_call = 1;
+        sched_arr[cur_sched] = cur_sched;
+        if(cur_term == cur_sched){ set_vidmap(VRAM_ADDR); } else { set_vidmap(VBUF_ADDR + cur_sched*FOUR_KB); }
+        send_eoi(PIT_IRQ);
+        sti();
         execute((uint8_t*)"shell");
     }
 
-    // TODO: set vidmap
+    // set vidmap
     if(cur_term == cur_sched){ // TS==TA
         set_vidmap(VRAM_ADDR);
     } else { // TS != TA
@@ -73,15 +75,19 @@ int32_t scheduler() {
 
     set_user_page(EIGHT_MB + sched_arr[cur_sched] * FOUR_MB);
     pcb_t* next_pcb = get_pcb(sched_arr[cur_sched]);
+
+    send_eoi(PIT_IRQ);
+    sti();
     // Jump to nex return 
     asm volatile("movl %0, %%ebp \n\
+                  movl %0, %%esp \n\
                   leave          \n\
                   ret            \n"
                 : /* no output */
-                : "r" (next_pcb->sched_ebp)
-                : "ebp");
+                : "r" (next_pcb->ebp),\
+                  "r" (next_pcb->esp)
+                : "ebp", "esp");
 
     return 0;
-
 
 }
