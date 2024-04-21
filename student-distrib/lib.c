@@ -32,6 +32,16 @@ void set_text_top(void) {
     screen_y = 0;
 }
 
+void set_screen_pos(int x, int y){
+    screen_x = x;
+    screen_y = y;
+}
+
+void save_screen_pos(int* x, int* y){
+    *x = screen_x;
+    *y = screen_y;
+}
+
 /* void enable_cursor(void);
  * Inputs: cursor_start, cursor_end
  * Return Value: none
@@ -63,18 +73,6 @@ void update_cursor(int x, int y)
 {
 	uint16_t pos = y * NUM_COLS + x;
  
-	outb(LOWER, VGA_PORT_1);
-	outb((uint8_t) (pos & 0xFF), VGA_PORT_2);
-	outb(UPPER, VGA_PORT_1);
-	outb((uint8_t) ((pos >> 8) & 0xFF), VGA_PORT_2);
-}
-
-/* void update_cursor_pos(int pos);
- * Inputs: x, y -- position of cursor
- * Return Value: none
- * Function: update cursor to the given position*/
-void update_cursor_pos(int pos)
-{
 	outb(LOWER, VGA_PORT_1);
 	outb((uint8_t) (pos & 0xFF), VGA_PORT_2);
 	outb(UPPER, VGA_PORT_1);
@@ -292,7 +290,7 @@ void putc(uint8_t c) {
         if (screen_y == NUM_ROWS) scroll();
         screen_x %= NUM_COLS;
     }
-    update_cursor(screen_x, screen_y);
+    if(if_match()){ update_cursor(screen_x, screen_y); }
 }
 
 
@@ -601,11 +599,11 @@ void backspace() {
         screen_x = NUM_COLS - 1;
         *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1)) = ' ';
         *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1) + 1) = ATTRIB;
-        update_cursor(screen_x, screen_y);
+        if(if_match()){ update_cursor(screen_x, screen_y); }
         return ;
     }
     screen_x--;
     *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1)) = ' ';
     *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1) + 1) = ATTRIB;
-    update_cursor(screen_x, screen_y);
+    if(if_match()){ update_cursor(screen_x, screen_y); }
 }

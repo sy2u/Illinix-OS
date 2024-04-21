@@ -14,6 +14,7 @@
 void tbuf_init();
 int sched_arr[SCHED_NUM]; 
 int32_t get_cur_sched();
+uint8_t if_match();
 
 int32_t terminal_switch(int tar_term);
 int32_t scheduler();

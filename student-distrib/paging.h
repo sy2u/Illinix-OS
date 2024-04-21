@@ -41,5 +41,6 @@ void paging_init();
 void set_user_page(uint32_t phys_addr);
 void enable_vidmap_page();
 void set_vidmap(uint32_t phys_addr);
+uint32_t get_vidmap();
 
 #endif // PAGING_H

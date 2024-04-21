@@ -2,17 +2,20 @@
 
 int32_t cur_sched = -1; // TA
 uint8_t cur_term = 0; // TS
+uint8_t match = 1;
 
 int32_t sched_arr[SCHED_NUM] = {NO_TERM, NO_TERM, NO_TERM};
-uint16_t cursor_pos[NUM_TERM];
+uint16_t screen_x[NUM_TERM], screen_y[NUM_TERM];
 terminal term_buf[NUM_TERM];
 
 int32_t get_cur_sched(){ return cur_sched; }
+uint8_t if_match(){ return match; }
 
 void tbuf_init(){
     int i;
-    memset(cursor_pos, 0, NUM_TERM*sizeof(uint16_t));
     for(i = 0; i < NUM_TERM; i++){
+        screen_x[i] = 0;
+        screen_y[i] = 0;
         memset(term_buf[i].buf, 0, BUF_SIZE*sizeof(char));
         term_buf[i].len = 0;
         term_buf[i].flag = 1;
@@ -20,55 +23,56 @@ void tbuf_init(){
 }
 
 int32_t terminal_switch(int tar_term){
+    uint32_t cur_vidmap;
+
     // sanity check
     if( tar_term > 2 || tar_term < 0 ){ return -1; }
 
-    // save terminal info
-    cursor_pos[cur_term] = get_cursor_position();
-    get_term_buf(&(term_buf[cur_term]));
-
     // switch VRAM
-    memcpy((uint8_t*)(VBUF_ADDR+cur_term*FOUR_KB) ,(uint8_t*)VRAM_ADDR, 0x1000);
-    memcpy((uint8_t*)VRAM_ADDR, (uint8_t*)(VBUF_ADDR+tar_term*FOUR_KB), 0x1000);
-    // set parameters
-    update_cursor_pos(cursor_pos[tar_term]);
-    set_term_buf(&(term_buf[tar_term]));
-
+    cur_vidmap = get_vidmap();
+    set_vidmap(VRAM_ADDR);
+    memcpy((uint8_t*)(VBUF_ADDR+cur_term*FOUR_KB) ,(uint8_t*)VRAM_ADDR, FOUR_KB);
+    memcpy((uint8_t*)VRAM_ADDR, (uint8_t*)(VBUF_ADDR+tar_term*FOUR_KB), FOUR_KB);
     // check TS & TA, reset vidmap
-    if(cur_term == cur_sched){ set_vidmap(VRAM_ADDR); }
-    
-    // PIT would make sure all base shell already opened
+    if(tar_term != cur_sched){ set_vidmap(cur_vidmap); }
+
+    // set parameters
+    update_cursor(screen_x[cur_term], screen_y[cur_term]);
+    get_term_buf(&(term_buf[cur_term]));
+    set_term_buf(&(term_buf[tar_term]));
     cur_term = tar_term;
+
     send_eoi(KB_IRQ);
     sti();
-    
     return 0;
 }
 
 int32_t scheduler() {
+    pcb_t *cur_pcb, *next_pcb;
+    int32_t pre_sched = cur_sched;
+
     cur_sched = (cur_sched + 1) % SCHED_NUM;
-    pcb_t* cur_pcb = get_cur_pcb();
-    pcb_t* next_pcb = get_pcb(sched_arr[cur_sched]);
+    cur_pcb = get_cur_pcb();
+    next_pcb = get_pcb(sched_arr[cur_sched]);
 
     register uint32_t saved_ebp asm("ebp");
     register uint32_t saved_esp asm("esp");
     cur_pcb->ebp = saved_ebp;
     cur_pcb->esp = saved_esp;
     
+    // set vidmap
+    if(cur_term == cur_sched){ set_vidmap(VRAM_ADDR); } else { set_vidmap(VBUF_ADDR + cur_sched*FOUR_KB); }
+    // set terminal parameter
+    match = (cur_sched == cur_term);
+    save_screen_pos(&screen_x[pre_sched],&screen_y[pre_sched]);
+    set_screen_pos(screen_x[cur_sched], screen_y[cur_sched]);
+
     // launch base shells
     if (sched_arr[cur_sched] == NO_TERM) {
         sched_arr[cur_sched] = cur_sched;
-        if(cur_term == cur_sched){ set_vidmap(VRAM_ADDR); } else { set_vidmap(VBUF_ADDR + cur_sched*FOUR_KB); }
         send_eoi(PIT_IRQ);
         sti();
         execute((uint8_t*)"shell");
-    }
-
-    // set vidmap
-    if(cur_term == cur_sched){ // TS==TA
-        set_vidmap(VRAM_ADDR);
-    } else { // TS != TA
-        set_vidmap(VBUF_ADDR + cur_sched*FOUR_KB);
     }
 
     // do context switch

@@ -89,3 +89,11 @@ void set_vidmap(uint32_t phys_addr){
     page_table_vidmap[0].addr = (phys_addr >> 12);  // write base addr, 12 bits for offset
     flush_tlb();
 }
+
+/* get_vidmap
+ * Description: get current VRAM mapping
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: None
+ */
+uint32_t get_vidmap(){ return page_table_vidmap[0].addr; }
