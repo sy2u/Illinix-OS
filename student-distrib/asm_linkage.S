@@ -146,19 +146,11 @@ invalid:
 /* PIT Handler */
 .GLOBL pit_lnk                            
 pit_lnk:            
-    # eax shouldn't be saved, so don't use pushal
-    PUSHL       %edi
-    PUSHL       %esi
-    PUSHL       %ecx
-    PUSHL       %edx
-    PUSHL       %ebx
+    # esp, ebp changed, don't use pushal
+    PUSHAL
     PUSHFL
     CALL        scheduler
     # end of exec, pop all parameters
-    POPL        %ebx                                 
-    POPL        %edx
-    POPL        %ecx
-    POPL        %esi
-    POPL        %edi
     POPFL      
+    POPAL
     IRET

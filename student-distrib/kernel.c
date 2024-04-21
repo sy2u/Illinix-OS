@@ -161,6 +161,7 @@ void entry(unsigned long magic, unsigned long addr) {
     rtc_init();
     pit_init();
     clear();
+    //execute((uint8_t*)"shell");
 
     /* Enable interrupts */
     /* Do not enable the following until after you have set up your

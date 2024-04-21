@@ -46,13 +46,15 @@ int32_t terminal_switch(int tar_term){
 }
 
 int32_t scheduler() {
+    cur_sched = (cur_sched + 1) % SCHED_NUM;
     pcb_t* cur_pcb = get_cur_pcb();
+    pcb_t* next_pcb = get_pcb(sched_arr[cur_sched]);
+
     register uint32_t saved_ebp asm("ebp");
     register uint32_t saved_esp asm("esp");
     cur_pcb->ebp = saved_ebp;
     cur_pcb->esp = saved_esp;
-    cur_sched = (cur_sched + 1) % SCHED_NUM; // already updated here
-
+    
     // launch base shells
     if (sched_arr[cur_sched] == NO_TERM) {
         sched_arr[cur_sched] = cur_sched;
@@ -74,13 +76,12 @@ int32_t scheduler() {
     tss.esp0 = EIGHT_MB - sched_arr[cur_sched] * EIGHT_KB - 4;
 
     set_user_page(EIGHT_MB + sched_arr[cur_sched] * FOUR_MB);
-    pcb_t* next_pcb = get_pcb(sched_arr[cur_sched]);
 
     send_eoi(PIT_IRQ);
     sti();
     // Jump to nex return 
     asm volatile("movl %0, %%ebp \n\
-                  movl %0, %%esp \n\
+                  movl %1, %%esp \n\
                   leave          \n\
                   ret            \n"
                 : /* no output */
