@@ -23,8 +23,8 @@ void disable_cursor();
 void update_cursor(int x, int y);
 extern uint16_t get_cursor_position(void);
 void backspace();
-void set_screen_pos(int x, int y);
-void save_screen_pos(int* x, int* y);
+void set_screen_pos(uint16_t x, uint16_t y);
+void save_screen_pos(uint16_t* x, uint16_t* y);
 
 void* memset(void* s, int32_t c, uint32_t n);
 void* memset_word(void* s, int32_t c, uint32_t n);

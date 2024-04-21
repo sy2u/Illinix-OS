@@ -32,12 +32,12 @@ void set_text_top(void) {
     screen_y = 0;
 }
 
-void set_screen_pos(int x, int y){
+void set_screen_pos(uint16_t x, uint16_t y){
     screen_x = x;
     screen_y = y;
 }
 
-void save_screen_pos(int* x, int* y){
+void save_screen_pos(uint16_t* x, uint16_t* y){
     *x = screen_x;
     *y = screen_y;
 }
@@ -290,7 +290,7 @@ void putc(uint8_t c) {
         if (screen_y == NUM_ROWS) scroll();
         screen_x %= NUM_COLS;
     }
-    if(if_match()){ update_cursor(screen_x, screen_y); }
+    // if(if_match()){ update_cursor(screen_x, screen_y); }
 }
 
 
@@ -599,11 +599,11 @@ void backspace() {
         screen_x = NUM_COLS - 1;
         *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1)) = ' ';
         *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1) + 1) = ATTRIB;
-        if(if_match()){ update_cursor(screen_x, screen_y); }
+        // if(if_match()){ update_cursor(screen_x, screen_y); }
         return ;
     }
     screen_x--;
     *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1)) = ' ';
     *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1) + 1) = ATTRIB;
-    if(if_match()){ update_cursor(screen_x, screen_y); }
+    // if(if_match()){ update_cursor(screen_x, screen_y); }
 }
