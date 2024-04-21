@@ -1,6 +1,6 @@
 #include "schedule.h"
 
-int32_t cur_sched = -1; // TA
+int32_t cur_sched = 0; // TA
 uint8_t cur_term = 0; // TS
 
 int32_t sched_arr[SCHED_NUM] = {NO_TERM, NO_TERM, NO_TERM};
@@ -8,7 +8,6 @@ uint16_t screen_x[NUM_TERM], screen_y[NUM_TERM];
 terminal term_buf[NUM_TERM];
 
 int32_t get_cur_sched(){ return cur_sched; }
-// uint8_t if_match(){ return match; }
 
 void tbuf_init(){
     int i;
@@ -36,9 +35,9 @@ int32_t terminal_switch(int tar_term){
     if(tar_term != cur_sched){ set_vidmap(cur_vidmap); }
 
     // set parameters
-    update_cursor(screen_x[tar_term], screen_y[tar_term]);
     get_term_buf(&(term_buf[cur_term]));
     set_term_buf(&(term_buf[tar_term]));
+    update_cursor(screen_x[tar_term], screen_y[tar_term]);
     cur_term = tar_term;
 
     send_eoi(KB_IRQ);

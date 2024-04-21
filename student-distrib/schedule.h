@@ -12,10 +12,9 @@
 #define NO_TERM     -2
 
 void tbuf_init();
-int sched_arr[SCHED_NUM]; 
-int32_t get_cur_sched();
-// uint8_t if_match();
+int  sched_arr[SCHED_NUM]; 
 
+int32_t get_cur_sched();
 int32_t terminal_switch(int tar_term);
 int32_t scheduler();
 
