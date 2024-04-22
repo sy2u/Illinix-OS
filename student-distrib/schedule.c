@@ -5,18 +5,23 @@ uint8_t cur_term = 0; // TS
 
 int32_t sched_arr[SCHED_NUM] = {NO_TERM, NO_TERM, NO_TERM};
 uint16_t screen_x[NUM_TERM], screen_y[NUM_TERM];
-terminal term_buf[NUM_TERM];
 
+void get_screen_pos_buf(uint16_t* x, uint16_t* y){ 
+  *x = screen_x[cur_term]; 
+  *y = screen_y[cur_term];
+}
+void set_screen_pos_buf(uint16_t x, uint16_t y){
+  screen_x[cur_term] = x;
+  screen_y[cur_term] = y;
+}
 int32_t get_cur_sched(){ return cur_sched; }
+int32_t get_cur_term(){ return cur_term; }
 
-void tbuf_init(){
+void sched_buf_init(){
     int i;
     for(i = 0; i < NUM_TERM; i++){
         screen_x[i] = 0;
         screen_y[i] = 0;
-        memset(term_buf[i].buf, 0, BUF_SIZE*sizeof(char));
-        term_buf[i].len = 0;
-        term_buf[i].flag = 1;
     }
 }
 
@@ -35,8 +40,6 @@ int32_t terminal_switch(int tar_term){
     if(tar_term != cur_sched){ set_vidmap(cur_vidmap); }
 
     // set parameters
-    get_term_buf(&(term_buf[cur_term]));
-    set_term_buf(&(term_buf[tar_term]));
     update_cursor(screen_x[tar_term], screen_y[tar_term]);
     cur_term = tar_term;
 
@@ -61,9 +64,9 @@ int32_t scheduler() {
     // set vidmap
     if(cur_term == cur_sched){ set_vidmap(VRAM_ADDR); } else { set_vidmap(VBUF_ADDR + cur_sched*FOUR_KB); }
     // set terminal parameter
+    get_screen_pos_lib(&(screen_x[pre_sched]),&(screen_y[pre_sched]));
+    set_screen_pos_lib(screen_x[cur_sched], screen_y[cur_sched]);
     if(cur_sched == cur_term){ update_cursor(screen_x[cur_sched], screen_y[cur_sched]); }
-    save_screen_pos(&screen_x[pre_sched],&screen_y[pre_sched]);
-    set_screen_pos(screen_x[cur_sched], screen_y[cur_sched]);
 
     // launch base shells
     if (sched_arr[cur_sched] == NO_TERM) {

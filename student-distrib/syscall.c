@@ -101,7 +101,10 @@ int32_t execute(const uint8_t* command){
         }
     }
     // reach maximum numbers of processes
-    if (i == MAX_PIDS) { return -1; }
+    if (i == MAX_PIDS) { 
+        printf("Maximum number of processes reached!\n");
+        return -1; 
+    }
     
     // set up paging
     set_user_page(EIGHT_MB + pid * FOUR_MB);
@@ -194,8 +197,8 @@ int32_t halt(uint8_t status){
 
     // cannot halt base terminal
     if ( (cur_pid==0) || (cur_pid==1) || (cur_pid==2) ){
-        printf("can NOT halt base shell\n");
-        pid_list[0] = 0; // reset base shell pid for next run
+        printf("can NOT halt base shell!\n");
+        pid_list[cur_pid] = 0; // reset base shell pid for next run
         execute((uint8_t*)"shell");
         return 0;
     }

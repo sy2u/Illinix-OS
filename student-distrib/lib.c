@@ -32,12 +32,12 @@ void set_text_top(void) {
     screen_y = 0;
 }
 
-void set_screen_pos(uint16_t x, uint16_t y){
+void set_screen_pos_lib(uint16_t x, uint16_t y){
     screen_x = x;
     screen_y = y;
 }
 
-void save_screen_pos(uint16_t* x, uint16_t* y){
+void get_screen_pos_lib(uint16_t* x, uint16_t* y){
     *x = screen_x;
     *y = screen_y;
 }
@@ -290,7 +290,6 @@ void putc(uint8_t c) {
         if (screen_y == NUM_ROWS) scroll();
         screen_x %= NUM_COLS;
     }
-    // if(if_match()){ update_cursor(screen_x, screen_y); }
 }
 
 
