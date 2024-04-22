@@ -143,3 +143,14 @@ invalid:
     MOVL    $-1, %eax
     IRET 
 
+/* PIT Handler */
+.GLOBL pit_lnk                            
+pit_lnk:            
+    # esp, ebp changed, don't use pushal
+    PUSHAL
+    PUSHFL
+    CALL        pit_handler
+    # end of exec, pop all parameters
+    POPFL      
+    POPAL
+    IRET

@@ -1,8 +1,8 @@
 #include "keyboard.h"
 #include "terminal.h"
-// extern int flag;
-extern terminal term;
-extern int next;
+#include "schedule.h"
+
+extern terminal term_buf[NUM_TERM];
 
 // scan code table for look up
 char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@'}, 
@@ -66,9 +66,20 @@ int check_special(uint32_t input) {
  * Return Value: None
  */
 void keyboard_handler(void) {
+    uint32_t cur_vidmap = get_vidmap();
+    int32_t cur_term = get_cur_term();
     uint32_t input = inb(PS2_DATA), tmp = 0, i;
-    // for test control
-    next = (scan_code_tab[input][0]=='r');
+
+    // switch terminal
+    if( alt && input == F1 ){ terminal_switch(0);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    return; }
+    if( alt && input == F2 ){ terminal_switch(1);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    return; }
+    if( alt && input == F3 ){ terminal_switch(2);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    return; }
+
+    if( get_cur_sched() != get_cur_term() ){
+        set_vidmap(VRAM_ADDR);
+        set_kb_flag();
+    }
+
     // functional keys
     if (check_special(input)){
         send_eoi(KB_IRQ);
@@ -83,8 +94,8 @@ void keyboard_handler(void) {
     if (ctrl && scan_code_tab[input][0] == 'l') {
         clear();
         input_len = 0;
-        term.len = 0;
-        memset(term.buf, 0, sizeof(term.buf));
+        term_buf[cur_term].len = 0;
+        memset(term_buf[cur_term].buf, 0, sizeof(term_buf[cur_term].buf));
         update_cursor(0, 0);
         send_eoi(KB_IRQ);
         sti();
@@ -96,29 +107,29 @@ void keyboard_handler(void) {
         return;
     }
     // common keys
-    if( term.flag ){ // terminal read is waiting
+    if( term_buf[cur_term].flag ){ // terminal read is waiting
         if (scan_code_tab[input][shift] == '\n'){ // end of terminal read
                 putc(scan_code_tab[input][shift]);
-                if( term.flag ){
-                    term.buf[term.len++] = '\n';
-                    term.flag = 0;
+                if( term_buf[cur_term].flag ){
+                    term_buf[cur_term].buf[term_buf[cur_term].len++] = '\n';
+                    term_buf[cur_term].flag = 0;
                 }
         } else {
             if (scan_code_tab[input][0] == BKS) {
-                if (term.len > 0) {
-                    if (term.buf[--term.len] == TAB){ for (i = 0; i < 3; i++){ backspace(); } } // delete extra 3 spaces for TAB
+                if (term_buf[cur_term].len > 0) {
+                    if (term_buf[cur_term].buf[--term_buf[cur_term].len] == TAB){ for (i = 0; i < 3; i++){ backspace(); } } // delete extra 3 spaces for TAB
                     backspace();
                 }
-            } else if( term.len<127 ){ // input 127 chars for the max length, 1 reserved for '\n'
+            } else if( term_buf[cur_term].len<127 ){ // input 127 chars for the max length, 1 reserved for '\n'
                 if (scan_code_tab[input][0] >= 'a' && scan_code_tab[input][0] <= 'z'){
                     tmp ^= shift;
                     tmp ^= caps;
                     putc(scan_code_tab[input][tmp]);
-                    term.buf[term.len++] = scan_code_tab[input][tmp];
+                    term_buf[cur_term].buf[term_buf[cur_term].len++] = scan_code_tab[input][tmp];
                 } else {
                     if (scan_code_tab[input][0] == TAB){ for (i = 0; i < 4; i++){ putc(' '); } } 
                     else { putc(scan_code_tab[input][shift]); }
-                    term.buf[term.len++] = scan_code_tab[input][shift];
+                    term_buf[cur_term].buf[term_buf[cur_term].len++] = scan_code_tab[input][shift];
                 }
             }
         }
@@ -143,6 +154,12 @@ void keyboard_handler(void) {
             if (scan_code_tab[input][0] == '\n'){ input_len = 0; }
         }
     }
+
+    if( get_cur_sched() != get_cur_term() ){ 
+        set_vidmap(cur_vidmap); 
+        clear_kb_flag();
+    }
+
     send_eoi(KB_IRQ);
     sti();
 }

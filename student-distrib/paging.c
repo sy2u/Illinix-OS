@@ -32,6 +32,13 @@ void paging_init() {
     int vram_pte_idx = VRAM_ADDR / FOUR_KB;
     page_table_vram[vram_pte_idx].addr = (VRAM_ADDR >> 12); // write base addr, 12 bits for offset
     page_table_vram[vram_pte_idx].present = 1;
+    // vram buffers
+    page_table_vram[vram_pte_idx + 1].addr = ( (VRAM_ADDR+FOUR_KB) >> 12); // 0xb9000-0xba000
+    page_table_vram[vram_pte_idx + 1].present = 1;
+    page_table_vram[vram_pte_idx + 2].addr = ( (VRAM_ADDR+2*FOUR_KB) >> 12); // 0xba000-0xbb000
+    page_table_vram[vram_pte_idx + 2].present = 1;
+    page_table_vram[vram_pte_idx + 3].addr = ( (VRAM_ADDR+3*FOUR_KB) >> 12); // 0xbb000-0xbc000
+    page_table_vram[vram_pte_idx + 3].present = 1;
 
     // Set the first page table to present, writable, 4KB
     page_directory[0].addr = ((uint32_t)page_table_vram >> 12);
@@ -43,6 +50,8 @@ void paging_init() {
     page_directory[1].page_size = 1;
 
     // add vidmap page
+    page_directory[VIDMAP_ADDR / FOUR_MB].present = 1;
+    page_table_vidmap[0].present = 1;
     // write base addr, 12 bits for offset
     page_directory[VIDMAP_ADDR / FOUR_MB].addr = ((uint32_t)page_table_vidmap >> 12);
     page_table_vidmap[0].addr = (VRAM_ADDR >> 12); 
@@ -69,13 +78,22 @@ void set_user_page(uint32_t phys_addr){
     flush_tlb();
 }
 
-/* enable_vidmap_page
- * Description: Set present bit of vidmap page to 1
+/* set_vidmap
+ * Description: change VRAM mapping
  * Outputs: None
  * Side Effects: None
  * Return Value: None
  */
-void enable_vidmap_page(){
-    page_directory[VIDMAP_ADDR / FOUR_MB].present = 1;
-    page_table_vidmap[0].present = 1;
+void set_vidmap(uint32_t phys_addr){
+    page_table_vram[VRAM_ADDR/FOUR_KB].addr = (phys_addr >> 12); // write base addr, 12 bits for offset
+    page_table_vidmap[0].addr = (phys_addr >> 12);  // write base addr, 12 bits for offset
+    flush_tlb();
 }
+
+/* get_vidmap
+ * Description: get current VRAM mapping
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: None
+ */
+uint32_t get_vidmap(){ return page_table_vidmap[0].addr; }

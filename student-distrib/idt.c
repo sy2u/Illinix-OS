@@ -45,6 +45,7 @@ void init_idt(){
     }
     
     // set exception handlers
+    // all index of idt is given by Intel Document
     SET_IDT_ENTRY(idt[0x00], divide_error);
     SET_IDT_ENTRY(idt[0x01], intel_reserved);
     SET_IDT_ENTRY(idt[0x02], nmi_int);
@@ -66,6 +67,7 @@ void init_idt(){
     SET_IDT_ENTRY(idt[0x12], machine);
     SET_IDT_ENTRY(idt[0x13], SIMD_FP);
     // set interrupt handlers
+    SET_IDT_ENTRY(idt[0x20], pit_lnk);
     SET_IDT_ENTRY(idt[0x21], kb_lnk);
     SET_IDT_ENTRY(idt[0x28], rtc_lnk);
     // set system call handlers

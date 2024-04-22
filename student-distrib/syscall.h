@@ -4,7 +4,9 @@
 #include "filesystem.h"
 #include "terminal.h"
 #include "paging.h"
+#include "schedule.h"
 
+#define MIN_PROCESS_PID     3
 #define MAX_DESCS           8
 #define MAX_PIDS            6
 #define MAX_SHELL           3
@@ -36,15 +38,17 @@ typedef struct pcb_t {
     file_descriptor_t fds[MAX_DESCS];
     uint32_t cur_pid;
     uint32_t parent_pid;
-    uint32_t exe_esp;
-    uint32_t exe_ebp;
+    uint32_t esp;
+    uint32_t ebp;
     uint8_t args[BUF_SIZE];
     uint8_t exception;
-    uint8_t shell_flag;
 } pcb_t;
 
 extern pcb_t* get_pcb(uint32_t pid);
 extern pcb_t* get_cur_pcb();
+extern uint32_t get_cur_pid();
+
+extern uint8_t pid_list[MAX_PIDS];
 
 // system call function interface from Appendix B
 extern int32_t execute (const uint8_t* command);

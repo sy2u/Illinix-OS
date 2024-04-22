@@ -1,7 +1,9 @@
 #include "terminal.h"
+#include "schedule.h"
 
-terminal term;
+terminal term_buf[NUM_TERM];
 #define min(a, b) (a<b?a:b)
+
 
 /* terminal_open
  * Description: Initialize variables for terminal
@@ -11,9 +13,10 @@ terminal term;
  * Return Value: None
  */
 int32_t terminal_open (const uint8_t* filename) {
-    term.flag = 0;
-    memset(term.buf, 0, sizeof(term.buf));
-    term.len = 0;
+    int32_t cur_sched = get_cur_sched();
+    term_buf[cur_sched].flag = 0;
+    memset(term_buf[cur_sched].buf, 0, sizeof(term_buf[cur_sched].buf));
+    term_buf[cur_sched].len = 0;
     return 0;
 }
 
@@ -38,18 +41,19 @@ int32_t terminal_close (int32_t fd) {
  * Return Value: the actual length read from keyboard buffer
  */
 int32_t terminal_read (int32_t fd, void* buf, int32_t nbytes) {
+    int32_t cur_sched = get_cur_sched();
     // sanity check
     if( buf==NULL ){ return 0; }
     // read from kb buffer
-    term.flag = 1;
-    while (term.flag==1);
-    int len = min(nbytes, term.len);
-    memcpy(buf, term.buf, len);
+    term_buf[cur_sched].flag = 1;
+    while (term_buf[cur_sched].flag==1);
+    int len = min(nbytes, term_buf[cur_sched].len);
+    memcpy(buf, term_buf[cur_sched].buf, len);
     if( ((uint8_t*)buf)[len-1]!='\n'){ ((uint8_t*)buf)[len-1]='\n'; }
     // reset kb buffer
-    term.flag = 0;
-    memset(term.buf, 0, sizeof(term.buf));
-    term.len = 0;
+    term_buf[cur_sched].flag = 0;
+    memset(term_buf[cur_sched].buf, 0, sizeof(term_buf[cur_sched].buf));
+    term_buf[cur_sched].len = 0;
     return len;
 }
 

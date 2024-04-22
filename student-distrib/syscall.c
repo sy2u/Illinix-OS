@@ -1,7 +1,6 @@
 #include "syscall.h"
 
 uint8_t pid_list[MAX_PIDS] = {0,0,0,0,0,0}; // 0 for free, 1 for busy
-uint8_t shell_cnt = 0;
 
 // instantiate operations
 // LEAVE THESE TABLE HERE, IT CAUSE STRANGE ERROR IN HEADERR FILE
@@ -41,37 +40,16 @@ file_operations_t rtc_file_ops = {
     .close = rtc_close
 };
 
-/* get_pcb
- * Description: Get PCB for given PID
- * Inputs: pid -- Process ID for the PCB
- * Outputs: None
- * Side Effects: None
- * Return Value: PCB pointer
- */
 pcb_t* get_pcb(uint32_t pid) {
     return (pcb_t*) (EIGHT_MB - (pid+1) * EIGHT_KB);
 }
 
-/* get_cur_pid
- * Description: Get PID for current process
- * Inputs: None
- * Outputs: None
- * Side Effects: None
- * Return Value: PID
- */
 uint32_t get_cur_pid() {
     register uint32_t saved_esp asm("esp"); 
     uint32_t cur_pid = (EIGHT_MB - saved_esp) / EIGHT_KB;
     return cur_pid;
 }
 
-/* get_cur_pcb
- * Description: Get PCB pointer for current process
- * Inputs: None
- * Outputs: None
- * Side Effects: None
- * Return Value: pcb pointer
- */
 pcb_t* get_cur_pcb() {
     uint32_t cur_pid = get_cur_pid();
     return get_pcb(cur_pid);
@@ -92,10 +70,9 @@ int32_t execute(const uint8_t* command){
     uint8_t fname[MAX_CMD];
     uint8_t fbuf[4]; // 4 bytes reserved to read magic bytes for ELF and EIP
     uint8_t argbuf[MAX_CMD];
-    uint8_t shell_flag = 0;
     int32_t i, j, ret, pid, entry;
     dentry_t dentry;
-    pcb_t* pcb;
+    pcb_t *new_pcb, *cur_pcb;
 
     // check file validity
     if( command == 0 ){ return -1; } // check NULL ptr
@@ -104,17 +81,7 @@ int32_t execute(const uint8_t* command){
     fname[i] = '\0'; // make sure file name is NULL terminated
     ret = read_dentry_by_name(fname, &dentry);
     if( ret == -1 ){ return -1; } // file doesn't exist
-    // check shell num
-    if(strncmp((int8_t*)fname, (int8_t*)"shell", 5) == 0){
-        if( shell_cnt == MAX_SHELL ){
-            printf("Maximum number of shell is reached!\n");
-            return -1;
-        } else {
-            shell_flag = 1;
-            shell_cnt++;
-        }
-    }
-    // check ELF, first 4 bytes
+     // check ELF, first 4 bytes
     if( read_data(dentry.inode_num, 0, fbuf, 4) == -1 ){ return -1; }
     if( !(fbuf[0]== 0x7f && fbuf[1]=='E' && fbuf[2]=='L' && fbuf[3]=='F') ){ return -1; }
     // read EIP, byte 24-27
@@ -134,9 +101,9 @@ int32_t execute(const uint8_t* command){
         }
     }
     // reach maximum numbers of processes
-    if (i == MAX_PIDS) {
-        printf("Maximum number of pid is reached!\n");
-        return -1;
+    if (i == MAX_PIDS) { 
+        printf("Maximum number of processes reached!\n");
+        return -1; 
     }
     
     // set up paging
@@ -144,37 +111,43 @@ int32_t execute(const uint8_t* command){
     // load file into memory
     if( read_data(dentry.inode_num, 0, (uint8_t*)PROGRAM_IMAGE, get_file_size(dentry.inode_num)) == -1 ){ return -1; }
 
+    // save current process esp, ebp
+    if( pid > 2 ){ // no need when launching base shells
+        cur_pcb = get_cur_pcb();
+        register uint32_t saved_ebp asm("ebp");
+        register uint32_t saved_esp asm("esp");
+        cur_pcb->ebp = saved_ebp;
+        cur_pcb->esp = saved_esp;
+    }
+
+    // update sched_arr
+    sched_arr[get_cur_sched()] = pid;
+
     // create pcb
-    pcb = get_pcb(pid);
-    pcb->cur_pid = pid;
-    if( pid != 0 ){ pcb->parent_pid = (pid == 0) ? 0 : get_cur_pid(); } // get_cur_pid() may not work for first shell
-    register uint32_t saved_ebp asm("ebp");
-    register uint32_t saved_esp asm("esp");
-    pcb->exe_ebp = saved_ebp;
-    pcb->exe_esp = saved_esp;
+    new_pcb = get_pcb(pid);
+    new_pcb->cur_pid = pid;
+    if( pid != 0 ){ new_pcb->parent_pid = (pid == 0) ? 0 : get_cur_pid(); } // get_cur_pid() may not work for first shell
+    
     // set exception flag
-    pcb->exception = 0;
+    new_pcb->exception = 0;
     // open fds
     // stdin
-    pcb->fds[0].f_ops = &stdin_op;
-    pcb->fds[0].usage_flag = 0;
+    new_pcb->fds[0].f_ops = &stdin_op;
+    new_pcb->fds[0].usage_flag = 0;
     // stdout
-    pcb->fds[1].f_ops = &stdout_op;
-    pcb->fds[1].usage_flag = 0;
+    new_pcb->fds[1].f_ops = &stdout_op;
+    new_pcb->fds[1].usage_flag = 0;
 
     //set fds
     for (i = 2; i < 8; i ++){
-        pcb->fds[i].usage_flag = -1;   //set the 6 files to unalloc
-        pcb->fds[i].file_position = 0;
+        new_pcb->fds[i].usage_flag = -1;   //set the 6 files to unalloc
+        new_pcb->fds[i].file_position = 0;
     }
 
     // add arguments
-    memcpy(pcb->args, argbuf, MAX_CMD);
-    // record shell
-    pcb->shell_flag = shell_flag;
+    memcpy(new_pcb->args, argbuf, MAX_CMD);
 
     // prepare context switch
-    // flush_tlb();
     // setting ss0 to kernel’s stack segment
     tss.ss0 = KERNEL_DS;
     // kernel stack for a process grows form lower side of the 8-kb block
@@ -217,15 +190,15 @@ int32_t execute(const uint8_t* command){
  */
 int32_t halt(uint8_t status){
     pcb_t* cur_pcb = get_cur_pcb();
+    pcb_t* par_pcb = get_pcb(cur_pcb->parent_pid);
     uint32_t cur_pid = cur_pcb->cur_pid;
     uint32_t ret = (uint32_t)status;
     int i;
 
     // cannot halt base terminal
-    if (cur_pid == 0){
-        printf("can NOT halt base shell\n");
-        pid_list[0] = 0; // reset base shell pid
-        shell_cnt = 0; // reset shell cnt
+    if ( (cur_pid==0) || (cur_pid==1) || (cur_pid==2) ){
+        printf("can NOT halt base shell!\n");
+        pid_list[cur_pid] = 0; // reset base shell pid for next run
         execute((uint8_t*)"shell");
         return 0;
     }
@@ -235,11 +208,8 @@ int32_t halt(uint8_t status){
         return -1;
     }
 
-    // maintain shell_cnt
-    if( cur_pcb->shell_flag ){
-        cur_pcb->shell_flag = 0;
-        shell_cnt--;
-    }
+    // update cur_sched
+    sched_arr[get_cur_sched()] = cur_pcb->parent_pid;
 
     // clear opened file descriptors
     for (i = 0; i < MAX_DESCS; i++)
@@ -278,8 +248,8 @@ int32_t halt(uint8_t status){
                   ret            \n"
                 : /* no output */
                 : "r" (ret), \
-                  "r" (cur_pcb->exe_ebp), \
-                  "r" (cur_pcb->exe_esp)
+                  "r" (par_pcb->ebp), \
+                  "r" (par_pcb->esp)
                 : "eax", "ebp", "esp");
 
     return 0;
@@ -454,8 +424,7 @@ int32_t getargs (uint8_t* buf, int32_t nbytes){
 int32_t vidmap (uint8_t** screen_start){
     // sanity check
     if((uint32_t)screen_start < PROGRAM_VIRT_ADDR || (uint32_t)screen_start >= PROGRAM_VIRT_ADDR+FOUR_MB ){ return -1; }
-    // enable vidmap
-    enable_vidmap_page();
+    // set vidmap
     *screen_start = (uint8_t*)VIDMAP_ADDR;
     return 0;
 }
