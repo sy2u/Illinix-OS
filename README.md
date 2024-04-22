@@ -11,12 +11,11 @@ Possible Features:
 - [ ] **Text Editor**
     - writable file system
     - deploy vim
-- [ ] **Dynamic program paging**
+- [ ] **Malloc**
 - [ ] **Network Driver** (may require relevant knowledge)
 - [ ] **Signals** (difficult)  
 - [ ] **GUI** (difficult)  
 ## Checkpoint 5
-[+All tests Passed. Finished by Siying Yu & Xinchen Yin.+]
 - [x] **terminal switch**  
 - [x] **scheduling**  
 ## Checkpoint 3 & 4
