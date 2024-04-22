@@ -3,6 +3,13 @@
 #include "schedule.h"
 #include "lib.h"
 
+/* pit_init
+ * Description: initialize PIT hardware
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: None
+ */
 void pit_init() {
     outb(PIT_MODE, PIT_CMD);
     outb(FREQ_DIV & 0xFF, CHANEL_0);
@@ -10,6 +17,13 @@ void pit_init() {
     enable_irq(PIT_IRQ);
 }
 
+/* pit_handler
+ * Description: handler for PIT interrupt, used for scheduling
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: None
+ */
 void pit_handler() {
     scheduler();
     if( get_cur_sched() == get_cur_term() ){ update_term_cursor(); }

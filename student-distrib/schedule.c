@@ -5,11 +5,31 @@ uint8_t cur_term = 0; // TS
 
 int32_t sched_arr[SCHED_NUM] = {NO_TERM, NO_TERM, NO_TERM};
 
-
+/* get_cur_sched
+ * Description: get the terminal index of the current active process
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: the terminal index of the current active process
+ */
 int32_t get_cur_sched(){ return cur_sched; }
+
+/* get_cur_sched
+ * Description: get the terminal index of the current shown process
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: the terminal index of the current shown process
+ */
 int32_t get_cur_term(){ return cur_term; }
 
-
+/* terminal_switch
+ * Description: switch visible terminal
+ * Inputs: tar_term - next terminal to jump to
+ * Outputs: Switch screen
+ * Side Effects: Change VRAM and VBUF
+ * Return Value: 0 if success, -1 if fail
+ */
 int32_t terminal_switch(int tar_term){
     uint32_t cur_vidmap;
 
@@ -29,6 +49,13 @@ int32_t terminal_switch(int tar_term){
     return 0;
 }
 
+/* scheduler
+ * Description: run each process in turn, invisible to user
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: 0 if success, -1 if fail
+ */
 int32_t scheduler() {
     pcb_t *cur_pcb, *next_pcb;
     int32_t pre_sched = cur_sched;

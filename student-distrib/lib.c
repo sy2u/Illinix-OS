@@ -83,6 +83,10 @@ void update_cursor(int x, int y)
 	outb((uint8_t) ((pos >> 8) & 0xFF), VGA_PORT_2);
 }
 
+/* void update_term_cursor()
+ * Inputs: None
+ * Return Value: None
+ * Function: update cursor for current shown terminal*/
 void update_term_cursor(){
     uint16_t pos = term_buf[get_cur_term()].screen_y * NUM_COLS + term_buf[get_cur_term()].screen_x;
     outb(LOWER, VGA_PORT_1);

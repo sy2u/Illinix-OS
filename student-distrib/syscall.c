@@ -40,9 +40,24 @@ file_operations_t rtc_file_ops = {
     .close = rtc_close
 };
 
+/* get_cur_pcb
+ * Description: Get PCB pointer for current process
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: pcb pointer
+ */
 pcb_t* get_pcb(uint32_t pid) {
     return (pcb_t*) (EIGHT_MB - (pid+1) * EIGHT_KB);
 }
+
+/* get_cur_pid
+ * Description: Get PID for current process
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: PID
+ */
 
 uint32_t get_cur_pid() {
     register uint32_t saved_esp asm("esp"); 
@@ -50,6 +65,13 @@ uint32_t get_cur_pid() {
     return cur_pid;
 }
 
+/* get_pcb
+ * Description: Get PCB for given PID
+ * Inputs: pid -- Process ID for the PCB
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: PCB pointer
+ */
 pcb_t* get_cur_pcb() {
     uint32_t cur_pid = get_cur_pid();
     return get_pcb(cur_pid);
@@ -208,7 +230,7 @@ int32_t halt(uint8_t status){
         return -1;
     }
 
-    // update cur_sched
+    // update sched_arr
     sched_arr[get_cur_sched()] = cur_pcb->parent_pid;
 
     // clear opened file descriptors

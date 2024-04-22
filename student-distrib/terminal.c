@@ -1,9 +1,9 @@
 #include "terminal.h"
 #include "schedule.h"
 
-terminal term_buf[NUM_TERM];
 #define min(a, b) (a<b?a:b)
 
+terminal term_buf[NUM_TERM];
 
 /* terminal_open
  * Description: Initialize variables for terminal

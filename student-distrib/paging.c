@@ -94,6 +94,6 @@ void set_vidmap(uint32_t phys_addr){
  * Description: get current VRAM mapping
  * Outputs: None
  * Side Effects: None
- * Return Value: None
+ * Return Value: the mapped physical address for current process
  */
 uint32_t get_vidmap(){ return page_table_vidmap[0].addr; }

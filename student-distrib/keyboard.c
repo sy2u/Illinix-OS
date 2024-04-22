@@ -71,9 +71,9 @@ void keyboard_handler(void) {
     uint32_t input = inb(PS2_DATA), tmp = 0, i;
 
     // switch terminal
-    if( alt && input == F1 ){ terminal_switch(0);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    send_eoi(KB_IRQ);   sti();  return; }
-    if( alt && input == F2 ){ terminal_switch(1);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    send_eoi(KB_IRQ);   sti();  return; }
-    if( alt && input == F3 ){ terminal_switch(2);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    send_eoi(KB_IRQ);   sti();  return; }
+    if( alt && input == F1 ){ terminal_switch(0);   update_term_cursor();   send_eoi(KB_IRQ);   sti();  return; }
+    if( alt && input == F2 ){ terminal_switch(1);   update_term_cursor();   send_eoi(KB_IRQ);   sti();  return; }
+    if( alt && input == F3 ){ terminal_switch(2);   update_term_cursor();   send_eoi(KB_IRQ);   sti();  return; }
 
     // functional keys
     if (check_special(input)){
