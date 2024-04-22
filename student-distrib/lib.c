@@ -2,7 +2,10 @@
  * vim:ts=4 noexpandtab */
 
 #include "lib.h"
+#include "schedule.h"
 
+extern terminal term_buf[NUM_TERM];
+int keyboard_flag = 0;
 static int back_color = 0;
 
 #define VIDEO       0xB8000
@@ -19,27 +22,28 @@ static int back_color = 0;
 #define LOWER       0x0F
 #define UPPER       0x0E
 
-static int screen_x;
-static int screen_y;
 static char* video_mem = (char *)VIDEO;
+
+/* set_kb_flag
+ * Inputs: void
+ * Return Value: none
+ * Function: Indicate current output is given by keyboard */
+void set_kb_flag(){ keyboard_flag = 1; }
+
+/* clear_kb_flag
+ * Inputs: void
+ * Return Value: none
+ * Function: Clear keyboard input flag */
+void clear_kb_flag(){ keyboard_flag = 0; }
 
 /* void set_cursor_top(void);
  * Inputs: void
  * Return Value: none
  * Function: Set cursor to the top */
 void set_text_top(void) {
-    screen_x = 0;
-    screen_y = 0;
-}
-
-void set_screen_pos_lib(uint16_t x, uint16_t y){
-    screen_x = x;
-    screen_y = y;
-}
-
-void get_screen_pos_lib(uint16_t* x, uint16_t* y){
-    *x = screen_x;
-    *y = screen_y;
+    int32_t cur_out = keyboard_flag ? get_cur_term() : get_cur_sched();
+    term_buf[cur_out].screen_x = 0;
+    term_buf[cur_out].screen_y = 0;
 }
 
 /* void enable_cursor(void);
@@ -79,6 +83,14 @@ void update_cursor(int x, int y)
 	outb((uint8_t) ((pos >> 8) & 0xFF), VGA_PORT_2);
 }
 
+void update_term_cursor(){
+    uint16_t pos = term_buf[get_cur_term()].screen_y * NUM_COLS + term_buf[get_cur_term()].screen_x;
+    outb(LOWER, VGA_PORT_1);
+	outb((uint8_t) (pos & 0xFF), VGA_PORT_2);
+	outb(UPPER, VGA_PORT_1);
+	outb((uint8_t) ((pos >> 8) & 0xFF), VGA_PORT_2);
+}
+
 /* void get_cursor_position(void);
  * Inputs: none
  * Return Value: position in form of y * NUM_COLS + x
@@ -103,8 +115,7 @@ void clear(void) {
         *(uint8_t *)(video_mem + (i << 1)) = ' ';
         *(uint8_t *)(video_mem + (i << 1) + 1) = ATTRIB;
     }
-    screen_x = 0;
-    screen_y = 0;
+    set_text_top();
 }
 
 /* void blue(void);
@@ -259,16 +270,17 @@ int32_t puts(int8_t* s) {
  *   Return Value: none
  *   Function: scroll the screen for one row */
 void scroll() {
+    int32_t cur_out = keyboard_flag ? get_cur_term() : get_cur_sched();
 	int i;
-    screen_y--;
+    term_buf[cur_out].screen_y--;
 	for (i = 0; i < NUM_ROWS - 1; i++) {
 		memcpy((uint8_t *)(video_mem + (i * NUM_COLS * 2)),
 			   (uint8_t *)(video_mem + ((i + 1) * NUM_COLS * 2)),
 			   NUM_COLS * 2);
 	}
     for (i = 0; i < NUM_COLS; i++) {
-        *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + i) << 1)) = ' ';
-        *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1) + 1) = ATTRIB;
+        *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + i) << 1)) = ' ';
+        *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + term_buf[cur_out].screen_x) << 1) + 1) = ATTRIB;
     }
 }
 
@@ -277,19 +289,21 @@ void scroll() {
  * Return Value: void
  *  Function: Output a character to the console */
 void putc(uint8_t c) {
+    int32_t cur_out = keyboard_flag ? get_cur_term() : get_cur_sched();
     if(c == '\n' || c == '\r') {
-        screen_y++;
-        screen_x = 0;
-        screen_y = (screen_y + (screen_x / NUM_COLS));
-        if (screen_y == NUM_ROWS) scroll();
+        term_buf[cur_out].screen_y++;
+        term_buf[cur_out].screen_x = 0;
+        term_buf[cur_out].screen_y = (term_buf[cur_out].screen_y + (term_buf[cur_out].screen_x / NUM_COLS));
+        if (term_buf[cur_out].screen_y == NUM_ROWS) scroll();
     } else {
-        *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1)) = c;
-        *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1) + 1) = ATTRIB;
-        screen_x++;
-        screen_y = (screen_y + (screen_x / NUM_COLS));
-        if (screen_y == NUM_ROWS) scroll();
-        screen_x %= NUM_COLS;
+        *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + term_buf[cur_out].screen_x) << 1)) = c;
+        *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + term_buf[cur_out].screen_x) << 1) + 1) = ATTRIB;
+        term_buf[cur_out].screen_x++;
+        term_buf[cur_out].screen_y = (term_buf[cur_out].screen_y + (term_buf[cur_out].screen_x / NUM_COLS));
+        if (term_buf[cur_out].screen_y == NUM_ROWS) scroll();
+        term_buf[cur_out].screen_x %= NUM_COLS;
     }
+    if(keyboard_flag || (get_cur_term()==get_cur_sched())){ update_cursor(term_buf[cur_out].screen_x,term_buf[cur_out].screen_y); }
 }
 
 
@@ -593,16 +607,17 @@ void test_interrupts(void) {
  * Return Value: none
  * Function: erase a character on the screen*/
 void backspace() {
-    if (screen_x == 0 && screen_y > 0){
-        screen_y--;
-        screen_x = NUM_COLS - 1;
-        *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1)) = ' ';
-        *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1) + 1) = ATTRIB;
-        // if(if_match()){ update_cursor(screen_x, screen_y); }
+    int32_t cur_out = keyboard_flag ? get_cur_term() : get_cur_sched();
+    if (term_buf[cur_out].screen_x == 0 && term_buf[cur_out].screen_y > 0){
+        term_buf[cur_out].screen_y--;
+        term_buf[cur_out].screen_x = NUM_COLS - 1;
+        *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + term_buf[cur_out].screen_x) << 1)) = ' ';
+        *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + term_buf[cur_out].screen_x) << 1) + 1) = ATTRIB;
+        if(keyboard_flag || (get_cur_term()==get_cur_sched())){ update_cursor(term_buf[cur_out].screen_x,term_buf[cur_out].screen_y); }
         return ;
     }
-    screen_x--;
-    *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1)) = ' ';
-    *(uint8_t *)(video_mem + ((NUM_COLS * screen_y + screen_x) << 1) + 1) = ATTRIB;
-    // if(if_match()){ update_cursor(screen_x, screen_y); }
+    term_buf[cur_out].screen_x--;
+    *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + term_buf[cur_out].screen_x) << 1)) = ' ';
+    *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + term_buf[cur_out].screen_x) << 1) + 1) = ATTRIB;
+    if(keyboard_flag || (get_cur_term()==get_cur_sched())){ update_cursor(term_buf[cur_out].screen_x,term_buf[cur_out].screen_y); }
 }

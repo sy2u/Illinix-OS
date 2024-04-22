@@ -69,18 +69,15 @@ void keyboard_handler(void) {
     uint32_t cur_vidmap = get_vidmap();
     int32_t cur_term = get_cur_term();
     uint32_t input = inb(PS2_DATA), tmp = 0, i;
-    uint16_t org_x, org_y, cur_x, cur_y;
 
     // switch terminal
-    if(alt && input == F1){ terminal_switch(0); }
-    if(alt && input == F2){ terminal_switch(1); }
-    if(alt && input == F3){ terminal_switch(2); }
+    if( alt && input == F1 ){ terminal_switch(0);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    return; }
+    if( alt && input == F2 ){ terminal_switch(1);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    return; }
+    if( alt && input == F3 ){ terminal_switch(2);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    return; }
 
     if( get_cur_sched() != get_cur_term() ){
         set_vidmap(VRAM_ADDR);
-        get_screen_pos_lib(&org_x, &org_y);
-        get_screen_pos_buf(&cur_x, &cur_y);
-        set_screen_pos_lib(cur_x, cur_y);
+        set_kb_flag();
     }
 
     // functional keys
@@ -158,11 +155,9 @@ void keyboard_handler(void) {
         }
     }
 
-    if( get_cur_sched() != get_cur_term() ){
-        get_screen_pos_lib(&cur_x, &cur_y);
-        set_screen_pos_lib(org_x, org_y);
-        set_screen_pos_buf(cur_x, cur_y);
-        set_vidmap(cur_vidmap);   
+    if( get_cur_sched() != get_cur_term() ){ 
+        set_vidmap(cur_vidmap); 
+        clear_kb_flag();
     }
 
     send_eoi(KB_IRQ);

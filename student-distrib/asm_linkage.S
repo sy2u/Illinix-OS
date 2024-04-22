@@ -149,7 +149,7 @@ pit_lnk:
     # esp, ebp changed, don't use pushal
     PUSHAL
     PUSHFL
-    CALL        scheduler
+    CALL        pit_handler
     # end of exec, pop all parameters
     POPFL      
     POPAL

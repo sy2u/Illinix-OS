@@ -11,6 +11,6 @@ void pit_init() {
 }
 
 void pit_handler() {
-    send_eoi(PIT_IRQ);
     scheduler();
+    if( get_cur_sched() == get_cur_term() ){ update_term_cursor(); }
 }

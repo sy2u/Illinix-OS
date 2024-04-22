@@ -9,6 +9,8 @@ struct terminal{
     char buf[BUF_SIZE];
     int len;
     int flag;
+    int screen_x;
+    int screen_y;
 };
 typedef struct terminal terminal;
 

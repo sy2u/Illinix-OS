@@ -4,26 +4,11 @@ int32_t cur_sched = 0; // TA
 uint8_t cur_term = 0; // TS
 
 int32_t sched_arr[SCHED_NUM] = {NO_TERM, NO_TERM, NO_TERM};
-uint16_t screen_x[NUM_TERM], screen_y[NUM_TERM];
 
-void get_screen_pos_buf(uint16_t* x, uint16_t* y){ 
-  *x = screen_x[cur_term]; 
-  *y = screen_y[cur_term];
-}
-void set_screen_pos_buf(uint16_t x, uint16_t y){
-  screen_x[cur_term] = x;
-  screen_y[cur_term] = y;
-}
+
 int32_t get_cur_sched(){ return cur_sched; }
 int32_t get_cur_term(){ return cur_term; }
 
-void sched_buf_init(){
-    int i;
-    for(i = 0; i < NUM_TERM; i++){
-        screen_x[i] = 0;
-        screen_y[i] = 0;
-    }
-}
 
 int32_t terminal_switch(int tar_term){
     uint32_t cur_vidmap;
@@ -40,7 +25,6 @@ int32_t terminal_switch(int tar_term){
     if(tar_term != cur_sched){ set_vidmap(cur_vidmap); }
 
     // set parameters
-    update_cursor(screen_x[tar_term], screen_y[tar_term]);
     cur_term = tar_term;
 
     send_eoi(KB_IRQ);
@@ -52,7 +36,7 @@ int32_t scheduler() {
     pcb_t *cur_pcb, *next_pcb;
     int32_t pre_sched = cur_sched;
 
-    cur_sched = (cur_sched + 1) % SCHED_NUM;
+    cur_sched = (pre_sched + 1) % SCHED_NUM;
     cur_pcb = get_cur_pcb();
     next_pcb = get_pcb(sched_arr[cur_sched]);
 
@@ -63,10 +47,6 @@ int32_t scheduler() {
     
     // set vidmap
     if(cur_term == cur_sched){ set_vidmap(VRAM_ADDR); } else { set_vidmap(VBUF_ADDR + cur_sched*FOUR_KB); }
-    // set terminal parameter
-    get_screen_pos_lib(&(screen_x[pre_sched]),&(screen_y[pre_sched]));
-    set_screen_pos_lib(screen_x[cur_sched], screen_y[cur_sched]);
-    if(cur_sched == cur_term){ update_cursor(screen_x[cur_sched], screen_y[cur_sched]); }
 
     // launch base shells
     if (sched_arr[cur_sched] == NO_TERM) {
