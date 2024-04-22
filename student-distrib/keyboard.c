@@ -71,14 +71,9 @@ void keyboard_handler(void) {
     uint32_t input = inb(PS2_DATA), tmp = 0, i;
 
     // switch terminal
-    if( alt && input == F1 ){ terminal_switch(0);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    return; }
-    if( alt && input == F2 ){ terminal_switch(1);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    return; }
-    if( alt && input == F3 ){ terminal_switch(2);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    return; }
-
-    if( get_cur_sched() != get_cur_term() ){
-        set_vidmap(VRAM_ADDR);
-        set_kb_flag();
-    }
+    if( alt && input == F1 ){ terminal_switch(0);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    send_eoi(KB_IRQ);   sti();  return; }
+    if( alt && input == F2 ){ terminal_switch(1);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    send_eoi(KB_IRQ);   sti();  return; }
+    if( alt && input == F3 ){ terminal_switch(2);   update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);    send_eoi(KB_IRQ);   sti();  return; }
 
     // functional keys
     if (check_special(input)){
@@ -92,11 +87,15 @@ void keyboard_handler(void) {
         return;
     }
     if (ctrl && scan_code_tab[input][0] == 'l') {
+        set_vidmap(VRAM_ADDR);
+        set_kb_flag();
         clear();
         input_len = 0;
         term_buf[cur_term].len = 0;
         memset(term_buf[cur_term].buf, 0, sizeof(term_buf[cur_term].buf));
         update_cursor(0, 0);
+        set_vidmap(cur_vidmap); 
+        clear_kb_flag();
         send_eoi(KB_IRQ);
         sti();
         return;
@@ -106,6 +105,12 @@ void keyboard_handler(void) {
         sti();
         return;
     }
+
+    if( get_cur_sched() != get_cur_term() ){
+        set_vidmap(VRAM_ADDR);
+        set_kb_flag();
+    }
+
     // common keys
     if( term_buf[cur_term].flag ){ // terminal read is waiting
         if (scan_code_tab[input][shift] == '\n'){ // end of terminal read

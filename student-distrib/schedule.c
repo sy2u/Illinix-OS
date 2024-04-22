@@ -26,9 +26,6 @@ int32_t terminal_switch(int tar_term){
 
     // set parameters
     cur_term = tar_term;
-
-    send_eoi(KB_IRQ);
-    sti();
     return 0;
 }
 
