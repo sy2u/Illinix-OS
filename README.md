@@ -1,8 +1,24 @@
 # Development Log
 **Finished:** Record main file modified and main methods used.  
 **In progress:** Keep track of current progress (in green), and record unsolved questions (in red).
+## Extra Credit
+Possible Features:
+- [ ] **Terminal Related** (easy)
+    - input history
+    - automatic command completion
+- [ ] **Mouse**
+- [ ] **Speaker**
+- [ ] **Text Editor**
+    - writable file system
+    - deploy vim
+- [ ] **Dynamic program paging**
+- [ ] **Network Driver** (may require relevant knowledge)
+- [ ] **Signals** (difficult)  
+- [ ] **GUI** (difficult)  
 ## Checkpoint 5
-Time to start cp5 and extra credits!
+[+All tests Passed. Finished by Siying Yu & Xinchen Yin.+]
+- [x] **terminal switch**  
+- [x] **scheduling**  
 ## Checkpoint 3 & 4
 **Disc Note:** iret pop out 32-bit data -> pushl is needed.
 - [x] **execute**  
