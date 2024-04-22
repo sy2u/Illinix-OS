@@ -8,10 +8,11 @@ Possible Features:
     - automatic command completion
 - [ ] **Mouse**
 - [ ] **Speaker**
-- [ ] **Test Editor**
+- [ ] **Text Editor**
     - writable file system
     - deploy vim
 - [ ] **Dynamic program paging**
+- [ ] **Network Driver** (may require relevant knowledge)
 - [ ] **Signals** (difficult)  
 - [ ] **GUI** (difficult)  
 ## Checkpoint 5
