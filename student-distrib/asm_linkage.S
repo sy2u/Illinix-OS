@@ -83,9 +83,11 @@ exception_link(SIMD_FP, SIMD_FP_ERROR_CODE);
         ADDL $4, %esp                               ;\
         POPFL                                       ;\
         POPAL                                       ;\
+        STI                                         ;\
         IRET                                
 
 /* interrupt call wrappers */
+int_link(pit_lnk, pit_handler, 0x20);
 int_link(rtc_lnk, rtc_hdl, 0x28);
 int_link(kb_lnk, keyboard_handler, 0x21);
 
@@ -95,6 +97,7 @@ int_link(kb_lnk, keyboard_handler, 0x21);
 .GLOBL sys_lnk                            
 sys_lnk:            
     # eax shouldn't be saved, so don't use pushal
+    CLI
     PUSHL       %edi
     PUSHL       %esi
     PUSHL       %ecx
@@ -110,9 +113,11 @@ sys_lnk:
     PUSHL       %edx
     PUSHL       %ecx
     PUSHL       %ebx
+    STI
     # jump to corresponding system call
     CALL         *jumptable(, %eax, 4)
     # end of exec, pop all parameters
+    CLI
     ADDL        $12, %esp
     POPFL      
     POPL        %ebx                                 
@@ -120,7 +125,18 @@ sys_lnk:
     POPL        %ecx
     POPL        %esi
     POPL        %edi
+    STI
     IRET
+invalid:
+    POPFL                                       
+    POPL    %ebx                                 
+    POPL    %edx
+    POPL    %ecx
+    POPL    %esi
+    POPL    %edi
+    MOVL    $-1, %eax
+    STI
+    IRET 
 jumptable:
     .long   0           # place holder
     .long   halt
@@ -133,24 +149,3 @@ jumptable:
     .long   vidmap
     .long   set_handler
     .long   sigreturn
-invalid:
-    POPFL                                       
-    POPL    %ebx                                 
-    POPL    %edx
-    POPL    %ecx
-    POPL    %esi
-    POPL    %edi
-    MOVL    $-1, %eax
-    IRET 
-
-/* PIT Handler */
-.GLOBL pit_lnk                            
-pit_lnk:            
-    # esp, ebp changed, don't use pushal
-    PUSHAL
-    PUSHFL
-    CALL        pit_handler
-    # end of exec, pop all parameters
-    POPFL      
-    POPAL
-    IRET

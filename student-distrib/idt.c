@@ -1,5 +1,7 @@
 #include "idt.h"
 
+#define DEBUG
+
 /* init_idt
  * Description: Initialize IDT descriptors, set bits and insert handlers
  * Inputs: None
@@ -85,6 +87,23 @@ void exception_handler(uint32_t index, uint32_t EFLAG, struct x86_registers regs
     // squash exception
     pcb_t* pcb = get_cur_pcb();
     pcb->exception = 1;
+    #ifdef DEBUG
+        int i;
+        for( i = 0; i < 6; i++ ){
+            pcb_t* cur_pcb = get_pcb(i);
+            printf("Process %d PCB info:\n",i);
+            printf("pid=%d\n",cur_pcb->cur_pid);
+            printf("ebp=%d\n",cur_pcb->ebp);
+            printf("esp=%d\n",cur_pcb->esp);
+            printf("parent_pid=%d\n\n",cur_pcb->parent_pid);
+        }
+        asm volatile("movl %%cr2, %%eax \n"
+                    : /* no output */
+                    : /* no input */
+                    : "eax");
+        register uint32_t eax asm("eax");
+        printf("cr2=%u\n", eax);
+    #endif
     halt(index);
     // blue();
     // clear(); //clear the screen

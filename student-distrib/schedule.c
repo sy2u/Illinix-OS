@@ -5,6 +5,16 @@ uint8_t cur_term = 0; // TS
 
 int32_t sched_arr[SCHED_NUM] = {NO_TERM, NO_TERM, NO_TERM};
 
+/* init_cur_sched
+ * Description: initialize scheduled pid for the first call of scheduler
+                make sure term 0-2 and pid 0-2 have exactly 1 to 1 mapping
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: None
+ */
+void init_cur_sched(){ cur_sched = -1; }
+
 /* get_cur_sched
  * Description: get the terminal index of the current active process
  * Inputs: None
@@ -74,9 +84,7 @@ int32_t scheduler() {
 
     // launch base shells
     if (sched_arr[cur_sched] == NO_TERM) {
-        sched_arr[cur_sched] = cur_sched;
-        send_eoi(PIT_IRQ);
-        sti();
+        sched_arr[cur_sched] = (cur_sched - 1) % SCHED_NUM; // shell for terminal 1 would be launched first
         execute((uint8_t*)"shell");
     }
 
@@ -86,8 +94,6 @@ int32_t scheduler() {
 
     set_user_page(EIGHT_MB + sched_arr[cur_sched] * FOUR_MB);
 
-    send_eoi(PIT_IRQ);
-    sti();
     // Jump to nex return 
     asm volatile("movl %0, %%ebp \n\
                   movl %1, %%esp \n\

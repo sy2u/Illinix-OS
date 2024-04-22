@@ -96,6 +96,8 @@ int32_t execute(const uint8_t* command){
     dentry_t dentry;
     pcb_t *new_pcb, *cur_pcb;
 
+    cli();
+
     // check file validity
     if( command == 0 ){ return -1; } // check NULL ptr
     // get file name
@@ -148,7 +150,7 @@ int32_t execute(const uint8_t* command){
     // create pcb
     new_pcb = get_pcb(pid);
     new_pcb->cur_pid = pid;
-    if( pid != 0 ){ new_pcb->parent_pid = (pid == 0) ? 0 : get_cur_pid(); } // get_cur_pid() may not work for first shell
+    new_pcb->parent_pid = (pid == 0) ? 0 : get_cur_pid(); // get_cur_pid() may not work for first shell
     
     // set exception flag
     new_pcb->exception = 0;
@@ -217,6 +219,8 @@ int32_t halt(uint8_t status){
     uint32_t ret = (uint32_t)status;
     int i;
 
+    cli();
+    
     // cannot halt base terminal
     if ( (cur_pid==0) || (cur_pid==1) || (cur_pid==2) ){
         printf("can NOT halt base shell!\n");

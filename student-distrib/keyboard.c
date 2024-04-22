@@ -71,19 +71,17 @@ void keyboard_handler(void) {
     uint32_t input = inb(PS2_DATA), tmp = 0, i;
 
     // switch terminal
-    if( alt && input == F1 ){ terminal_switch(0);   update_term_cursor();   send_eoi(KB_IRQ);   sti();  return; }
-    if( alt && input == F2 ){ terminal_switch(1);   update_term_cursor();   send_eoi(KB_IRQ);   sti();  return; }
-    if( alt && input == F3 ){ terminal_switch(2);   update_term_cursor();   send_eoi(KB_IRQ);   sti();  return; }
+    if( alt && input == F1 ){ terminal_switch(0);   update_term_cursor();   send_eoi(KB_IRQ);   return; }
+    if( alt && input == F2 ){ terminal_switch(1);   update_term_cursor();   send_eoi(KB_IRQ);   return; }
+    if( alt && input == F3 ){ terminal_switch(2);   update_term_cursor();   send_eoi(KB_IRQ);   return; }
 
     // functional keys
     if (check_special(input)){
         send_eoi(KB_IRQ);
-        sti();
         return;
     }
     if (input < 0 || input > NUM_SCAN || scan_code_tab[input][0] == 0) {
         send_eoi(KB_IRQ);
-        sti();
         return;
     }
     if (ctrl && scan_code_tab[input][0] == 'l') {
@@ -97,12 +95,10 @@ void keyboard_handler(void) {
         set_vidmap(cur_vidmap); 
         clear_kb_flag();
         send_eoi(KB_IRQ);
-        sti();
         return;
     }
     if (ctrl || alt) {
         send_eoi(KB_IRQ);
-        sti();
         return;
     }
 
@@ -166,5 +162,4 @@ void keyboard_handler(void) {
     }
 
     send_eoi(KB_IRQ);
-    sti();
 }

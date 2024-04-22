@@ -55,7 +55,6 @@ void rtc_hdl(){
     inb(REG_DATA);          // throw content
     // end of interrupt, enable interrupts
     send_eoi(RTC_IRQ);
-    sti();
 }
 
 
