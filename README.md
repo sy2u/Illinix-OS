@@ -18,6 +18,7 @@ Possible Features:
 - [ ] **Malloc:** [+Roman+]
     - [ ] kernel support
     - [ ] demo user program
+- [ ] **Reboot Shutdown Power Control** (easy) 
 - [ ] **Network Driver** (may require relevant knowledge, but should be quick)
 - [ ] **Signals** (difficult)  
 - [ ] **GUI** (super difficult)  
