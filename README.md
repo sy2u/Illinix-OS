@@ -16,7 +16,7 @@ Possible Features:
 - [ ] **Signals** (difficult)  
 - [ ] **GUI** (super difficult)  
 ## Checkpoint 5
-[+All tests Passed. Finished by Siying Yu & Xinchen Yin.+]
+[-Please keep testing it. TA would do stress test, so let us try our best to break and fix the OS before them lol.-]
 - [x] **terminal switch**  
 - [x] **scheduling**  
 ## Checkpoint 3 & 4
