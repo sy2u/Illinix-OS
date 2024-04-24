@@ -3,18 +3,18 @@
 **In progress:** Keep track of current progress (in green), and record unsolved questions (in red).
 ## Extra Credit
 Possible Features:
-- [ ] **Terminal Related** (easy)
-    - input history
-    - automatic command completion
+- [ ] **Terminal Related**
+    - [ ] input history
+    - [ ] automatic command completion: [+Victor+]
 - [ ] **Mouse**
 - [ ] **Speaker**
 - [ ] **Text Editor**
-    - writable file system
-    - deploy vim
-- [ ] **Dynamic program paging**
-- [ ] **Network Driver** (may require relevant knowledge)
+    - [ ] writable file system
+    - [ ] deploy vim
+- [ ] **Malloc：**  [+Roman+]
+- [ ] **Network Driver** (may require relevant knowledge, but should be quick)
 - [ ] **Signals** (difficult)  
-- [ ] **GUI** (difficult)  
+- [ ] **GUI** (super difficult)  
 ## Checkpoint 5
 [+All tests Passed. Finished by Siying Yu & Xinchen Yin.+]
 - [x] **terminal switch**  
