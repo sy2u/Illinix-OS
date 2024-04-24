@@ -6,12 +6,18 @@ Possible Features:
 - [ ] **Terminal Related**
     - [ ] input history
     - [ ] automatic command completion: [+Victor+]
-- [ ] **Mouse**
-- [ ] **Speaker**
+- [ ] **Mouse:** [+Xinchen+]
+    - [ ] driver
+    - [ ] demo user program
+- [ ] **Speaker:** [+Siying+]
+    - [ ] driver
+    - [ ] demo user program
 - [ ] **Text Editor**
     - [ ] writable file system
-    - [ ] deploy vim
-- [ ] **Malloc：**  [+Roman+]
+    - [ ] deploy vim / other demo user program
+- [ ] **Malloc:** [+Roman+]
+    - [ ] kernel support
+    - [ ] demo user program
 - [ ] **Network Driver** (may require relevant knowledge, but should be quick)
 - [ ] **Signals** (difficult)  
 - [ ] **GUI** (super difficult)  
