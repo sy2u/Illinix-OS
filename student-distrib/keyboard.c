@@ -3,6 +3,7 @@
 #include "schedule.h"
 
 extern terminal term_buf[NUM_TERM];
+extern uint32_t note_freq[10];
 
 // scan code table for look up
 char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@'}, 
@@ -21,7 +22,7 @@ char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@
                                     {'.', '>'}, {'/', '?'}, {0x0, 0x0}, {0x0, 0x0}, 
                                     {0x0, 0x0}, {' ', ' '}};
 
-int shift = 0, ctrl = 0, alt = 0, caps = 0, input_len = 0;
+int shift = 0, ctrl = 0, alt = 0, caps = 0, input_len = 0, f1 = 0;
 /* keyboard_init
  * Description: Initialize keyboard, enable IRQ1
  * Inputs: None
@@ -52,6 +53,13 @@ int check_special(uint32_t input) {
     case R_SHIFT:   shift = 1;  return 1;
     case R_SHIFT_R: shift = 0;  return 1;
     case CAPS:      caps ^= 1;  return 1;
+    case F1:        
+        f1 ^= 1;    
+        uint32_t cur_vidmap = get_vidmap();
+        if( get_cur_sched() != get_cur_term() ){ set_vidmap(VRAM_ADDR);  set_kb_flag();  }
+        if(f1){ printf("Entering Keyboard Piano Mode.\n"); } else { printf("Exit Keyboard Piano Mode.\n"); }
+        if( get_cur_sched() != get_cur_term() ){ set_vidmap(cur_vidmap); clear_kb_flag();}
+        return 1;
     default:break;
     }
     return 0;
@@ -71,9 +79,9 @@ void keyboard_handler(void) {
     uint32_t input = inb(PS2_DATA), tmp = 0, i;
 
     // switch terminal
-    if( alt && input == F1 ){ terminal_switch(0);   update_term_cursor();   send_eoi(KB_IRQ);   return; }
-    if( alt && input == F2 ){ terminal_switch(1);   update_term_cursor();   send_eoi(KB_IRQ);   return; }
-    if( alt && input == F3 ){ terminal_switch(2);   update_term_cursor();   send_eoi(KB_IRQ);   return; }
+    if( alt && (input == F1) ){ terminal_switch(0);   update_term_cursor();   send_eoi(KB_IRQ);   return; }
+    if( alt && (input == F2) ){ terminal_switch(1);   update_term_cursor();   send_eoi(KB_IRQ);   return; }
+    if( alt && (input == F3) ){ terminal_switch(2);   update_term_cursor();   send_eoi(KB_IRQ);   return; }
 
     // functional keys
     if (check_special(input)){
@@ -102,12 +110,30 @@ void keyboard_handler(void) {
         return;
     }
 
-    if( get_cur_sched() != get_cur_term() ){
-        set_vidmap(VRAM_ADDR);
-        set_kb_flag();
+    // speaker demo: keyboard piano
+    if (f1) { 
+        send_eoi(KB_IRQ);
+        if( get_cur_sched() != get_cur_term() ){ set_vidmap(VRAM_ADDR);  set_kb_flag();  } // limit printf to current terminal
+        // sanity check
+        if( input < NUM_1 || input > NUM_0 ){
+            printf("Not valid input. Please press numbers from 0 to 9!\n");
+            if( get_cur_sched() != get_cur_term() ){ set_vidmap(cur_vidmap); clear_kb_flag();} // restore original paging
+            return;
+        }
+        // play sound
+        printf("Playing note: %d\n", input-1); // input "1" begins from 0x02
+        if( get_cur_sched() != get_cur_term() ){ set_vidmap(cur_vidmap); clear_kb_flag();} // restore original paging
+        // allow PIT interrupt for beeping
+        sti();
+        keyboard_piano(input);
+        return;
     }
 
     // common keys
+    if( get_cur_sched() != get_cur_term() ){ // limit printf to current terminal
+        set_vidmap(VRAM_ADDR);
+        set_kb_flag();
+    }
     if( term_buf[cur_term].flag ){ // terminal read is waiting
         if (scan_code_tab[input][shift] == '\n'){ // end of terminal read
                 putc(scan_code_tab[input][shift]);
@@ -155,11 +181,9 @@ void keyboard_handler(void) {
             if (scan_code_tab[input][0] == '\n'){ input_len = 0; }
         }
     }
-
     if( get_cur_sched() != get_cur_term() ){ 
         set_vidmap(cur_vidmap); 
         clear_kb_flag();
     }
-
     send_eoi(KB_IRQ);
 }

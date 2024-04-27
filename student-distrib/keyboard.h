@@ -7,6 +7,7 @@
 #include "lib.h"
 #include "asm_linkage.h"
 #include "rtc.h"
+#include "speaker.h"
 
 #define BKS         (0x08)
 #define TAB         (0x09)
@@ -30,6 +31,9 @@
 #define F1          (0X3B)
 #define F2          (0X3C)
 #define F3          (0X3D)
+
+#define NUM_1       (0x02)
+#define NUM_0       (0x0B)
 
 #define MAX_INPUT   127
 
