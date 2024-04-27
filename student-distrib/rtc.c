@@ -5,6 +5,7 @@
 
 // global variable
 rtc_t rtc_info[NUM_TERM];
+rtc_t timer_speaker;
 
 // RTC Interrupt Interface
 /* rtc_init
@@ -25,7 +26,7 @@ void rtc_init(){
     outb(REG_A, REG_PORT);  // select reg A, disable NMI
     prev = inb(REG_DATA);
     outb(REG_A, REG_PORT);	
-    outb((prev & MAST_LOW_4) | RTC_RATE, REG_DATA); // rate is the bottom 4 bits
+    outb((prev & MAST_LOW_4) | RTC_RATE, REG_DATA); // rate is the bottom 4 bits, base freq = 1024Hz
     // enable pic ports
     enable_irq(RTC_IRQ); 
 }
@@ -44,10 +45,17 @@ void rtc_hdl(){
     for(i = 0; i < NUM_TERM; i++){
         if(rtc_info[i].rtc_en){
             rtc_info[i].rtc_cnt--;
-        if(rtc_info[i].rtc_cnt <= 0){
-                rtc_info[i].rtc_int = 1;
-                rtc_info[i].rtc_cnt = rtc_info[i].rtc_set_cnt;
-            }
+            if(rtc_info[i].rtc_cnt <= 0){
+                    rtc_info[i].rtc_int = 1;
+                    rtc_info[i].rtc_cnt = rtc_info[i].rtc_set_cnt;
+                }
+        }
+    }
+    // update speaker timer counter
+    if(timer_speaker.rtc_en){
+        timer_speaker.rtc_cnt--; 
+        if(timer_speaker.rtc_cnt <= 0){
+            timer_speaker.rtc_int = 1;
         }
     }
     // make sure keep receiving interrupts
@@ -134,4 +142,12 @@ void rtc_set_freq(int32_t freq){
     int32_t cur_sched = get_cur_sched();
     rtc_info[cur_sched].rtc_set_cnt = RTC_MAX_FREQ / freq;
     rtc_info[cur_sched].rtc_cnt = rtc_info[cur_sched].rtc_set_cnt;
+}
+
+void rtc_speaker(){
+    timer_speaker.rtc_en = 1;
+    timer_speaker.rtc_int = 0;
+    timer_speaker.rtc_cnt = 10; // approximately 10ms
+    while(!timer_speaker.rtc_int);
+    timer_speaker.rtc_en = 0;
 }

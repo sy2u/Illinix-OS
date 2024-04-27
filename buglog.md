@@ -10,6 +10,8 @@ When typing into the terminal, the keyboard echo chars are seperated in all thre
 Sometimes when command is typed in terminal 1, the program would be executed in terminal 2 or 3. This is caused by error index in terminal_read(). Since terminal read is always managed by the current active process and wouldn't make change to the VRAM, the corresponding terminal buffer should always be the cur_sched, instead of cur_term. Fixed by changeing buffer index.
 - Cursor update latency \
 When switching terminal, cursor is not always immediately updated. Sometimes it would wait until the keyboard interrupt happened to update the cursor position. Reason: Cursor is intially only updated in lib.c and in scheduler, but not in terminal_switch. Though scheduler should be fast enough to update the cursor without being notices, it's not working ideally. Solved by manully update cursor each time terminal_switch is called.
+- Random page fault \
+After opening test machine for some time, page faults would be raised after some random time. Caused by not CLI in syscall, interrupt and exception handlers. PIT interrupt sometimes would happened in the middle of pushing or popping, causing register values to be messed up. Fixed by handle all CLI and STI in assembly linkage.
 ## Checkpoint 4
 - Page Fault for vidmap  
 When fish is running, page fault is raised. This is caused by when adding a new page table, write priority is not given. Solved by set writing priority bit in both PDE and PTE.  
