@@ -9,16 +9,19 @@ Possible Features:
 - [ ] **Mouse:** [+Xinchen+]
     - [ ] driver
     - [ ] demo user program
-- [ ] **Speaker:** [+Siying+]
-    - [ ] driver
-    - [ ] demo user program
+- [x] **Speaker:** [+Siying+]
+    - [x] driver
+    - [x] demo program: Press `F1` to enter or exit speaker testing mode.
 - [ ] **Text Editor**
     - [ ] writable file system
     - [ ] deploy vim / other demo user program
 - [ ] **Malloc:** [+Roman+]
     - [ ] kernel support
     - [ ] demo user program
-- [ ] **Reboot Shutdown Power Control** (easy) 
+- [ ] **Reboot Shutdown Power Control**
+- [ ] **CMOS**
+    - [ ] driver
+    - [ ] demo: terminal status bar
 - [ ] **Network Driver** (may require relevant knowledge, but should be quick)
 - [ ] **Signals** (difficult)  
 - [ ] **GUI** (super difficult)  
