@@ -18,10 +18,10 @@ Possible Features:
 - [ ] **Malloc:** [+Roman+]
     - [ ] kernel support
     - [ ] demo user program
-- [ ] **Reboot Shutdown Power Control**
-- [ ] **CMOS**
-    - [ ] driver
-    - [ ] demo: terminal status bar
+- [ ] **Reboot Shutdown Power Control** (super easy)  
+- [ ] **CMOS** [+Siying+]
+    - [ ] driver  
+    - [ ] demo: terminal status bar  
 - [ ] **Network Driver** (may require relevant knowledge, but should be quick)
 - [ ] **Signals** (difficult)  
 - [ ] **GUI** (super difficult)  
