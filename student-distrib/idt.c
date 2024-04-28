@@ -1,7 +1,5 @@
 #include "idt.h"
 
-#define DEBUG
-
 /* init_idt
  * Description: Initialize IDT descriptors, set bits and insert handlers
  * Inputs: None

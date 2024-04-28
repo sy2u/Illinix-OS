@@ -3,6 +3,7 @@
 
 #include "lib.h"
 #include "i8259.h"
+#include "cmos.h"
 
 #define PIT_IRQ 0
 // divide base frequency of 1.193182 MHz to roughly 10 Hz

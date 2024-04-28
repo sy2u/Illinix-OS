@@ -5,13 +5,19 @@
 #include "schedule.h"
 
 extern terminal term_buf[NUM_TERM];
+extern unsigned char second, minute, hour, day, month;
+extern unsigned int year;
+extern uint8_t cur_kernel_mode[NUM_TERM];
+
 int keyboard_flag = 0;
+int status_bar_flag = 0;
 static int back_color = 0;
+static int front_color = 0x07;
 
 #define VIDEO       0xB8000
 #define NUM_COLS    80
-#define NUM_ROWS    25
-#define ATTRIB      0x07 + back_color;
+#define NUM_ROWS    (25-1) // reserve one row for status bar
+#define ATTRIB      front_color + back_color;
 
 #define VGA_PORT_1  0x3D4
 #define VGA_PORT_2  0x3D5
@@ -23,6 +29,79 @@ static int back_color = 0;
 #define UPPER       0x0E
 
 static char* video_mem = (char *)VIDEO;
+
+/* update_status_bar
+ * Inputs: void
+ * Return Value: none
+ * Function: Output current status to the status bar */
+void update_status_bar(){
+    int i;
+    char *month_msg = "", *suffix = "", *mode_msg = "";
+    uint8_t cur_term = get_cur_term();
+    // save original setting
+    int front_color_save = front_color;
+    int back_color_save = back_color;
+    int orig_x = term_buf[cur_term].screen_x;
+    int orig_y = term_buf[cur_term].screen_y;
+    // set flag
+    status_bar_flag = 1;
+    // set white background and black text
+    cli();
+    front_color = 0x00;
+    back_color = 0x70;
+    // set cursor to the last line, print from left for date
+    term_buf[cur_term].screen_x = 1;
+    term_buf[cur_term].screen_y = NUM_ROWS;
+    // print status bar
+    for (i = NUM_COLS * NUM_ROWS; i < NUM_COLS * (NUM_ROWS + 1 ); i++) {
+        *(uint8_t *)(video_mem + (i << 1)) = ' ';
+        *(uint8_t *)(video_mem + (i << 1) + 1) = ATTRIB;
+    }
+    // make sure printing to current terminal
+    switch (month) {
+        case 1:     month_msg = "January";      break;
+        case 2:     month_msg = "February";     break;
+        case 3:     month_msg = "March";        break;
+        case 4:     month_msg = "April";        break;
+        case 5:     month_msg = "May";          break;
+        case 6:     month_msg = "June";         break;
+        case 7:     month_msg = "July";         break;
+        case 8:     month_msg = "August";       break;
+        case 9:     month_msg = "September";    break;
+        case 10:    month_msg = "October";      break;
+        case 11:    month_msg = "November";     break;
+        case 12:    month_msg = "December";     break;
+        default:    month_msg = "Unknown";      break;
+    }
+    switch (day%10) {
+    case 1:     suffix = "st";      break;
+    case 2:     suffix = "nd";      break;
+    case 3:     suffix = "rd";      break;
+    default:    suffix = "th";      break;
+    }
+    printf("%s %d%s ", month_msg, day, suffix);
+    if( hour < 10 ){ printf("0"); } printf("%d:",hour);
+    if( minute < 10 ){ printf("0"); } printf("%d:",minute);
+    if( second < 10 ){ printf("0"); } printf("%d ",second);
+    printf("%d UTC-5",year);
+    // print from right for current mode
+    switch (cur_kernel_mode[cur_term]) {
+    case SHELL_MODE:    mode_msg = "Shell Mode";        break;
+    case SPEAKER_MODE:  mode_msg = "Keyboard Piano Mode";      break;
+    default:            mode_msg = "Unknown Mode";      break;
+    }
+    term_buf[cur_term].screen_x = NUM_COLS-strlen(mode_msg)-1;
+    term_buf[cur_term].screen_y = NUM_ROWS;
+    printf("%s",mode_msg);
+    // restore settings
+    front_color = front_color_save;
+    back_color = back_color_save;
+    term_buf[cur_term].screen_x = orig_x;
+    term_buf[cur_term].screen_y = orig_y;
+    status_bar_flag = 0;
+    sti();
+}
+
 
 /* set_kb_flag
  * Inputs: void
@@ -298,16 +377,16 @@ void putc(uint8_t c) {
         term_buf[cur_out].screen_y++;
         term_buf[cur_out].screen_x = 0;
         term_buf[cur_out].screen_y = (term_buf[cur_out].screen_y + (term_buf[cur_out].screen_x / NUM_COLS));
-        if (term_buf[cur_out].screen_y == NUM_ROWS) scroll();
+        if(!status_bar_flag){ if (term_buf[cur_out].screen_y == NUM_ROWS) scroll(); }
     } else {
         *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + term_buf[cur_out].screen_x) << 1)) = c;
         *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + term_buf[cur_out].screen_x) << 1) + 1) = ATTRIB;
         term_buf[cur_out].screen_x++;
         term_buf[cur_out].screen_y = (term_buf[cur_out].screen_y + (term_buf[cur_out].screen_x / NUM_COLS));
-        if (term_buf[cur_out].screen_y == NUM_ROWS) scroll();
+        if(!status_bar_flag){ if (term_buf[cur_out].screen_y == NUM_ROWS) scroll(); }
         term_buf[cur_out].screen_x %= NUM_COLS;
     }
-    if(keyboard_flag || (get_cur_term()==get_cur_sched())){ update_cursor(term_buf[cur_out].screen_x,term_buf[cur_out].screen_y); }
+    if(keyboard_flag || ((!status_bar_flag)&&(get_cur_term()==get_cur_sched()))){ update_cursor(term_buf[cur_out].screen_x,term_buf[cur_out].screen_y); }
 }
 
 
