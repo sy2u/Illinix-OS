@@ -5,6 +5,9 @@
 extern terminal term_buf[NUM_TERM];
 extern uint32_t note_freq[10];
 
+uint8_t cur_kernel_mode[NUM_TERM] = {SHELL_MODE, SHELL_MODE, SHELL_MODE};
+uint8_t per_kernel_mode[NUM_TERM] = {SHELL_MODE, SHELL_MODE, SHELL_MODE};
+
 // scan code table for look up
 char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@'}, 
                                     {'3', '#'}, {'4', '$'}, {'5', '%'}, {'6', '^'},
@@ -22,7 +25,7 @@ char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@
                                     {'.', '>'}, {'/', '?'}, {0x0, 0x0}, {0x0, 0x0}, 
                                     {0x0, 0x0}, {' ', ' '}};
 
-int shift = 0, ctrl = 0, alt = 0, caps = 0, input_len = 0, f1 = 0;
+int shift = 0, ctrl = 0, alt = 0, caps = 0, input_len = 0, f1[NUM_TERM] = {0,0,0};
 /* keyboard_init
  * Description: Initialize keyboard, enable IRQ1
  * Inputs: None
@@ -43,6 +46,8 @@ void keyboard_init(void) {
  * Return Value: None
  */
 int check_special(uint32_t input) {
+    uint32_t cur_vidmap = get_vidmap();
+    int32_t cur_term = get_cur_term();
     switch (input) {
     case L_ALT:     alt = 1;    return 1;
     case L_ALT_R:   alt = 0;    return 1;
@@ -54,13 +59,18 @@ int check_special(uint32_t input) {
     case R_SHIFT_R: shift = 0;  return 1;
     case CAPS:      caps ^= 1;  return 1;
     case F1:        
-        f1 ^= 1;    
-        uint32_t cur_vidmap = get_vidmap();
+        f1[cur_term] ^= 1;    
         if( get_cur_sched() != get_cur_term() ){ set_vidmap(VRAM_ADDR);  set_kb_flag();  }
-        if(f1){ printf("Entering Keyboard Piano Mode.\n"); } else { printf("Exit Keyboard Piano Mode.\n"); }
+        if(f1[cur_term]){
+            per_kernel_mode[cur_term] = cur_kernel_mode[cur_term];
+            cur_kernel_mode[cur_term] = SPEAKER_MODE;
+            printf("Entering Keyboard Piano Mode.\n"); }
+        else { 
+            cur_kernel_mode[cur_term] = per_kernel_mode[cur_term];
+            printf("Exit Keyboard Piano Mode.\n"); }
         if( get_cur_sched() != get_cur_term() ){ set_vidmap(cur_vidmap); clear_kb_flag();}
         return 1;
-    default:break;
+    default:                    break;
     }
     return 0;
 }
@@ -111,7 +121,7 @@ void keyboard_handler(void) {
     }
 
     // speaker demo: keyboard piano
-    if (f1) { 
+    if (f1[cur_term]) { 
         send_eoi(KB_IRQ);
         if( get_cur_sched() != get_cur_term() ){ set_vidmap(VRAM_ADDR);  set_kb_flag();  } // limit printf to current terminal
         // sanity check

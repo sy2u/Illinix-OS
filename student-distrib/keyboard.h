@@ -8,6 +8,10 @@
 #include "asm_linkage.h"
 #include "rtc.h"
 #include "speaker.h"
+#include "cmos.h"
+
+#define SHELL_MODE      0
+#define SPEAKER_MODE    1
 
 #define BKS         (0x08)
 #define TAB         (0x09)

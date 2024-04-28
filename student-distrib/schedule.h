@@ -3,6 +3,7 @@
 
 #include "syscall.h"
 #include "types.h"
+#include "pit.h"
 
 #define NUM_TERM    3
 #define SCHED_NUM   3
