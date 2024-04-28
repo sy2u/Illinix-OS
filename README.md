@@ -4,14 +4,16 @@
 ## Extra Credit
 Possible Features:
 - [ ] **Terminal Related**
-    - [ ] input history
+    - [ ] input history: [+Siying+]
     - [ ] automatic command completion: [+Victor+]
 - [ ] **Mouse:** [+Xinchen+]
     - [ ] driver
     - [ ] demo user program
 - [x] **Speaker:** [+Siying+]
     - [x] driver
-    - [x] demo program: Press `F1` to enter or exit speaker testing mode.
+    - [x] demo program
+        - Press `F1` to enter or exit speaker testing mode.
+        - Add `-soundhw pcspk` to the property of test machine.
 - [ ] **Text Editor**
     - [ ] writable file system
     - [ ] deploy vim / other demo user program
@@ -21,7 +23,8 @@ Possible Features:
 - [ ] **Reboot Shutdown Power Control** (super easy)  
 - [x] **CMOS:** [+Siying+]
     - [x] driver  
-    - [x] demo: terminal status bar  
+    - [x] demo: Status Bar
+        - Showing real time and current mode (Shell/Speaker)  
 - [ ] **Network Driver** (may require relevant knowledge, but should be quick)
 - [ ] **Signals** (difficult)  
 - [ ] **GUI** (super difficult)  
