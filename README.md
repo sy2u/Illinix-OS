@@ -4,10 +4,12 @@
 ## Extra Credit
 Possible Features:
 - [ ] **Terminal Related**
-    - [ ] input history: [+Siying+]
+    - [x] input history: [+Siying+]
+        - Press `up` or `down` to restore input history 
+        - Only support shell mode 
     - [ ] automatic command completion: [+Victor+]
 - [ ] **Mouse:** [+Xinchen+]
-    - [ ] driver
+    - [x] driver
     - [ ] demo user program
 - [x] **Speaker:** [+Siying+]
     - [x] driver
@@ -20,7 +22,9 @@ Possible Features:
 - [ ] **Malloc:** [+Roman+]
     - [ ] kernel support
     - [ ] demo user program
-- [ ] **Reboot Shutdown Power Control** (super easy)  
+- [ ] **Reboot Shutdown Power Control:** [+Siying+]
+    - [ ] kernel support
+    - [ ] demo program
 - [x] **CMOS:** [+Siying+]
     - [x] driver  
     - [x] demo: Status Bar
