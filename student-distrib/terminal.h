@@ -4,15 +4,25 @@
 #include "lib.h"
 #include "keyboard.h"
 
-#define BUF_SIZE 128
-struct terminal{
+#define BUF_SIZE    128
+#define HIST_DEPTH  5
+
+typedef struct history{
     char buf[BUF_SIZE];
+    int len;
+} history_t;
+
+typedef struct terminal{
+    char buf[BUF_SIZE];
+    history_t hist[HIST_DEPTH]; // ring buffer
+    uint8_t hpos; // history buffer head position
+    uint8_t entry_cnt; // history total num count
+    int8_t read_idx;
     int len;
     int flag;
     int screen_x;
     int screen_y;
-};
-typedef struct terminal terminal;
+} terminal;
 
 int32_t terminal_open (const uint8_t* filename);
 int32_t terminal_close (int32_t fd);

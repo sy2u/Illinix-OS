@@ -4,6 +4,9 @@
 #include "types.h"
 #include "rtc.h"
 
+#define NUM_1       (0x02)
+#define NUM_0       (0x0B)
+
 void play_sound(uint32_t freq);
 void nosound();
 void beep(uint32_t freq);

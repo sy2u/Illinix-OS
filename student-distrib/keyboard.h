@@ -9,6 +9,7 @@
 #include "rtc.h"
 #include "speaker.h"
 #include "cmos.h"
+#include "history.h"
 
 #define SHELL_MODE      0
 #define SPEAKER_MODE    1
@@ -36,13 +37,15 @@
 #define F2          (0X3C)
 #define F3          (0X3D)
 
-#define NUM_1       (0x02)
-#define NUM_0       (0x0B)
+#define EXTENDED    (0xE0)
+#define UP          (0X48)
+#define DOWN        (0X50)
 
 #define MAX_INPUT   127
 
-extern void keyboard_init(void);
+void keyboard_init(void);
+void keyboard_handler(void);
 
-extern void keyboard_handler(void);
+void switch_speaker_mode();
 
 #endif

@@ -3,6 +3,8 @@
 
 /* middle C freqs:         do   re   mi   fa   so   la   si   do   re   mi */
 uint32_t note_freq[10] = {262, 293, 330, 349, 392, 440, 494, 523, 587, 659};
+extern uint8_t cur_term;
+extern int32_t cur_sched;
 
 /* keyboard_piano
  * Description: play the corresponding sound of the pressed keyboard
@@ -12,6 +14,19 @@ uint32_t note_freq[10] = {262, 293, 330, 349, 392, 440, 494, 523, 587, 659};
  * Return Value: None
  */
 void keyboard_piano(uint16_t input){
+	uint32_t cur_vidmap = get_vidmap();
+	if( cur_sched != cur_term ){ set_vidmap(VRAM_ADDR);  set_kb_flag();  } // limit printf to current terminal
+	// sanity check
+	if( input < NUM_1 || input > NUM_0 ){
+		printf("Not valid input. Please press numbers from 0 to 9!\n");
+		if( cur_sched != cur_term ){ set_vidmap(cur_vidmap); clear_kb_flag();} // restore original paging
+		return;
+	}
+	// play sound
+	printf("Playing note: %d\n", input-1); // input "1" begins from 0x02
+	if( cur_sched != cur_term ){ set_vidmap(cur_vidmap); clear_kb_flag();} // restore original paging
+	// allow PIT interrupt for beeping
+    sti();
     beep(note_freq[input-2]); // freq list start from 0
 }
 
