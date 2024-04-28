@@ -6,7 +6,8 @@ Possible Features:
 - [ ] **Terminal Related**
     - [x] input history: [+Siying+]
         - Press `up` or `down` to restore input history 
-        - Only support shell mode 
+        - Support all terminals and nested process calls
+        - Should only be tested in shell mode (speaker mode has no terminal read)
     - [ ] automatic command completion: [+Victor+]
 - [ ] **Mouse:** [+Xinchen+]
     - [x] driver
@@ -22,16 +23,16 @@ Possible Features:
 - [ ] **Malloc:** [+Roman+]
     - [ ] kernel support
     - [ ] demo user program
-- [ ] **Reboot Shutdown Power Control:** [+Siying+]
+- [ ] **Reboot Shutdown Power Control** (super easy)
     - [ ] kernel support
     - [ ] demo program
 - [x] **CMOS:** [+Siying+]
     - [x] driver  
     - [x] demo: Status Bar
         - Showing real time and current mode (Shell/Speaker)  
-- [ ] **Network Driver** (may require relevant knowledge, but should be quick)
-- [ ] **Signals** (difficult)  
+- [ ] **Signals:** [+Xinchen+]
 - [ ] **GUI** (super difficult)  
+- [ ] **Network Driver** (need relevant knowledge, but should be quick)
 ## Checkpoint 5
 [-Please keep testing it. TA would do stress test, so let us try our best to break and fix the OS before them lol.-]
 - [x] **terminal switch**  
