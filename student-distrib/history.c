@@ -13,14 +13,14 @@ extern uint8_t cur_term;
  * Return Value: None
  */
 void save_history(){
-    uint8_t tpos = (term_buf[cur_term].hpos + term_buf[cur_term].entry_cnt) % HIST_DEPTH; // next position to be inserted
-    if(term_buf[cur_term].entry_cnt == HIST_DEPTH){
-        term_buf[cur_term].hpos = (term_buf[cur_term].hpos + 1) % HIST_DEPTH;
+    uint8_t tpos = (term_buf[cur_term].hist.hpos + term_buf[cur_term].hist.entry_cnt) % HIST_DEPTH; // next position to be inserted
+    if(term_buf[cur_term].hist.entry_cnt == HIST_DEPTH){
+        term_buf[cur_term].hist.hpos = (term_buf[cur_term].hist.hpos + 1) % HIST_DEPTH;
     } else {
-        term_buf[cur_term].entry_cnt++;
+        term_buf[cur_term].hist.entry_cnt++;
     }
-    term_buf[cur_term].hist[tpos].len = term_buf[cur_term].len;
-    memcpy(term_buf[cur_term].hist[tpos].buf, term_buf[cur_term].buf, BUF_SIZE);
+    term_buf[cur_term].hist.len[tpos] = term_buf[cur_term].len;
+    memcpy(term_buf[cur_term].hist.buf[tpos], term_buf[cur_term].buf, BUF_SIZE);
 }
 
 /* restore_history_up
@@ -35,7 +35,7 @@ void restore_history_up(){
     uint8_t tpos;
     uint32_t cur_vidmap = get_vidmap();
     // sanity check
-    if( term_buf[cur_term].read_idx == term_buf[cur_term].entry_cnt - 1 ){ return; } // no more history
+    if( term_buf[cur_term].read_idx == term_buf[cur_term].hist.entry_cnt - 1 ){ return; } // no more history
     // update read_count
     term_buf[cur_term].read_idx++;
     // clear all original outputs
@@ -46,9 +46,9 @@ void restore_history_up(){
         backspace();
     }
     // put into current buffer
-    tpos = (term_buf[cur_term].hpos + term_buf[cur_term].entry_cnt - term_buf[cur_term].read_idx - 1) % HIST_DEPTH;
-    memcpy(term_buf[cur_term].buf, term_buf[cur_term].hist[tpos].buf, BUF_SIZE);
-    term_buf[cur_term].len = term_buf[cur_term].hist[tpos].len;
+    tpos = (term_buf[cur_term].hist.hpos + term_buf[cur_term].hist.entry_cnt - term_buf[cur_term].read_idx - 1) % HIST_DEPTH;
+    memcpy(term_buf[cur_term].buf, term_buf[cur_term].hist.buf[tpos], BUF_SIZE);
+    term_buf[cur_term].len = term_buf[cur_term].hist.len[tpos];
     // output to current terminal
     for( i = 0; i < term_buf[cur_term].len; i++ ){ putc(term_buf[cur_term].buf[i]); }
     set_vidmap(cur_vidmap); 
@@ -79,9 +79,9 @@ void restore_history_down(){
     }
     if( term_buf[cur_term].read_idx == -1 ){ set_vidmap(cur_vidmap); clear_kb_flag();    return; }
     // put into current buffer
-    tpos = (term_buf[cur_term].hpos + term_buf[cur_term].entry_cnt - term_buf[cur_term].read_idx - 1) % HIST_DEPTH;
-    memcpy(term_buf[cur_term].buf, term_buf[cur_term].hist[tpos].buf, BUF_SIZE);
-    term_buf[cur_term].len = term_buf[cur_term].hist[tpos].len;
+    tpos = (term_buf[cur_term].hist.hpos + term_buf[cur_term].hist.entry_cnt - term_buf[cur_term].read_idx - 1) % HIST_DEPTH;
+    memcpy(term_buf[cur_term].buf, term_buf[cur_term].hist.buf[tpos], BUF_SIZE);
+    term_buf[cur_term].len = term_buf[cur_term].hist.len[tpos];
     // output to current terminal
     for( i = 0; i < term_buf[cur_term].len; i++ ){ putc(term_buf[cur_term].buf[i]); }
     set_vidmap(cur_vidmap); 

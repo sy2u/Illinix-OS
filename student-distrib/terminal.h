@@ -8,15 +8,15 @@
 #define HIST_DEPTH  5
 
 typedef struct history{
-    char buf[BUF_SIZE];
-    int len;
+    char buf[HIST_DEPTH][BUF_SIZE];
+    int len[HIST_DEPTH];
+    uint8_t hpos; // history buffer head position
+    int8_t entry_cnt; // history total num count
 } history_t;
 
 typedef struct terminal{
     char buf[BUF_SIZE];
-    history_t hist[HIST_DEPTH]; // ring buffer
-    uint8_t hpos; // history buffer head position
-    uint8_t entry_cnt; // history total num count
+    history_t hist;
     int8_t read_idx;
     int len;
     int flag;

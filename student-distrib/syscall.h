@@ -42,6 +42,7 @@ typedef struct pcb_t {
     uint32_t ebp;
     uint8_t args[BUF_SIZE];
     uint8_t exception;
+    uint8_t pre_hist_id;
 } pcb_t;
 
 extern pcb_t* get_pcb(uint32_t pid);

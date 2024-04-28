@@ -3,6 +3,7 @@
 #include "rtc.h"
 #include "schedule.h"
 
+extern int32_t cur_sched;
 // global variable
 rtc_t rtc_info[NUM_TERM];
 rtc_t timer_speaker;
@@ -75,7 +76,6 @@ void rtc_hdl(){
  * Return Value: Always 0
  */
 int32_t rtc_open(const uint8_t* filename){
-    int32_t cur_sched = get_cur_sched();
     rtc_set_freq(2); // set to 2Hz by default
     rtc_info[cur_sched].rtc_int = 0;
     rtc_info[cur_sched].rtc_en = 1;
@@ -90,7 +90,6 @@ int32_t rtc_open(const uint8_t* filename){
  * Return Value: Always 0
  */
 int32_t rtc_close(int32_t fd){
-    int32_t cur_sched = get_cur_sched();
     rtc_info[cur_sched].rtc_en = 0;
     return 0;
 }
@@ -103,7 +102,6 @@ int32_t rtc_close(int32_t fd){
  * Return Value: Always 0
  */
 int32_t rtc_read(int32_t fd, void* buf, int32_t nbytes){
-    int32_t cur_sched = get_cur_sched();
     while(!rtc_info[cur_sched].rtc_int);   // wait for interrupt
     rtc_info[cur_sched].rtc_int = 0;
     return 0;
@@ -139,7 +137,6 @@ int32_t rtc_write(int32_t fd, const void* buf, int32_t nbytes){
  * Return Value: None
  */
 void rtc_set_freq(int32_t freq){
-    int32_t cur_sched = get_cur_sched();
     rtc_info[cur_sched].rtc_set_cnt = RTC_MAX_FREQ / freq;
     rtc_info[cur_sched].rtc_cnt = rtc_info[cur_sched].rtc_set_cnt;
 }

@@ -1,6 +1,11 @@
 #include "syscall.h"
 
+uint8_t pre_hist_list[MAX_PIDS-MAX_SHELL] = {0,0,0}; // 0 for free, 1 for busy
 uint8_t pid_list[MAX_PIDS] = {0,0,0,0,0,0}; // 0 for free, 1 for busy
+extern int32_t cur_sched;
+extern int32_t sched_arr[SCHED_NUM];
+extern terminal term_buf[NUM_TERM];
+history_t pre_hist[MAX_PIDS-MAX_SHELL]; // at most 3 previous history would be needed
 
 // instantiate operations
 // LEAVE THESE TABLE HERE, IT CAUSE STRANGE ERROR IN HEADERR FILE
@@ -145,7 +150,7 @@ int32_t execute(const uint8_t* command){
     }
 
     // update sched_arr
-    sched_arr[get_cur_sched()] = pid;
+    sched_arr[cur_sched] = pid;
 
     // create pcb
     new_pcb = get_pcb(pid);
@@ -161,6 +166,22 @@ int32_t execute(const uint8_t* command){
     // stdout
     new_pcb->fds[1].f_ops = &stdout_op;
     new_pcb->fds[1].usage_flag = 0;
+
+    // init terminals
+    if( sched_arr[cur_sched]>= 2 ){ // not base shell, store parent history
+        // assign pre_hist id
+        for( i = 0; i < MAX_PIDS-MAX_SHELL; i++ ){
+            if( pre_hist_list[i] == 0 ){
+                new_pcb->pre_hist_id = i;
+                pre_hist_list[i] = 1;
+                break;
+            }
+        } // no sanity check, cause this is secured by os itself, won't fail
+        for( i = 0; i < HIST_DEPTH; i++ ){
+            pre_hist[new_pcb->pre_hist_id] = term_buf[cur_sched].hist;
+        }
+    }
+    terminal_open(0);
 
     //set fds
     for (i = 2; i < 8; i ++){
@@ -234,8 +255,15 @@ int32_t halt(uint8_t status){
         return -1;
     }
 
+    // restore terminals
+    if( sched_arr[cur_sched]>= 2 ){
+        for( i = 0; i < HIST_DEPTH; i++ ){ term_buf[cur_sched].hist = pre_hist[cur_pcb->pre_hist_id]; }
+    }
+    term_buf[cur_sched].read_idx = -1; // reset
+    pre_hist_list[cur_pcb->pre_hist_id] = 0;
+
     // update sched_arr
-    sched_arr[get_cur_sched()] = cur_pcb->parent_pid;
+    sched_arr[cur_sched] = cur_pcb->parent_pid;
 
     // clear opened file descriptors
     for (i = 0; i < MAX_DESCS; i++)

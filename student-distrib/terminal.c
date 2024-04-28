@@ -4,6 +4,7 @@
 #define min(a, b) (a<b?a:b)
 
 terminal term_buf[NUM_TERM];
+extern int32_t cur_sched;
 
 /* terminal_open
  * Description: Initialize variables for terminal
@@ -14,17 +15,16 @@ terminal term_buf[NUM_TERM];
  */
 int32_t terminal_open (const uint8_t* filename) {
     int i;
-    int32_t cur_sched = get_cur_sched();
     term_buf[cur_sched].flag = 0;
     memset(term_buf[cur_sched].buf, 0, sizeof(term_buf[cur_sched].buf));
     term_buf[cur_sched].len = 0;
-    term_buf[cur_sched].hpos = 0;
-    term_buf[cur_sched].entry_cnt = 0;
-    term_buf[cur_sched].read_idx = -1; // points to most recent read entry
+    term_buf[cur_sched].hist.hpos = 0;
+    term_buf[cur_sched].hist.entry_cnt = 0;
     for( i = 0; i < HIST_DEPTH; i++ ){
-        term_buf[cur_sched].hist[i].len = 0;
-        memset(term_buf[cur_sched].hist[i].buf, 0, BUF_SIZE*sizeof(char)); 
+        term_buf[cur_sched].hist.len[i] = 0;
+        memset(term_buf[cur_sched].hist.buf, 0, BUF_SIZE*sizeof(char)); 
     }
+    term_buf[cur_sched].read_idx = -1; // points to most recent read entry
     return 0;
 }
 
@@ -49,7 +49,6 @@ int32_t terminal_close (int32_t fd) {
  * Return Value: the actual length read from keyboard buffer
  */
 int32_t terminal_read (int32_t fd, void* buf, int32_t nbytes) {
-    int32_t cur_sched = get_cur_sched();
     // sanity check
     if( buf==NULL ){ return 0; }
     // read from kb buffer

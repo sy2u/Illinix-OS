@@ -15,24 +15,6 @@ int32_t sched_arr[SCHED_NUM] = {NO_TERM, NO_TERM, NO_TERM};
  */
 void init_cur_sched(){ cur_sched = -1; }
 
-/* get_cur_sched
- * Description: get the terminal index of the current active process
- * Inputs: None
- * Outputs: None
- * Side Effects: None
- * Return Value: the terminal index of the current active process
- */
-int32_t get_cur_sched(){ return cur_sched; }
-
-/* get_cur_sched
- * Description: get the terminal index of the current shown process
- * Inputs: None
- * Outputs: None
- * Side Effects: None
- * Return Value: the terminal index of the current shown process
- */
-int32_t get_cur_term(){ return cur_term; }
-
 /* terminal_switch
  * Description: switch visible terminal
  * Inputs: tar_term - next terminal to jump to
@@ -84,7 +66,7 @@ int32_t scheduler() {
 
     // launch base shells
     if (sched_arr[cur_sched] == NO_TERM) {
-        sched_arr[cur_sched] = (cur_sched - 1) % SCHED_NUM; // shell for terminal 1 would be launched first
+        sched_arr[cur_sched] = (cur_sched - 1) % SCHED_NUM;
         execute((uint8_t*)"shell");
     }
 
