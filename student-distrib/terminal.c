@@ -13,10 +13,18 @@ terminal term_buf[NUM_TERM];
  * Return Value: None
  */
 int32_t terminal_open (const uint8_t* filename) {
+    int i;
     int32_t cur_sched = get_cur_sched();
     term_buf[cur_sched].flag = 0;
     memset(term_buf[cur_sched].buf, 0, sizeof(term_buf[cur_sched].buf));
     term_buf[cur_sched].len = 0;
+    term_buf[cur_sched].hpos = 0;
+    term_buf[cur_sched].entry_cnt = 0;
+    term_buf[cur_sched].read_idx = -1; // points to most recent read entry
+    for( i = 0; i < HIST_DEPTH; i++ ){
+        term_buf[cur_sched].hist[i].len = 0;
+        memset(term_buf[cur_sched].hist[i].buf, 0, BUF_SIZE*sizeof(char)); 
+    }
     return 0;
 }
 
