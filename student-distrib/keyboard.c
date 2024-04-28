@@ -89,8 +89,10 @@ void keyboard_handler(void) {
     // input history: cursor up & down key support
     if (extended_flag) {
         extended_flag = 0;
-        if( input == UP ){ restore_history_up(); }
-        if( input == DOWN ){ restore_history_down(); }
+        if( !f1[cur_term] ){
+            if( input == UP ){ restore_history_up(); }
+            if( input == DOWN ){ restore_history_down(); }
+        }
         send_eoi(KB_IRQ);
         return;
     }
