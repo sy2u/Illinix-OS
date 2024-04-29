@@ -91,6 +91,17 @@ void update_status_bar(){
     case SPEAKER_MODE:  mode_msg = "Keyboard Piano Mode";      break;
     default:            mode_msg = "Unknown Mode";      break;
     }
+    switch (cur_kernel_mode[cur_term]) {
+    case SHELL_MODE:    mode_msg = "Shell Mode | Terminal 1";        break;
+    case SPEAKER_MODE:  mode_msg = "Keyboard Piano Mode | Terminal 1";      break;
+    default:            mode_msg = "Unknown Mode | Terminal 1";      break;
+    }
+    switch (cur_term) {
+    case 0: mode_msg[strlen(mode_msg)-1] = '1';   break;
+    case 1: mode_msg[strlen(mode_msg)-1] = '2';   break;
+    case 2: mode_msg[strlen(mode_msg)-1] = '3';   break;
+    default: mode_msg[strlen(mode_msg)-1] = 'x';  break;
+    }
     term_buf[cur_term].screen_x = NUM_COLS-strlen(mode_msg)-1;
     term_buf[cur_term].screen_y = NUM_ROWS;
     printf("%s",mode_msg);
