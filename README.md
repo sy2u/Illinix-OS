@@ -17,13 +17,13 @@ Possible Features:
     - [x] demo program
         - Press `F1` to enter or exit speaker testing mode.
         - Add `-soundhw pcspk` to the property of test machine.
-- [ ] **Text Editor**
+- [ ] **Text Editor:** [+Roman & Siying+]
     - [ ] writable file system
-    - [ ] deploy vim / other demo user program
+    - [ ] demo: vim / echo / touch
 - [ ] **Malloc:** [+Roman+]
     - [ ] kernel support
     - [ ] demo user program
-- [ ] **Reboot Shutdown Power Control** (super easy)
+- [ ] **Reboot Shutdown Power Control:** [+Victor+]
     - [ ] kernel support
     - [ ] demo program
 - [x] **CMOS:** [+Siying+]
