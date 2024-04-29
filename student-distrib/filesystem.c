@@ -14,13 +14,13 @@ bootBlock_t* boot_ptr;
  * Inputs: inode: inode index
  *          offset: number of bytes to move ahead before starting read
  *          buf: the buffer to output file contents in
- *          length: the number of bytes to read
+ *          length: the number of bytes to written
  * Outputs: None
  * Side Effects: None
- * Return Value: Returns number of bytes read, returns -1 if failed
+ * Return Value: Returns number of bytes wrote, returns -1 if failed
  */   
 int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length){
-
+    return 0;
 }
 
 
