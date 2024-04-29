@@ -19,7 +19,8 @@ static int front_color = 0x07;
 #define VIDEO       0xB8000
 #define NUM_COLS    80
 #define NUM_ROWS    (25-1) // reserve one row for status bar
-#define ATTRIB      front_color + back_color;
+#define ATTRIB      (front_color + back_color)
+#define ATTRIB_REV  (0x70) // high light remove step
 
 #define VGA_PORT_1  0x3D4
 #define VGA_PORT_2  0x3D5
@@ -31,6 +32,14 @@ static int front_color = 0x07;
 #define UPPER       0x0E
 
 static char* video_mem = (char *)VIDEO;
+
+void reset_attrib(int mouse_x, int mouse_y) {
+    *(uint8_t *)(VIDEO + ((NUM_COLS * mouse_y + mouse_x) << 1) + 1) = ATTRIB;
+}
+
+void set_attrib(int mouse_x, int mouse_y) {
+    *(uint8_t *)(VIDEO + ((NUM_COLS * mouse_y + mouse_x) << 1) + 1) = ATTRIB_REV;
+}
 
 /* update_status_bar
  * Inputs: void

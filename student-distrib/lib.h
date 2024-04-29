@@ -29,6 +29,9 @@ void set_kb_flag();
 void clear_kb_flag();
 void update_term_cursor();
 void update_status_bar();
+// mouse interface
+void reset_attrib(int mouse_x, int mouse_y);
+void set_attrib(int mouse_x, int mouse_y);
 
 void* memset(void* s, int32_t c, uint32_t n);
 void* memset_word(void* s, int32_t c, uint32_t n);
