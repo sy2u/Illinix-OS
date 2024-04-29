@@ -5,7 +5,6 @@
 
 extern int32_t cur_sched;
 extern uint8_t cur_term;
-extern mouse_t mouse_info;
 
 /* pit_init
  * Description: initialize PIT hardware

@@ -102,5 +102,5 @@ void update_mouse(){
     mouse_info.pre_x = mouse_info.cur_x;
     mouse_info.pre_y = mouse_info.cur_y;
     set_attrib(mouse_info.cur_x, mouse_info.cur_y);
-    mouse_info.update_flag = 0;
+    mouse_info.update_flag = 0; // update finished
 }
