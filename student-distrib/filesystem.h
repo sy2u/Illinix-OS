@@ -43,6 +43,7 @@ void init_filesys_addr(uint32_t start_addr,uint32_t addr_end);
 int32_t read_dentry_by_name (const uint8_t* fname, dentry_t* dentry);
 int32_t read_dentry_by_index (uint32_t index, dentry_t* dentry);
 int32_t read_data (uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length);
+int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length);
 
 // reads nbytes bytes of data from file into buf, uses read_data
 int32_t fread (int32_t fd, void* buf, int32_t nbytes);

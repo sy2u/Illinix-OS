@@ -9,6 +9,20 @@ uint32_t addr_end;
 
 bootBlock_t* boot_ptr;
 
+/* write_data
+ * Description: given an inode, offset, and length, write buf content into file
+ * Inputs: inode: inode index
+ *          offset: number of bytes to move ahead before starting read
+ *          buf: the buffer to output file contents in
+ *          length: the number of bytes to read
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: Returns number of bytes read, returns -1 if failed
+ */   
+int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length){
+
+}
+
 
 /* init_filesys_addr
  * Description: inits the file system
