@@ -29,6 +29,12 @@ Possible Features:
         - [x] touch
         - [x] rm
         - [ ] echo
+    - Load user program into filesystem: [piazza guidence](https://piazza.com/class/lr8pz9xmnozbh/post/500)
+        - touch and rm are already provided in fsdir, so no need to make and copy them in syscalls folder. All commands you need to deploy the system on your computer are listed below.
+        - In fsdir: `dos2unix frame0.txt`, `dos2unix frame1.txt`
+        - In mp3_group_43: `./createfs -i fsdir -o student-distrib/filesys_img`
+        - In student-distrib: `make clean && make dep && sudo make`
+
 - [ ] **Malloc:** [+Roman+]
     - [ ] kernel support
     - [ ] demo user program
