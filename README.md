@@ -2,7 +2,6 @@
 **Finished:** Record main file modified and main methods used.  
 **In progress:** Keep track of current progress (in green), and record unsolved questions (in red).
 ## Extra Credit
-Possible Features:
 - [ ] **Terminal Related**
     - [x] input history: [+Siying+]
         - Press `up` or `down` to restore input history 
@@ -19,23 +18,22 @@ Possible Features:
     - [x] demo program
         - Press `F1` to enter or exit speaker testing mode.
         - Add `-soundhw pcspk` to the property of test machine.
-- [ ] **Text Editor:** [+Siying+]
+- [ ] **Text Editor:** [+Siying+] [+Roman+]
     - [ ] writable file system
-        - [x] create new file
-        - [x] remove file
-        - [ ] write date into file
+        - [x] create new file (dwrite with nbytes > 0)
+        - [x] remove file (dwrite with nbytes < 0)
+        - [ ] write date into file (fwrite) [-draft finished, functionality not confirmed-]
     - [ ] demo user program
-        - [ ] vim 
         - [x] touch
         - [x] rm
-        - [ ] echo
+        - [ ] echo [-draft finished, functionality not confirmed-]
     - Load user program into filesystem: [piazza guidence](https://piazza.com/class/lr8pz9xmnozbh/post/500)
-        - touch and rm are already provided in fsdir, so no need to make and copy them in syscalls folder. All commands you need to deploy the system on your computer are listed below.
+        - touch and rm are already provided in fsdir, so no need to make and copy them in syscalls folder. All commands you need are listed below. For echo, please follow the piazza post.
         - In fsdir: `dos2unix frame0.txt`, `dos2unix frame1.txt`
         - In mp3_group_43: `./createfs -i fsdir -o student-distrib/filesys_img`
         - In student-distrib: `make clean && make dep && sudo make`
 
-- [ ] **Malloc:** [+Roman+]
+- [ ] **Malloc:** [+Roman+] [+Siying+]
     - [ ] kernel support
     - [ ] demo user program
 - [ ] **Reboot Shutdown Power Control:** [+Victor+]
@@ -46,8 +44,6 @@ Possible Features:
     - [x] demo: Status Bar
         - Showing real time and current mode (Shell/Speaker)  
 - [ ] **Signals:** [+Xinchen+]
-- [ ] **GUI** (super difficult)  
-- [ ] **Network Driver** (need relevant knowledge, but should be quick)
 ## Checkpoint 5
 [-Please keep testing it. TA would do stress test, so let us try our best to break and fix the OS before them lol.-]
 - [x] **terminal switch**  
