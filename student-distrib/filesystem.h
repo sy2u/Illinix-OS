@@ -70,6 +70,7 @@ int32_t dclose (int32_t fd);
 int32_t create_new_file(int32_t fd, const void* buf);
 int32_t remove_file(const void* filename);
 int32_t get_dentry_index(const uint8_t* fname);
+int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length);
 
 // helper function for system call
 int32_t get_file_size(int32_t inode);

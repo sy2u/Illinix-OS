@@ -11,21 +11,6 @@ int8_t dir_list[MAX_DENTRIES], inode_list[MAX_INODE], db_list[MAX_DATA_BLOCK];
 
 bootBlock_t* boot_ptr;
 
-/* write_data
- * Description: given an inode, offset, and length, write buf content into file
- * Inputs: inode: inode index
- *          offset: number of bytes to move ahead before starting read
- *          buf: the buffer to output file contents in
- *          length: the number of bytes to written
- * Outputs: None
- * Side Effects: None
- * Return Value: Returns number of bytes wrote, returns -1 if failed
- */   
-int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length){
-    return 0;
-}
-
-
 /* init_filesys_addr
  * Description: inits the file system
  * Inputs: start_addr: the address of the start of the file system link
@@ -288,13 +273,65 @@ int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
  * Description: currently does nothing
  * Inputs: fd: inode index given through fopen
  *          buf: the buffer with file contents output
- *          nbytes: number of bytes to read
+ *          nbytes: number of bytes to write
+ *                  positive - append, negative - clear and write
  * Outputs: None
  * Side Effects: None
  * Return Value: returns -1
  */   
 int32_t fwrite(int32_t fd, const void* buf, int32_t nbytes) {
-    return -1;
+    uint32_t inode_idx, inode_addr;
+    int32_t ret, db_num, i, write_len;
+    inode_t* inode_ptr;
+    pcb_t* curr_pcb = get_cur_pcb();
+
+    // sanity check
+    if ((fd < 0) || (fd > 7) || (buf == 0)) return -1; // Invalid inputs
+    if (curr_pcb->fds[fd].usage_flag == -1) {
+        printf("Invalid file descriptor\n");
+        return -1;
+    }
+    if (curr_pcb->fds[fd].file_type_flag != 2) {
+        printf("Invalid file type\n");
+        return -1;
+    }
+    if( nbytes == 0 ){ return 0; } // no need to write
+    
+    // priviledge check
+    inode_idx = curr_pcb->fds[fd].inode;  
+    if( inode_list[inode_idx] == -1 ){
+        printf("No file modification permissions\n");
+        return -1;
+    } else if ( inode_list[inode_idx] == 0 ){
+        printf("File not created yet\n");
+        return -1;
+    }
+
+    // parse arg and do write
+    if( nbytes > 0 ){
+        // append to original file
+        write_len = write_data(inode_idx, curr_pcb->fds[fd].file_position, buf, nbytes);
+    } else {
+        // overwrite from the beginning
+        inode_ptr->file_size = 0;
+        curr_pcb->fds[fd].file_position = 0;
+        // free datablocks
+        db_num = (inode_ptr->file_size-1) / FOUR_KB + 1; // minus one for 4kb corner case
+        for( i = 0; i < db_num; i++ ){
+            db_list[inode_ptr->data_blocks[i]] = 0;
+            db_cnt--;
+        }
+        write_len = write_data(inode_idx, 0, buf, -nbytes);
+    }
+
+    if (write_len == -1) {
+        // writing data failed.
+        return -1;
+    }
+
+    curr_pcb->fds[fd].file_position += write_len;
+    
+    return write_len;
 }
 
 /* fopen
@@ -592,4 +629,83 @@ int32_t get_dentry_index(const uint8_t* fname) {
     }
     
     return dentry_found_idx;
+}
+
+/* write_data
+ * Description: given an inode, offset, and length, write buf content into file
+ * Inputs: inode: inode index
+ *          offset: number of bytes to move ahead before starting write
+ *          buf: the buffer to input file contents in
+ *          length: the number of bytes to written
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: Returns number of bytes wrote, returns -1 if failed
+ */   
+int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length){
+    int i , j;
+    uint32_t inode_addr, datablock_addr;
+    int32_t datablock_idx;
+    inode_t* inode_ptr;
+    data_t* block_data;
+
+    //null check
+    if(inode > boot_ptr->num_inodes) return -1;
+    if(buf == 0) return -1;
+
+    inode_addr = addr_start + inode*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
+    inode_ptr = (inode_t*) inode_addr; //create inode
+
+    //calculate how many bytes to check
+    //every 4096 bytes, move to the next block
+    //end when length exhausted
+
+    //init starting values
+    int index_block = offset / LEN_BLOCK;
+    int index_byte = offset - index_block*LEN_BLOCK;
+
+    for (i = 0; i < length; i++){
+        if(index_byte < LEN_BLOCK){     //if index_byte is less than 4096, just write
+            datablock_idx = inode_ptr->data_blocks[index_block];
+            // check data block availablity
+            if( db_list[datablock_idx] != 1 ){ return -1; }
+            //datablock addr indexed by: start + inode * # bytes + boot block bytes + datablock_idx * # of bytes
+            //currently should be the start of the block
+            datablock_addr = addr_start + boot_ptr->num_inodes * LEN_BLOCK + LEN_BLOCK + datablock_idx * LEN_BLOCK ;
+            //get data_t struct
+            block_data = (data_t*) datablock_addr;
+
+            // copy data into filesystem
+            block_data->data[index_byte] = *buf;
+            buf++;  // move buffer after write
+            index_byte++;
+        } else {
+            index_byte = 0; datablock_idx = -1;
+            index_block++;
+            // find new data block
+            for( j = 0; j < MAX_DATA_BLOCK; j++ ){
+                if( db_list[j] == 0 ){
+                    db_list[j] = 1;
+                    datablock_idx = j;
+                    break;
+                }
+            }
+            if( datablock_idx == -1 ){
+                printf("no more available data block\n");
+                return -1;
+            }
+            // start writing
+            inode_ptr->data_blocks[index_block] = datablock_idx;
+            //datablock addr indexed by: start + inode * # bytes + boot block bytes + datablock_idx * # of bytes
+            //currently should be the start of the block
+            datablock_addr = addr_start + boot_ptr->num_inodes * LEN_BLOCK + LEN_BLOCK + datablock_idx * LEN_BLOCK ;
+            //get data_t struct
+            block_data = (data_t*) datablock_addr;
+
+            block_data->data[index_byte] = *buf;
+            buf++;  // move buffer after write
+            index_byte++;
+        }
+    }
+
+    return length;
 }

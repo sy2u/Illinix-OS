@@ -2,7 +2,7 @@ CFLAGS += -g -Wall -nostdlib -ffreestanding
 LDFLAGS += -g -nostdlib -ffreestanding
 CC = gcc
 
-ALL: cat grep hello ls pingpong counter shell sigtest testprint syserr touch rm
+ALL: cat grep hello ls pingpong counter shell sigtest testprint syserr touch rm echo
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c -o $@ $<
