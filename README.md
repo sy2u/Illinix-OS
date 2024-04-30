@@ -11,7 +11,9 @@ Possible Features:
     - [ ] automatic command completion: [+Victor+]
 - [ ] **Mouse:** [+Xinchen+]
     - [x] driver
-    - [ ] demo user program
+        - Left click for scroll to last history command
+        - right click for scroll to next history command
+        - mid button for clear screen
 - [x] **Speaker:** [+Siying+]
     - [x] driver
     - [x] demo program
