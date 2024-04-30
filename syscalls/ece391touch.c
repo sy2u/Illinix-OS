@@ -32,6 +32,11 @@ int main(){
         return 3;
     }
 
+    if( -1 == ece391_close(fd) ){
+        ece391_fdputs (1, (uint8_t*)"file descriptor closing failed\n");
+        return 3;
+    }
+
     ece391_fdputs (1, (uint8_t*)"new file created\n");
     return 0;
 }

@@ -351,13 +351,14 @@ int32_t read (int32_t fd, void* buf, int32_t nbytes){
  */
 int32_t write (int32_t fd, const void* buf, int32_t nbytes){
     int32_t ret;
+    //use file descriptor table to call write
+    pcb_t* curr_pcb = get_cur_pcb();
+
     //validate inputs
     if (fd < 0 || fd > 7) return -1;
     if (buf == 0) return -1;
-    if (nbytes < 0) return -1;
+    if ( (curr_pcb->fds[fd].file_type_flag != 1) && (nbytes < 0)) return -1; // allow negative nbyte for dir write
 
-    //use file descriptor table to call write
-    pcb_t* curr_pcb = get_cur_pcb();
     // make sure it's already opened and not in use
     if( curr_pcb->fds[fd].usage_flag != 0){ return -1; } 
     // write

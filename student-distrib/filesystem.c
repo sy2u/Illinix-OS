@@ -56,12 +56,12 @@ void init_filesys(uint32_t start_addr, uint32_t end_addr){
         inode_ptr = (inode_t*)(addr_start + dentry.inode_num*LEN_BLOCK + LEN_BLOCK);
         dir_list[i] = -1;
         inode_list[dentry.inode_num] = -1;
-        inode_cnt++;
-        db_num = (inode_ptr->file_size-1) / FOUR_KB + 1; // minus for 4kb corner case
+        db_num = (inode_ptr->file_size-1) / FOUR_KB + 1; // minus one for 4kb corner case
         for( j = 0; j < db_num; j++ ){
             db_list[inode_ptr->data_blocks[j]] = -1;
             db_cnt++;
         }
+        inode_cnt++;
     }
 
     printf("filesystem init done.\n");
@@ -365,12 +365,58 @@ int32_t dread (int32_t fd, void* buf, int32_t nbytes){
  * Note: To create a new file: open arbitrary dentry to get a fd -> call dwrite
  * Inputs: fd: inode index given through fopen
  *          buf: the buffer with new file name / file name to be deleted
- *          nbytes: number of bytes to read
+ *          nbytes: >= 0 to create new file, <0 to delete target file
  * Outputs: None
  * Side Effects: None
  * Return Value: 0 if success, -1 if fail
  */   
 int32_t dwrite (int32_t fd, const void* buf, int32_t nbytes){
+    int32_t ret;
+    if ( nbytes >= 0 ){
+        ret = create_new_file(fd, buf);
+    } else {
+        ret = remove_file(buf);
+    }
+    return ret;
+}
+
+/* dopen
+ * Description: finds the directory file name and returns the inode index of it.
+ * Inputs: filename: the name of the directory to open
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: returns -1 if failed to read, returns file descriptor index on success
+ */   
+int32_t dopen (const uint8_t* filename){
+    // functionality is already handled in syscall.c
+    return 0;
+}
+
+/* dclose
+ * Description: frees file descriptor related to opened dir
+ * Inputs: fd: inode index given through fopen
+ * Outputs: None
+ * Side Effects: changes file_desc_table
+ * Return Value: returns 0
+ */    
+int32_t dclose (int32_t fd){
+    return 0;   //success
+}
+
+/* get_file_size
+ * Description: get file size of a specific inode
+ * Inputs: inode_num -- unique number for a inode
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: file size in bytes
+ */   
+int32_t get_file_size(int32_t inode){
+    uint32_t inode_addr = addr_start + inode*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
+    inode_t* inode_ptr =  (inode_t*)inode_addr; //create inode
+    return inode_ptr->file_size;
+}
+
+int32_t create_new_file(int32_t fd, const void* buf){
     int i;
     uint32_t inode_num, datablock;
     inode_t* inode_ptr;
@@ -413,38 +459,120 @@ int32_t dwrite (int32_t fd, const void* buf, int32_t nbytes){
     return 0;
 }
 
-/* dopen
- * Description: finds the directory file name and returns the inode index of it.
- * Inputs: filename: the name of the directory to open
- * Outputs: None
- * Side Effects: None
- * Return Value: returns -1 if failed to read, returns file descriptor index on success
- */   
-int32_t dopen (const uint8_t* filename){
-    // functionality is already handled in syscall.c
+int32_t remove_file(const void* filename){
+    int i;
+    int32_t inode_num, db_num, dentry_idx;
+    inode_t* inode_ptr;
+    dentry_t dentry;
+
+    // sanity check
+    if( strlen((int8_t*)filename) > 32 ){ return -1; }
+    dentry_idx = get_dentry_index((uint8_t*)filename);
+    if(-1 == dentry_idx){ return -1; }
+    dentry = boot_ptr->dentries[dentry_idx];
+
+    // free data block
+    inode_num = dentry.inode_num;
+    inode_ptr = (inode_t*)(addr_start + inode_num*LEN_BLOCK + LEN_BLOCK);
+
+    db_num = (inode_ptr->file_size - 1) / FOUR_KB + 1; // minus one to adjust 4kb corner case
+    if( inode_ptr->file_size == 0 ){ db_num = 0; } // corner case
+
+    for( i = 0; i < db_num; i++ ){
+        if( db_list[inode_ptr->data_blocks[i]] == 1 ){
+            db_list[inode_ptr->data_blocks[i]] = 0;
+            db_cnt--;
+        } else { return -1; }
+    }
+    
+    // free inode
+    if( inode_list[inode_num] != 1 ){ return -1; }
+    inode_list[inode_num] = 0;
+    inode_ptr->file_size = 0;
+    inode_cnt--;
+
+    // free dentry
+    if( dir_list[dentry_idx] != 1 ){ return -1; }
+    dir_list[dentry_idx] = 0;
+    boot_ptr->num_entries--;
+
+    // keep all dentries consecutive
+    if( dentry_idx < boot_ptr->num_entries ){ 
+        for( i = dentry_idx; i < boot_ptr->num_entries; i++ ){
+            boot_ptr->dentries[i] = boot_ptr->dentries[i+1];
+        }   
+    }
+
     return 0;
 }
 
-/* dclose
- * Description: frees file descriptor related to opened dir
- * Inputs: fd: inode index given through fopen
- * Outputs: None
- * Side Effects: changes file_desc_table
- * Return Value: returns 0
- */    
-int32_t dclose (int32_t fd){
-    return 0;   //success
-}
-
-/* get_file_size
- * Description: get file size of a specific inode
- * Inputs: inode_num -- unique number for a inode
+/* read_dentry_by_name
+ * Description: given a file name, fills out the dentry pointer input with matching data
+ * Inputs: fname: the file name to search for
+ *          dentry: the pass by pointer of a dentry to fill out
  * Outputs: None
  * Side Effects: None
- * Return Value: file size in bytes
- */   
-int32_t get_file_size(int32_t inode){
-    uint32_t inode_addr = addr_start + inode*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
-    inode_t* inode_ptr =  (inode_t*)inode_addr; //create inode
-    return inode_ptr->file_size;
+ * Return Value: Returns 0 when everything is good, returns -1 if failed
+ */     
+int32_t get_dentry_index(const uint8_t* fname) {
+    uint8_t file_name[FILE_NAME_LENGTH], dentry_name[FILE_NAME_LENGTH];
+    int i = 0, counter = 0, fname_len = 0, dentry_found_idx = -1;
+    uint8_t* dname_ptr;
+
+    //check null entries
+    if (fname == 0 || *fname == '\0'){ return -1; }
+    // strncmp exists in lib.c so this was unnecesarry
+    // will not be changing cause its not a problem
+    // clean out fname to only include word
+
+    for(counter = 0; counter < FILE_NAME_LENGTH; counter ++){
+        if (*fname == '\0') { //if first time reaching a null
+            fname_len = counter;
+            break;
+        }
+        file_name[counter] = *fname;
+        fname++;
+        
+    }
+    file_name[fname_len] = '\0';  //if end of string fill in file  name with '\0'
+        
+    //loop through dentry list to find one with correct name, unable to do direct comparison
+    // roman is an uncommitted change smhhh
+    // char dentry_name[32];
+    for(i = 0; i < MAX_DENTRIES; i ++){
+        //clean out dentry name and compare
+        
+        dname_ptr = boot_ptr->dentries[i].file_name;
+        int dname_len = 0;
+        for(counter = 0; counter < FILE_NAME_LENGTH; counter ++){
+            if (*dname_ptr == '\0') {      //if first time reaching a null
+                dname_len = counter;
+                break;
+            }
+            dentry_name[counter] = *dname_ptr;
+            dname_ptr++;
+        }
+        dentry_name[dname_len] = '\0';    //if end of string fill in file  name with '\0'
+
+        //once done making strings check string similarity        
+        if (fname_len == dname_len){  //check lengths match
+            int truth = 0;
+            for (counter = 0; counter < fname_len; counter++){    //check if chars match
+                if(file_name[counter] != dentry_name[counter]){
+                    truth = 1;              //if truth is 1 chars do not match
+                    break;
+                }
+            }
+            if(truth == 0){
+                dentry_found_idx = i;
+                // printf("found at: %d\n input name: %s output name: %s\n", dentry_found_idx, fname, boot_ptr->dentries[dentry_found_idx].file_name);
+                // i += MAX_DENTRIES;
+                break;
+            }
+            
+        }
+        if(dentry_found_idx != -1) break;
+    }
+    
+    return dentry_found_idx;
 }

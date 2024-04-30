@@ -66,6 +66,11 @@ int32_t dopen (const uint8_t* filename);
 // probably does nothing, return 0
 int32_t dclose (int32_t fd);
 
+// helper function for dwrite
+int32_t create_new_file(int32_t fd, const void* buf);
+int32_t remove_file(const void* filename);
+int32_t get_dentry_index(const uint8_t* fname);
+
 // helper function for system call
 int32_t get_file_size(int32_t inode);
 
