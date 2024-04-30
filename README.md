@@ -19,15 +19,15 @@ Possible Features:
     - [x] demo program
         - Press `F1` to enter or exit speaker testing mode.
         - Add `-soundhw pcspk` to the property of test machine.
-- [ ] **Text Editor:** [+Roman & Siying+]
+- [ ] **Text Editor:** [+Siying+]
     - [ ] writable file system
-        - [x] create new file: [+Siying+]
-        - [ ] remove file: [+Siying+]
+        - [x] create new file
+        - [x] remove file
         - [ ] write date into file
     - [ ] demo user program
         - [ ] vim 
-        - [x] touch: [+Siying+]
-        - [ ] rm: [+Siying+]
+        - [x] touch
+        - [x] rm
         - [ ] echo
 - [ ] **Malloc:** [+Roman+]
     - [ ] kernel support
