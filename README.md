@@ -9,7 +9,7 @@ Possible Features:
         - Support all terminals and nested process calls
         - Should only be tested in shell mode (speaker mode has no terminal read)
     - [ ] automatic command completion: [+Victor+]
-- [ ] **Mouse:** [+Xinchen+]
+- [x] **Mouse:** [+Xinchen+]
     - [x] driver
         - Left click for scroll to last history command
         - right click for scroll to next history command
@@ -21,7 +21,14 @@ Possible Features:
         - Add `-soundhw pcspk` to the property of test machine.
 - [ ] **Text Editor:** [+Roman & Siying+]
     - [ ] writable file system
-    - [ ] demo: vim / echo / touch
+        - [x] create new file: [+Siying+]
+        - [ ] remove file: [+Siying+]
+        - [ ] write date into file
+    - [ ] demo user program
+        - [ ] vim 
+        - [x] touch: [+Siying+]
+        - [ ] rm: [+Siying+]
+        - [ ] echo
 - [ ] **Malloc:** [+Roman+]
     - [ ] kernel support
     - [ ] demo user program
