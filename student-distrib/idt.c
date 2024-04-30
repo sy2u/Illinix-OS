@@ -70,6 +70,7 @@ void init_idt(){
     SET_IDT_ENTRY(idt[0x20], pit_lnk);
     SET_IDT_ENTRY(idt[0x21], kb_lnk);
     SET_IDT_ENTRY(idt[0x28], rtc_lnk);
+    SET_IDT_ENTRY(idt[0x2C], ms_lnk);
     // set system call handlers
     SET_IDT_ENTRY(idt[0x80], sys_lnk);
 }

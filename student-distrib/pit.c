@@ -5,6 +5,7 @@
 
 extern int32_t cur_sched;
 extern uint8_t cur_term;
+extern mouse_t mouse_info;
 
 /* pit_init
  * Description: initialize PIT hardware
@@ -33,6 +34,7 @@ void pit_handler() {
         update_term_cursor();
         read_rtc();
         update_status_bar();
+        if( mouse_info.update_flag ){ update_mouse(); }
     }
     scheduler();
 }

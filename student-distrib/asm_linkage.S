@@ -90,7 +90,7 @@ exception_link(SIMD_FP, SIMD_FP_ERROR_CODE);
 int_link(pit_lnk, pit_handler, 0x20);
 int_link(rtc_lnk, rtc_hdl, 0x28);
 int_link(kb_lnk, keyboard_handler, 0x21);
-
+int_link(ms_lnk, mouse_handler, 0x2C);
 
 
 /* System Call Handler */

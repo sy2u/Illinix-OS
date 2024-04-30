@@ -1,9 +1,11 @@
 #include "schedule.h"
+#include "lib.h"
 
 int32_t cur_sched = 0; // TA
 uint8_t cur_term = 0; // TS
 
 int32_t sched_arr[SCHED_NUM] = {NO_TERM, NO_TERM, NO_TERM};
+extern mouse_t mouse_info;
 
 /* init_cur_sched
  * Description: initialize scheduled pid for the first call of scheduler
@@ -31,6 +33,7 @@ int32_t terminal_switch(int tar_term){
     // switch VRAM
     cur_vidmap = get_vidmap();
     set_vidmap(VRAM_ADDR);
+    reset_attrib(mouse_info.cur_x, mouse_info.cur_y);
     memcpy((uint8_t*)(VBUF_ADDR+cur_term*FOUR_KB) ,(uint8_t*)VRAM_ADDR, FOUR_KB);
     memcpy((uint8_t*)VRAM_ADDR, (uint8_t*)(VBUF_ADDR+tar_term*FOUR_KB), FOUR_KB);
     // check TS & TA, reset vidmap

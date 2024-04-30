@@ -7,13 +7,14 @@
 #include "lib.h"
 #include "i8259.h"
 #include "debug.h"
-#include "tests.h"
+// #include "tests.h"
 #include "idt.h"
 #include "keyboard.h"
 #include "paging.h"
 #include "filesystem.h"
 #include "pit.h"
 #include "schedule.h"
+#include "mouse.h"
 
 // #define RUN_TESTS 0
 
@@ -159,12 +160,13 @@ void entry(unsigned long magic, unsigned long addr) {
     keyboard_init();
     rtc_init();
     pit_init();
-    clear();
+    mouse_init();
 
     /* Enable interrupts */
     /* Do not enable the following until after you have set up your
      * IDT correctly otherwise QEMU will triple fault and simple close
      * without showing you any output */
+    clear();
     printf("Enabling Interrupts\n");
     init_cur_sched();
     sti();

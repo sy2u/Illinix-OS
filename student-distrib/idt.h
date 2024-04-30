@@ -5,7 +5,6 @@
 #include "types.h"
 #include "lib.h"
 #include "asm_linkage.h"
-#include "rtc.h"
 #include "syscall.h"
 
 #define NUM_EXC     0x14

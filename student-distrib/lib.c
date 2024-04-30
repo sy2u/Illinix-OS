@@ -10,6 +10,7 @@ extern unsigned int year;
 extern uint8_t cur_kernel_mode[NUM_TERM];
 extern int32_t cur_sched;
 extern uint8_t cur_term;
+extern mouse_t mouse_info;
 
 int keyboard_flag = 0;
 int status_bar_flag = 0;
@@ -19,7 +20,8 @@ static int front_color = 0x07;
 #define VIDEO       0xB8000
 #define NUM_COLS    80
 #define NUM_ROWS    (25-1) // reserve one row for status bar
-#define ATTRIB      front_color + back_color;
+#define ATTRIB      (front_color + back_color)
+#define ATTRIB_REV  (0x70) // high light remove step
 
 #define VGA_PORT_1  0x3D4
 #define VGA_PORT_2  0x3D5
@@ -31,6 +33,22 @@ static int front_color = 0x07;
 #define UPPER       0x0E
 
 static char* video_mem = (char *)VIDEO;
+
+/* reset_attrib
+ * Inputs: mouse_x, mouse_y - current mouse location
+ * Return Value: none
+ * Function: reset current mouse location to normal attribute */
+void reset_attrib(int mouse_x, int mouse_y) {
+    *(uint8_t *)(VIDEO + ((NUM_COLS * mouse_y + mouse_x) << 1) + 1) = ATTRIB;
+}
+
+/* set_attrib
+ * Inputs: mouse_x, mouse_y - current mouse location
+ * Return Value: none
+ * Function: reset current mouse location to reverse attribute */
+void set_attrib(int mouse_x, int mouse_y) {
+    *(uint8_t *)(VIDEO + ((NUM_COLS * mouse_y + mouse_x) << 1) + 1) = ATTRIB_REV;
+}
 
 /* update_status_bar
  * Inputs: void
@@ -377,6 +395,8 @@ void scroll() {
         *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + i) << 1)) = ' ';
         *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + term_buf[cur_out].screen_x) << 1) + 1) = ATTRIB;
     }
+    reset_attrib(mouse_info.cur_x, mouse_info.cur_y - 1);
+    set_attrib(mouse_info.cur_x, mouse_info.cur_y);
 }
 
 /* void putc(uint8_t c);
