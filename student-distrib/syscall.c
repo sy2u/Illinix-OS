@@ -364,6 +364,12 @@ int32_t write (int32_t fd, const void* buf, int32_t nbytes){
     curr_pcb->fds[fd].usage_flag = 1;
     ret = curr_pcb->fds[fd].f_ops->write(fd, buf, nbytes);
     curr_pcb->fds[fd].usage_flag = 0;
+    if( ret == -1 ) return -1;
+    // handle new file
+    if( curr_pcb->fds[fd].file_type_flag == 1 ){
+        curr_pcb->fds[fd].file_type_flag = 2;
+        curr_pcb->fds[fd].f_ops = &reg_file_ops;
+    }
     return ret;
 }
 
@@ -419,6 +425,7 @@ int32_t open (const uint8_t* filename){
             curr_pcb->fds[file_desc_idx].f_ops = &reg_file_ops;
             break;
     }
+    
     // open
     curr_pcb->fds[file_desc_idx].f_ops->open(filename);
 

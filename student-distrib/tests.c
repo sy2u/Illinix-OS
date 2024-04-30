@@ -477,7 +477,6 @@ void test_base_shell_halt(){
 /* Checkpoint 4 tests */
 /* Checkpoint 5 tests */
 
-
 /* Test suite entry point */
 void launch_tests(){
 	/* Checkpoint 3 */

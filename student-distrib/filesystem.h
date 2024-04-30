@@ -5,11 +5,14 @@
 #include "lib.h"
 #include "syscall.h"
 
-
 #define MAX_FILE_BLOCKS     1023
 #define LEN_BLOCK           4096
 #define MAX_DENTRIES        63
 #define FILE_NAME_LENGTH    32
+
+#define MAX_INODE           64
+#define MAX_DATA_BLOCK      59
+#define ORIG_DENTRY_NUM     17
 
 // Represents a specific file
 typedef struct {
@@ -38,7 +41,7 @@ typedef struct {
     dentry_t dentries[MAX_DENTRIES];
 } bootBlock_t;
 
-void init_filesys_addr(uint32_t start_addr,uint32_t addr_end);
+void init_filesys(uint32_t start_addr,uint32_t addr_end);
 
 int32_t read_dentry_by_name (const uint8_t* fname, dentry_t* dentry);
 int32_t read_dentry_by_index (uint32_t index, dentry_t* dentry);
