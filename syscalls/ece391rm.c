@@ -28,7 +28,7 @@ int main(){
 
     // use dwrite to create a new file
     if ( -1 == ece391_write (fd, filename, -1) ){
-        ece391_fdputs (1, (uint8_t*)"file delete failed\n");
+        ece391_fdputs (1, (uint8_t*)"file removal failed\n");
         return 3;
     }
 
@@ -37,7 +37,7 @@ int main(){
         return 3;
     }
 
-    ece391_fdputs (1, (uint8_t*)"file removed\n");
+    ece391_fdputs (1, (uint8_t*)"file removed successfully\n");
     return 0;
 
 }

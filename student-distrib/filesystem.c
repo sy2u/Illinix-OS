@@ -357,6 +357,8 @@ int32_t dread (int32_t fd, void* buf, int32_t nbytes){
     }
     ((uint8_t*)buf)[i] = '\0';
 
+    // printf("filename:%s, inode:%d\n", dentry.file_name, dentry.inode_num);
+
     return i; // return length of file name
 }
 
@@ -416,6 +418,13 @@ int32_t get_file_size(int32_t inode){
     return inode_ptr->file_size;
 }
 
+/* create_new_file
+ * Description: create file with certain file name
+ * Inputs: fname: the file name to be removed
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: -1 if failed, 0 if success
+ */  
 int32_t create_new_file(int32_t fd, const void* buf){
     int i;
     uint32_t inode_num, datablock;
@@ -451,6 +460,7 @@ int32_t create_new_file(int32_t fd, const void* buf){
             memcpy(boot_ptr->dentries[i].file_name, buf, strlen((int8_t*)buf)); // set name
             boot_ptr->dentries[i].file_type = 2; // only support regular file for now
             boot_ptr->dentries[i].inode_num = inode_num;
+            break;
         }
     }
 
@@ -459,6 +469,13 @@ int32_t create_new_file(int32_t fd, const void* buf){
     return 0;
 }
 
+/* remove_file
+ * Description: remove file with certain file name
+ * Inputs: fname: the file name to be removed
+ * Outputs: None
+ * Side Effects: None
+ * Return Value: -1 if failed, 0 if success
+ */     
 int32_t remove_file(const void* filename){
     int i;
     int32_t inode_num, db_num, dentry_idx;
@@ -493,7 +510,6 @@ int32_t remove_file(const void* filename){
 
     // free dentry
     if( dir_list[dentry_idx] != 1 ){ return -1; }
-    dir_list[dentry_idx] = 0;
     boot_ptr->num_entries--;
 
     // keep all dentries consecutive
@@ -502,17 +518,18 @@ int32_t remove_file(const void* filename){
             boot_ptr->dentries[i] = boot_ptr->dentries[i+1];
         }   
     }
+    dir_list[boot_ptr->num_entries] = 0;
+    memset(boot_ptr->dentries[boot_ptr->num_entries].file_name, '\0', 32); // clear file name
 
     return 0;
 }
 
-/* read_dentry_by_name
- * Description: given a file name, fills out the dentry pointer input with matching data
+/* get_dentry_index
+ * Description: given a file name, return its index in dentry array
  * Inputs: fname: the file name to search for
- *          dentry: the pass by pointer of a dentry to fill out
  * Outputs: None
  * Side Effects: None
- * Return Value: Returns 0 when everything is good, returns -1 if failed
+ * Return Value: -1 if failed, otherwise return dentry index
  */     
 int32_t get_dentry_index(const uint8_t* fname) {
     uint8_t file_name[FILE_NAME_LENGTH], dentry_name[FILE_NAME_LENGTH];
