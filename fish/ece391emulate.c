@@ -225,3 +225,12 @@ ece391_close (int32_t fd)
     return 0;
 }
 
+int32_t
+ece391_reboot(){
+    return 0;
+}
+
+int32_t
+ece391_shutdown(){
+    return 0;
+}

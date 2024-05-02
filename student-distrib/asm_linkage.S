@@ -107,7 +107,7 @@ sys_lnk:
     # check eax parameter                                      
     CMPL        $1, %eax
     JL          invalid
-    CMPL        $10, %eax
+    CMPL        $12, %eax
     JG          invalid
     # parameters
     PUSHL       %edx
@@ -149,3 +149,5 @@ jumptable:
     .long   vidmap
     .long   set_handler
     .long   sigreturn
+    .long   reboot
+    .long   shutdown

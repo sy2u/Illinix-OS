@@ -10,6 +10,8 @@
 #define SYS_GETARGS 7
 #define SYS_VIDMAP  8
 #define SYS_SET_HANDLER  9
-#define SYS_SIGRETURN  10
+#define SYS_SIGRETURN   10
+#define SYS_REBOOT      11
+#define SYS_SHUTDOWN    12
 
 #endif /* ECE391SYSNUM_H */
