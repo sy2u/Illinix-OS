@@ -4,6 +4,7 @@
 #include "i8259.h"
 #include "types.h"
 #include "lib.h"
+#include "keyboard.h"
 
 #define MOUSE_IRQ   (12)
 #define PS2_DATA    (0x60)

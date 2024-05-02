@@ -118,7 +118,7 @@ void mouse_handler(void) {
         // right click to scroll down
         if (mouse_pkts[0] & (1<<1)) restore_history_down();
         // mid button to clear screen
-        if (mouse_pkts[0] & (1<<2)) clear();
+        if (mouse_pkts[0] & (1<<2)) clear_sreen();
         // update_mouse();
         return;
     default: cnt = 0; return;
