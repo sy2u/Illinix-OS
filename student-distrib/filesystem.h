@@ -12,7 +12,7 @@
 
 #define MAX_INODE           64
 #define MAX_DATA_BLOCK      59
-#define ORIG_DENTRY_NUM     17
+#define ORIG_DENTRY_NUM     19      //must be updated every time a user program is inserted
 
 // Represents a specific file
 typedef struct {

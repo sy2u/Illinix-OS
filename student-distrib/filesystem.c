@@ -604,7 +604,8 @@ int32_t remove_file(const void* filename){
     // sanity check
     if( strlen((int8_t*)filename) > 32 ){ return -1; }
     dentry_idx = get_dentry_index((uint8_t*)filename);
-    if(-1 == dentry_idx){ return -1; }
+    // printf("dent idx: %d\n", dentry_idx);
+    if(dentry_idx <= ORIG_DENTRY_NUM){ return -1; }
     dentry = boot_ptr->dentries[dentry_idx];
 
     // free data block
