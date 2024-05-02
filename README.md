@@ -2,20 +2,50 @@
 **Finished:** Record main file modified and main methods used.  
 **In progress:** Keep track of current progress (in green), and record unsolved questions (in red).
 ## Extra Credit
-Possible Features:
-- [ ] **Terminal Related** (easy)
-    - input history
-    - automatic command completion
-- [ ] **Mouse**
-- [ ] **Speaker**
-- [ ] **Text Editor**
-    - writable file system
-    - deploy vim
-- [ ] **Malloc**
-- [ ] **Network Driver** (may require relevant knowledge)
-- [ ] **Signals** (difficult)  
-- [ ] **GUI** (difficult)  
+- [x] **Terminal Related**
+    - [x] input history: [+Siying+]
+        - Press `up` or `down` to restore input history 
+        - Support all terminals and nested process calls
+        - Should only be tested in shell mode (speaker mode has no terminal read)
+    - [x] automatic command completion: [+Siying+]
+        - Roman and Victor had some good try
+        - for all cmds and args
+- [x] **Mouse:** [+Xinchen+]
+    - [x] driver
+        - Left click for scroll to last history command
+        - right click for scroll to next history command
+        - mid button for clear screen
+- [x] **Speaker:** [+Siying+]
+    - [x] driver
+    - [x] demo program
+        - Press `F1` to enter or exit speaker testing mode.
+        - Add `-soundhw pcspk` to the property of test machine.
+- [x] **Text Editor:** [+Siying+] [+Roman+]
+    - [x] writable file system
+        - [x] create new file (dwrite with nbytes > 0)
+        - [x] remove file (dwrite with nbytes < 0)
+        - [x] write date into file (fwrite)
+    - [x] demo user program (linux style)
+        - [x] touch: `touch filename`
+        - [x] rm: `rm filenmae`
+        - [x] echo: `echo "content" >> new.txt`(append) or `echo "content" > new.txt`(overwrite)
+    - Load user program into filesystem: [piazza guidence](https://piazza.com/class/lr8pz9xmnozbh/post/500)
+        - filesystem_img is already updated on `vim` branch, so no need to compile system calls again.  
+        - In syscall: `make mytest.exe`, `make mytest`
+        - In fsdir: `dos2unix frame0.txt`, `dos2unix frame1.txt`
+        - In mp3_group_43: `cp ./syscalls/to_fsdir/mytest fsdir/`, `./createfs -i fsdir -o student-distrib/filesys_img`
+        - In student-distrib: `make clean && make dep && sudo make`
+- [x] **Reboot Shutdown Power Control:** [+Siying+]
+    - [x] kernel support
+        - added syscalls
+    - [x] demo program
+        - added support function and user program (reboot & halt)
+- [x] **CMOS:** [+Siying+]
+    - [x] driver  
+    - [x] demo: Status Bar
+        - Showing real time and current mode (Shell/Speaker)  
 ## Checkpoint 5
+[-Please keep testing it. TA would do stress test, so let us try our best to break and fix the OS before them lol.-]
 - [x] **terminal switch**  
 - [x] **scheduling**  
 ## Checkpoint 3 & 4
