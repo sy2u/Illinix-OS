@@ -33,7 +33,7 @@ int32_t terminal_switch(int tar_term){
     // switch VRAM
     cur_vidmap = get_vidmap();
     set_vidmap(VRAM_ADDR);
-    reset_attrib(mouse_info.cur_x, mouse_info.cur_y);
+    // reset_attrib(mouse_info.cur_x, mouse_info.cur_y);
     memcpy((uint8_t*)(VBUF_ADDR+cur_term*FOUR_KB) ,(uint8_t*)VRAM_ADDR, FOUR_KB);
     memcpy((uint8_t*)VRAM_ADDR, (uint8_t*)(VBUF_ADDR+tar_term*FOUR_KB), FOUR_KB);
     // check TS & TA, reset vidmap

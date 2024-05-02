@@ -395,7 +395,8 @@ void scroll() {
         *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + i) << 1)) = ' ';
         *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + term_buf[cur_out].screen_x) << 1) + 1) = ATTRIB;
     }
-    reset_attrib(mouse_info.cur_x, mouse_info.cur_y - 1);
+    if (mouse_info.cur_y > 0) 
+        reset_attrib(mouse_info.cur_x, mouse_info.cur_y - 1);
     set_attrib(mouse_info.cur_x, mouse_info.cur_y);
 }
 
