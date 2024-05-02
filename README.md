@@ -18,12 +18,12 @@
     - [x] demo program
         - Press `F1` to enter or exit speaker testing mode.
         - Add `-soundhw pcspk` to the property of test machine.
-- [ ] **Text Editor:** [+Siying+] [+Roman+]
-    - [ ] writable file system
+- [x] **Text Editor:** [+Siying+] [+Roman+]
+    - [x] writable file system
         - [x] create new file (dwrite with nbytes > 0)
         - [x] remove file (dwrite with nbytes < 0)
-        - [ ] write date into file (fwrite)
-    - [ ] demo user program (linux style)
+        - [x] write date into file (fwrite)
+    - [x] demo user program (linux style)
         - [x] touch: `touch filename`
         - [x] rm: `rm filenmae`
         - [x] echo: `echo "content" >> new.txt`(append) or `echo "content" > new.txt`(overwrite)
