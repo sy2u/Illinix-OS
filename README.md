@@ -2,12 +2,14 @@
 **Finished:** Record main file modified and main methods used.  
 **In progress:** Keep track of current progress (in green), and record unsolved questions (in red).
 ## Extra Credit
-- [ ] **Terminal Related**
+- [x] **Terminal Related**
     - [x] input history: [+Siying+]
         - Press `up` or `down` to restore input history 
         - Support all terminals and nested process calls
         - Should only be tested in shell mode (speaker mode has no terminal read)
-    - [ ] automatic command completion: [+Victor+]
+    - [x] automatic command completion: [+Siying+]
+        - Roman and Victor had some good try
+        - for all cmds and args
 - [x] **Mouse:** [+Xinchen+]
     - [x] driver
         - Left click for scroll to last history command
@@ -42,7 +44,6 @@
     - [x] driver  
     - [x] demo: Status Bar
         - Showing real time and current mode (Shell/Speaker)  
-- [ ] **Signals:** [+Xinchen+]
 ## Checkpoint 5
 [-Please keep testing it. TA would do stress test, so let us try our best to break and fix the OS before them lol.-]
 - [x] **terminal switch**  
