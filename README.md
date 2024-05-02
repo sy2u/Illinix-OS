@@ -1,13 +1,21 @@
 # Development Log
-**Finished:** Record main file modified and main methods used.  
-**In progress:** Keep track of current progress (in green), and record unsolved questions (in red).
+Congrats! All demo finished. It's a nice semester with 391! This log is maintained by Siying Yu.
+## Branch Guidence
+`Master`: Support functionality up to checkpoint 5. No extra credit commited here.  
+`demo`: Final version used for extra credit demo & competition.  
+Other branches are only used for development.   
+`cursor` supports lab keyboard but with undeveloped cursor functionality.  
+`extra` supports laptop keyboard and has the same functionality as `demo`.
 ## Extra Credit
-- [ ] **Terminal Related**
+All features below are implemented and demoed. The green box indicates the implementer of each functionality.
+- [x] **Terminal Related**
     - [x] input history: [+Siying+]
         - Press `up` or `down` to restore input history 
         - Support all terminals and nested process calls
         - Should only be tested in shell mode (speaker mode has no terminal read)
-    - [ ] automatic command completion: [+Victor+]
+    - [x] automatic command completion: [+Siying+]
+        - Roman and Victor had some good try
+        - for all cmds and args
 - [x] **Mouse:** [+Xinchen+]
     - [x] driver
         - Left click for scroll to last history command
@@ -22,11 +30,14 @@
     - [x] writable file system
         - [x] create new file (dwrite with nbytes > 0)
         - [x] remove file (dwrite with nbytes < 0)
-        - [x] write date into file (fwrite)
+        - [x] write date into file (fwrite) 
     - [x] demo user program (linux style)
         - [x] touch: `touch filename`
         - [x] rm: `rm filenmae`
-        - [x] echo: `echo "content" >> new.txt`(append) or `echo "content" > new.txt`(overwrite)
+        - [x] echo: 
+            - append: `echo "content" >> new.txt`
+            - overwrite: `echo "content" > new.txt`
+            - show usage guidence: `echo -h`
     - Load user program into filesystem: [piazza guidence](https://piazza.com/class/lr8pz9xmnozbh/post/500)
         - filesystem_img is already updated on `vim` branch, so no need to compile system calls again.  
         - In syscall: `make mytest.exe`, `make mytest`
@@ -42,31 +53,29 @@
     - [x] driver  
     - [x] demo: Status Bar
         - Showing real time and current mode (Shell/Speaker)  
-- [ ] **Signals:** [+Xinchen+]
-## Checkpoint 5
-[-Please keep testing it. TA would do stress test, so let us try our best to break and fix the OS before them lol.-]
-- [x] **terminal switch**  
-- [x] **scheduling**  
+## Checkpoint 5:
+- [x] **terminal switch**  [+Siying+] [+Xinchen+]
+- [x] **scheduling** [+Siying+] [+Xinchen+]  
 ## Checkpoint 3 & 4
 **Disc Note:** iret pop out 32-bit data -> pushl is needed.
-- [x] **execute**  
+- [x] **execute:** [+Xinchen+] [+Siying+]
     - paging.c: add function to set up user page & TLB flush
     - filesystem.c: add get_file_size() to copy user program to 128MB virtual memory space.  
     - syscall.c: context switch, details in comments
-- [x] **halt** 
+- [x] **halt:** [+Xinchen+] [+Siying+]
     - paging.c: switch user program page
     - syscall.c: context switch, details in comments
-- [x] **getargs** 
+- [x] **getargs:** [+Siying+]
     - syscall.c: get stored arguments in pcb
-- [x] **vidmap** 
+- [x] **vidmap:** [+Siying+]
     - syscall.c: map user pointer to the fixed pre-set user vedio memory address
-- [x] **updating filesystem and terminal** 
+- [x] **updating filesystem and terminal:** [+Siying+]
     - filesystem: fread, dread, read_data: add file_postion function, change return value
     - terminal_write: write nbytes, not strlen
+- [x] **open, close, read, write:** [+Roman+] [+Victor+]
 ## Checkpoint 2
 [+Full points in demo! Congrats!+]  
-- [x] **RTC Driver**  
-[-Potential issue reserved for checkpoint 5: rtc runs too slow, may be caused by qemu emulation speed. Possibly try dynamically assign RTC frequency.-]
+- [x] **RTC Driver:** [+Siying+]
 - rtc.c: rtc_open(), rtc_close(), rtc_write(), rtc_read()
     - Virtualization Enabled
     - Only support single process
@@ -75,13 +84,13 @@
 - test.c: Press key 'r' to proceed RTC test.
     - test_rtc_driver(): Main test function for RTC test. Cover all 4 functions. Use helper function test_rtc_helper().
     - wait(): used to wait for control signal, pause the test program to make prompts readable.
-- [x] **Keyboard Handler**  
+- [x] **Keyboard Handler:** [+Xinchen+]  
 Make sure term.len not exceeding 128  
 Write to keyboard buffer when terminal_read is called. Should input length now not limited. Discarding all inputs after 127.  
-- [X] **Terminal Driver**  
+- [X] **Terminal Driver:** [+Xinchen+] [+Siying+]   
 Terminal test pushed. Support keyboard buffer up to 128 bytes(including '\n') \
 Replace magic number with macros in lib.c  
-- [x] **File System**  
+- [x] **File System:**  [+Roman+] [+Victor+]
 - filesystem.c: init_filesys_addr(), read_dentry_by_name(), read_dentry_by_index(), read_data()
 - fread(), fwrite(), fopen(), fclose(), dread(), dwrite, dopen(), dclose()
     - enables read data from files and directories
@@ -89,32 +98,26 @@ Replace magic number with macros in lib.c
     - modifications were made to kernel.c to pass address of file system.
     - fopen and dopen return correct file descriptor indexes.
 ## Checkpoint 1
-[+All required functionality working+]  
-[+Full points in demo! Congrats!+]  
-- [x] **Init GDT**  
+- [x] **Init GDT:**  [+Siying+]  
 - boot.S: lgdt gdt_desc_ptr  
 - x86_desc.c: creat struct gdt_desc_ptr (Limit|BasePtr)
-- [x] **Init IDT**  
+- [x] **Init IDT:**  [+Xinchen+] [+Siying+]  
 - idt.c: IDT initialization, exception handlers and system call handler  
     - Descriptor: use Interrupt gate for all entries for simplicity  
     - Exception Handler: didn't use cli(), cause INT gate would disable interrupt  
-- asm_linkage.S: assembly linakges for all handlers
+- asm_linkage.S: assembly linakges for all handlers [+Roman+]
     - Macro used for simplicity, interrupt and system call share the same linkage
 - lib.c: Enable Exception Blue Screen, set High 4 bit (0x1 for blue) in attribute byte for VGA Text Mode Vedio (refer to mp1 document)  
-- [x] **Init PIC**  
+- [x] **Init PIC:**  [+Xinchen+] [+Siying+]
 - i8259.c: Follow [osdev_8259PIC](https://wiki.osdev.org/8259_PIC)
     - Add master port setting for irq_num>8
     - Add senity check, make sure 0<=irq_num<=15
     - Add slave PIC CAS port check, for first slave PIC port enabled and last slave PIC port disabled
     - Edit EOI format (0x60|irq_port_num)
-- [x] **Init RTC**  
+- [x] **Init RTC:** [+Siying+]
 - rtc.c: Initialization and handler, test_interrupt used for checkpoint 1
-- [x] **Init Keyboard**
+- [x] **Init Keyboard:** [+Xinchen+]
 - keyboard.c: Initialization and handler, handler currently can handle all characters for checkpoint 1
-- [x] **Init Paging**  
+- [x] **Init Paging:** [+Siying+] [+Victor+]
 - paging.c: Edit PDE and PTE for first 4kB and first 4MB
 - setup_paging.S: Setting cr0, cr3, cr4 to enable paging, 4MB page and TLB flash.
-## Potential Final Demo Questions
-1.  In cp3: Why use 2 lines to flush TLB?
-    - Simply touch CR3 would flush TLB
-    - CR3 content matters, which is paging information. So to avoid random number, use one line to read CR3 and one line to write to CR3.
