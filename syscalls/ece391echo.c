@@ -97,8 +97,8 @@ int main(){
 
     // do write
     switch (op){
-    case 0: ret = ece391_write(fd, buf, -ece391_strlen(buf)); break;
-    case 1: ret = ece391_write(fd, buf, -ece391_strlen(buf)); break;
+    case 0: ret = ece391_write(fd, content, -ece391_strlen(content)); break; // overwrite
+    case 1: ret = ece391_write(fd, content, ece391_strlen(content)); break; // append
     default: break;
     }
 
