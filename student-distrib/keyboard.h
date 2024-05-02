@@ -10,6 +10,7 @@
 #include "speaker.h"
 #include "cmos.h"
 #include "history.h"
+#include "tab.h"
 
 #define SHELL_MODE      0
 #define SPEAKER_MODE    1
