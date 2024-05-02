@@ -54,12 +54,16 @@ void init_filesys(uint32_t start_addr, uint32_t end_addr){
 }
 
 /* clear_data_block
-    Desc: helper function to clear data blocks
-    inputs: idx - file block index
-    outputs: none
-    side effects: fills a data block with \0
-*/
+ * Description: helper function to clear data blocks
+ * Inputs: idx - file block index
+ * Outputs: None
+ * Side Effects: fills a data block with \0
+ * Return Value: None
+ */  
 void clear_data_block(uint32_t idx){
+    if (idx >= MAX_DATA_BLOCK || idx == 0) {    //idx 0 for dir and rtc
+        return;
+    }
     uint32_t datablock_addr;
     data_t* block_data;
     int32_t j;
@@ -73,12 +77,13 @@ void clear_data_block(uint32_t idx){
 }
 
 /* free_data_block
-    Desc: helper function to free data blocks
-    inputs: idx - file block index
-    outputs: -1 - failed to free
-             0  - freed a block
-    side effects: clears a data block
-*/
+ * Description: helper function to free data blocks
+ * Inputs: idx - file block index
+ * Outputs: None
+ * Side Effects: fills a data block with \0 and sets as not used in from db_list
+ * Return Value: -1 - failed to free
+ *                0  - freed a block
+ */  
 int32_t free_data_block(uint32_t idx){
 // flag for usage: -1 can't change, 0 free, 1 in use
     if (idx >= MAX_DATA_BLOCK || idx == 0) {    //idx 0 for dir and rtc
@@ -104,12 +109,13 @@ int32_t free_data_block(uint32_t idx){
 }
 
 /* alloc_data_block
-    Desc: helper function to alloc data blocks
-    inputs: none
-    outputs: returns index of which data block was alloced
-                -1 if failed
-    side effects: changes db_list
-*/
+ * Description: helper function to alloc data blocks
+ * Inputs: None
+ * Outputs: None
+ * Side Effects: sets a datablock as used through db_list
+ * Return Value: -1 - failed to allocate
+ *                int32_t index of the block that was allocated
+ */  
 int32_t alloc_data_block(void){
     int32_t i;
     int32_t datablock = -1;
@@ -342,7 +348,7 @@ int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
 
 
 /* fwrite
- * Description: currently does nothing
+ * Description: writes to the file system
  * Inputs: fd: inode index given through fopen
  *          buf: the buffer with file contents output
  *          nbytes: number of bytes to write
@@ -543,7 +549,6 @@ int32_t create_new_file(int32_t fd, const void* buf){
     pcb_t* cur_pcb = get_cur_pcb();
     // printf("entries: %d, inode: %d, db: %d\n", boot_ptr->num_entries, inode_cnt, db_cnt); 
 
-
     // sanity check
     if( boot_ptr->num_entries >= MAX_DENTRIES || inode_cnt >= MAX_INODE || db_cnt >= MAX_DATA_BLOCK ){ 
         printf("fail\n"); 
@@ -551,13 +556,6 @@ int32_t create_new_file(int32_t fd, const void* buf){
     }
     if( strlen((int8_t*)buf) > 32 ){ return -1; }
     // allocate available dentry & inode & first data block
-    // for( i = 0; i < MAX_DATA_BLOCK ; i++ ){
-    //     if( db_list[i] == 0 ){
-    //         db_list[i] = 1;
-    //         datablock = i;
-    //         break;
-    //     }
-    // }
     datablock = alloc_data_block();
     if (datablock == -1) {return -1;}   //fail to assign datablock (no space left)
     for( i = 0; i < MAX_INODE; i++ ){
