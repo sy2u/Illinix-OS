@@ -22,19 +22,21 @@
     - [ ] writable file system
         - [x] create new file (dwrite with nbytes > 0)
         - [x] remove file (dwrite with nbytes < 0)
-        - [ ] write date into file (fwrite) [-draft finished, functionality not confirmed-]
-    - [ ] demo user program
+        - [ ] write date into file (fwrite)
+    - [ ] demo user program (linux style)
         - [x] touch
+            - `touch filename`
         - [x] rm
-        - [ ] echo [-draft finished, functionality not confirmed-]
+            - `rm filenmae`
+        - [x] echo
+            - to append: `echo "content" >> new.ext`
+            - to overwrite: overwrite: `echo "content" > new.ext`
+
     - Load user program into filesystem: [piazza guidence](https://piazza.com/class/lr8pz9xmnozbh/post/500)
         - touch and rm are already provided in fsdir, so no need to make and copy them in syscalls folder. All commands you need are listed below. For echo, please follow the piazza post.
         - In fsdir: `dos2unix frame0.txt`, `dos2unix frame1.txt`
         - In mp3_group_43: `./createfs -i fsdir -o student-distrib/filesys_img`
         - In student-distrib: `make clean && make dep && sudo make`
-- [ ] **Malloc:** [+Roman+] [+Siying+]
-    - [ ] kernel support
-    - [ ] demo user program
 - [x] **Reboot Shutdown Power Control:** [+Siying+]
     - [x] kernel support
         - added syscalls
