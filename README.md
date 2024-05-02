@@ -32,13 +32,14 @@
         - In fsdir: `dos2unix frame0.txt`, `dos2unix frame1.txt`
         - In mp3_group_43: `./createfs -i fsdir -o student-distrib/filesys_img`
         - In student-distrib: `make clean && make dep && sudo make`
-
 - [ ] **Malloc:** [+Roman+] [+Siying+]
     - [ ] kernel support
     - [ ] demo user program
-- [ ] **Reboot Shutdown Power Control:** [+Victor+]
-    - [ ] kernel support
-    - [ ] demo program
+- [x] **Reboot Shutdown Power Control:** [+Siying+]
+    - [x] kernel support
+        - added syscalls
+    - [x] demo program
+        - added support function and user program (reboot & halt)
 - [x] **CMOS:** [+Siying+]
     - [x] driver  
     - [x] demo: Status Bar
