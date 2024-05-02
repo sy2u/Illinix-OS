@@ -63,6 +63,19 @@ int check_special(uint32_t input) {
     } 
 }
 
+void clear_sreen() {
+    uint32_t cur_vidmap = get_vidmap();
+    set_vidmap(VRAM_ADDR);
+    set_kb_flag();
+    clear();
+    input_len = 0;
+    term_buf[cur_term].len = 0;
+    memset(term_buf[cur_term].buf, 0, sizeof(term_buf[cur_term].buf));
+    update_cursor(0, 0);
+    set_vidmap(cur_vidmap); 
+    clear_kb_flag();
+}
+
 /* keyboard_handler
  * Description: Handle keyboard interrupts and print out character. 
  *              Currently support all alphabet and numbers
@@ -103,15 +116,7 @@ void keyboard_handler(void) {
         return;
     }
     if (ctrl && scan_code_tab[input][0] == 'l') {
-        set_vidmap(VRAM_ADDR);
-        set_kb_flag();
-        clear();
-        input_len = 0;
-        term_buf[cur_term].len = 0;
-        memset(term_buf[cur_term].buf, 0, sizeof(term_buf[cur_term].buf));
-        update_cursor(0, 0);
-        set_vidmap(cur_vidmap); 
-        clear_kb_flag();
+        clear_sreen();
         send_eoi(KB_IRQ);
         return;
     }

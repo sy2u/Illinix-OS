@@ -1,5 +1,6 @@
 #include "mouse.h"
 #include "history.h"
+#include "keyboard.h"
 
 #define NUM_COLS    80
 #define NUM_ROWS    25
@@ -117,11 +118,7 @@ void mouse_handler(void) {
         // right click to scroll down
         if (mouse_pkts[0] & (1<<1)) restore_history_down();
         // mid button to clear screen
-        if (mouse_pkts[0] & (1<<2)) {
-            set_vidmap(VRAM_ADDR);
-            set_kb_flag();
-            clear();
-        }
+        if (mouse_pkts[0] & (1<<2)) 
         // update_mouse();
         return;
     default: cnt = 0; return;

@@ -47,5 +47,6 @@ void keyboard_init(void);
 void keyboard_handler(void);
 
 void switch_speaker_mode();
+void clear_screen();
 
 #endif
