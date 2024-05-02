@@ -24,13 +24,9 @@
         - [x] remove file (dwrite with nbytes < 0)
         - [ ] write date into file (fwrite)
     - [ ] demo user program (linux style)
-        - [x] touch
-            - `touch filename`
-        - [x] rm
-            - `rm filenmae`
-        - [x] echo
-            - to append: `echo "content" >> new.ext`
-            - to overwrite: overwrite: `echo "content" > new.ext`
+        - [x] touch: `touch filename`
+        - [x] rm: `rm filenmae`
+        - [x] echo: `echo "content" >> new.txt`(append) or `echo "content" > new.txt`(overwrite)
 
     - Load user program into filesystem: [piazza guidence](https://piazza.com/class/lr8pz9xmnozbh/post/500)
         - touch and rm are already provided in fsdir, so no need to make and copy them in syscalls folder. All commands you need are listed below. For echo, please follow the piazza post.
