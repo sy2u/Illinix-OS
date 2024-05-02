@@ -458,6 +458,7 @@ void mult_open_test(){
 	//printf(buf);
 }
 
+
 /* Checkpoint 3 tests */
 void test_base_shell_halt(){
 	asm volatile ("                    \
@@ -476,6 +477,27 @@ void test_base_shell_halt(){
 }
 /* Checkpoint 4 tests */
 /* Checkpoint 5 tests */
+void filesys_memtest(){
+	int i;
+	//alloc and free stress test
+    for (i = 0; i < LEN_BLOCK; i ++){
+        int32_t temp = alloc_data_block();
+        int32_t temp2 = alloc_data_block();
+        printf("block 1: %d block 2: %d\n", temp, temp2);
+        if (temp == -1 || temp2 == -1){
+            printf("failed, block 1: %d block 2: %d\n", temp, temp2);
+            while(1);
+        }
+        int32_t freeret = free_data_block(temp);
+        if(freeret == -1){
+            printf("ran out of space or something failed at %d\n", temp);
+            while(1);
+        } else {
+            printf("all good");
+        }
+    }
+}
+
 
 /* Test suite entry point */
 void launch_tests(){

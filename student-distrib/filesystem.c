@@ -21,7 +21,6 @@ bootBlock_t* boot_ptr;
  */     
 void init_filesys(uint32_t start_addr, uint32_t end_addr){
     int i, j;
-    int8_t db_num;
     inode_t* inode_ptr;
     dentry_t dentry;
 
@@ -41,8 +40,10 @@ void init_filesys(uint32_t start_addr, uint32_t end_addr){
         inode_ptr = (inode_t*)(addr_start + dentry.inode_num*LEN_BLOCK + LEN_BLOCK);
         dir_list[i] = -1;
         inode_list[dentry.inode_num] = -1;
-        db_num = (inode_ptr->file_size-1) / FOUR_KB + 1; // minus one for 4kb corner case
-        for( j = 0; j < db_num; j++ ){
+        for (j = 0; j < MAX_FILE_BLOCKS; j++){
+            if (inode_ptr->data_blocks[j] == 0){
+                break;
+            }
             db_list[inode_ptr->data_blocks[j]] = -1;
             db_cnt++;
         }
@@ -50,6 +51,77 @@ void init_filesys(uint32_t start_addr, uint32_t end_addr){
     }
 
     printf("filesystem init done.\n");
+}
+
+/* clear_data_block
+    Desc: helper function to clear data blocks
+    inputs: idx - file block index
+    outputs: none
+    side effects: fills a data block with \0
+*/
+void clear_data_block(uint32_t idx){
+    uint32_t datablock_addr;
+    data_t* block_data;
+    int32_t j;
+    
+    datablock_addr = addr_start + boot_ptr->num_inodes * LEN_BLOCK + LEN_BLOCK + idx * LEN_BLOCK ;
+    //get data_t struct
+    block_data = (data_t*) datablock_addr;
+    for (j = 0; j < LEN_BLOCK; j++){
+        block_data->data[j] = '\0';
+    }
+}
+
+/* free_data_block
+    Desc: helper function to free data blocks
+    inputs: idx - file block index
+    outputs: -1 - failed to free
+             0  - freed a block
+    side effects: clears a data block
+*/
+int32_t free_data_block(uint32_t idx){
+// flag for usage: -1 can't change, 0 free, 1 in use
+    if (idx >= MAX_DATA_BLOCK || idx == 0) {    //idx 0 for dir and rtc
+        return -1;
+    }
+    switch (db_list[idx])
+    {
+    case -1:    // cant change, return error
+        return -1;
+        break;
+    case 0:     // already free, return 0
+        // printf("already free: %d", idx);
+        return 0;
+        break;
+    case 1:
+        // printf("trying to free: %d", idx);
+        clear_data_block(idx);
+        db_list[idx] = 0;
+        db_cnt--;
+        break;
+    }
+    return 0;
+}
+
+/* alloc_data_block
+    Desc: helper function to alloc data blocks
+    inputs: none
+    outputs: returns index of which data block was alloced
+                -1 if failed
+    side effects: changes db_list
+*/
+int32_t alloc_data_block(void){
+    int32_t i;
+    int32_t datablock = -1;
+    for( i = 1; i < MAX_DATA_BLOCK ; i++ ){     //do not alloc 0 idx 0 for dir and rtc
+        if( db_list[i] == 0 ){
+            db_list[i] = 1;
+            datablock = i;
+            db_cnt++;
+            break;
+        }
+    }    
+    return datablock;
 }
 
 /* read_dentry_by_name
@@ -281,7 +353,7 @@ int32_t fread(int32_t fd, void* buf, int32_t nbytes) {
  */   
 int32_t fwrite(int32_t fd, const void* buf, int32_t nbytes) {
     uint32_t inode_idx, inode_addr;
-    int32_t ret, db_num, i, write_len;
+    int32_t i, write_len;
     inode_t* inode_ptr;
     pcb_t* curr_pcb = get_cur_pcb();
 
@@ -307,21 +379,23 @@ int32_t fwrite(int32_t fd, const void* buf, int32_t nbytes) {
         return -1;
     }
 
+    //get inode
+    inode_addr = addr_start + curr_pcb->fds[fd].inode*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
+    inode_ptr = (inode_t*) inode_addr; //create inode
+
     // parse arg and do write
     if( nbytes > 0 ){
         // append to original file
-        write_len = write_data(inode_idx, curr_pcb->fds[fd].file_position, buf, nbytes);
+        write_len = write_data(inode_idx, inode_ptr->file_size, (uint8_t*)buf, nbytes);
     } else {
-        // overwrite from the beginning
-        inode_ptr->file_size = 0;
+        // clear data blocks
         curr_pcb->fds[fd].file_position = 0;
-        // free datablocks
-        db_num = (inode_ptr->file_size-1) / FOUR_KB + 1; // minus one for 4kb corner case
-        for( i = 0; i < db_num; i++ ){
-            db_list[inode_ptr->data_blocks[i]] = 0;
-            db_cnt--;
+        for(i = 0; i < MAX_FILE_BLOCKS; i ++){
+            free_data_block(inode_ptr->data_blocks[i]);
         }
-        write_len = write_data(inode_idx, 0, buf, -nbytes);
+        inode_ptr->data_blocks[0] = alloc_data_block();
+        inode_ptr->file_size = 0;
+        write_len = write_data(inode_idx, 0, (uint8_t*)buf, -nbytes);  //changed this to no negative nbytes
     }
 
     if (write_len == -1) {
@@ -467,18 +541,25 @@ int32_t create_new_file(int32_t fd, const void* buf){
     uint32_t inode_num, datablock;
     inode_t* inode_ptr;
     pcb_t* cur_pcb = get_cur_pcb();
+    // printf("entries: %d, inode: %d, db: %d\n", boot_ptr->num_entries, inode_cnt, db_cnt); 
+
 
     // sanity check
-    if( boot_ptr->num_entries >= MAX_DENTRIES || inode_cnt >= MAX_INODE || db_cnt >= MAX_DATA_BLOCK ){ return -1; }
+    if( boot_ptr->num_entries >= MAX_DENTRIES || inode_cnt >= MAX_INODE || db_cnt >= MAX_DATA_BLOCK ){ 
+        printf("fail\n"); 
+        return -1; 
+    }
     if( strlen((int8_t*)buf) > 32 ){ return -1; }
     // allocate available dentry & inode & first data block
-    for( i = 0; i < MAX_DATA_BLOCK ; i++ ){
-        if( db_list[i] == 0 ){
-            db_list[i] = 1;
-            datablock = i;
-            break;
-        }
-    }
+    // for( i = 0; i < MAX_DATA_BLOCK ; i++ ){
+    //     if( db_list[i] == 0 ){
+    //         db_list[i] = 1;
+    //         datablock = i;
+    //         break;
+    //     }
+    // }
+    datablock = alloc_data_block();
+    if (datablock == -1) {return -1;}   //fail to assign datablock (no space left)
     for( i = 0; i < MAX_INODE; i++ ){
         if( inode_list[i] == 0 ){
             inode_list[i] = 1;
@@ -502,7 +583,8 @@ int32_t create_new_file(int32_t fd, const void* buf){
     }
 
     // update counts
-    boot_ptr->num_entries++; inode_cnt++; db_cnt++;
+    boot_ptr->num_entries++; inode_cnt++; 
+    // db_cnt++; // this is alloced through alloc_data_block()
     return 0;
 }
 
@@ -515,7 +597,7 @@ int32_t create_new_file(int32_t fd, const void* buf){
  */     
 int32_t remove_file(const void* filename){
     int i;
-    int32_t inode_num, db_num, dentry_idx;
+    int32_t inode_num, dentry_idx;
     inode_t* inode_ptr;
     dentry_t dentry;
 
@@ -529,14 +611,9 @@ int32_t remove_file(const void* filename){
     inode_num = dentry.inode_num;
     inode_ptr = (inode_t*)(addr_start + inode_num*LEN_BLOCK + LEN_BLOCK);
 
-    db_num = (inode_ptr->file_size - 1) / FOUR_KB + 1; // minus one to adjust 4kb corner case
-    if( inode_ptr->file_size == 0 ){ db_num = 0; } // corner case
-
-    for( i = 0; i < db_num; i++ ){
-        if( db_list[inode_ptr->data_blocks[i]] == 1 ){
-            db_list[inode_ptr->data_blocks[i]] = 0;
-            db_cnt--;
-        } else { return -1; }
+    for (i = 0; i < MAX_FILE_BLOCKS; i ++){
+        free_data_block(inode_ptr->data_blocks[i]);
+        inode_ptr->data_blocks[i] = 0;
     }
     
     // free inode
@@ -642,13 +719,11 @@ int32_t get_dentry_index(const uint8_t* fname) {
  * Return Value: Returns number of bytes wrote, returns -1 if failed
  */   
 int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length){
-    int i , j;
+    int i;
     uint32_t inode_addr, datablock_addr;
     int32_t datablock_idx;
     inode_t* inode_ptr;
     data_t* block_data;
-
-    printf("in write data %s\n", buf);
 
     //null check
     if(inode > boot_ptr->num_inodes) return -1;
@@ -657,6 +732,8 @@ int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t lengt
     inode_addr = addr_start + inode*LEN_BLOCK + LEN_BLOCK; //start address + inode offset + bootblock offset
     inode_ptr = (inode_t*) inode_addr; //create inode
 
+    inode_ptr->file_size = offset + length; // off by 1 error somewhere 
+
     //calculate how many bytes to check
     //every 4096 bytes, move to the next block
     //end when length exhausted
@@ -664,8 +741,13 @@ int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t lengt
     //init starting values
     int index_block = offset / LEN_BLOCK;
     int index_byte = offset - index_block*LEN_BLOCK;
+    uint8_t blank = (uint8_t)'\0';
+    uint8_t length_end = 0;
 
-    for (i = 0; i < length; i++){
+    for (i = 0; i <= length; i++){
+        if(i == length) {
+            length_end = 1;
+        }
         if(index_byte < LEN_BLOCK){     //if index_byte is less than 4096, just write
             datablock_idx = inode_ptr->data_blocks[index_block];
             // check data block availablity
@@ -678,20 +760,17 @@ int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t lengt
 
             // copy data into filesystem
             block_data->data[index_byte] = *buf;
-            printf("char in less: %c\n", block_data->data[index_byte]);
+            if (length_end){
+                block_data->data[index_byte] = blank;
+            }
+            // printf("char in less: %c\n", block_data->data[index_byte]);
             buf++;  // move buffer after write
             index_byte++;
+            // if (i == length - 1 && index_byte != 4095) {block_data->data[index_byte] = (uint8_t)"\n";} // if index byte is at last byte, do not do this
         } else {
             index_byte = 0; datablock_idx = -1;
             index_block++;
-            // find new data block
-            for( j = 0; j < MAX_DATA_BLOCK; j++ ){
-                if( db_list[j] == 0 ){
-                    db_list[j] = 1;
-                    datablock_idx = j;
-                    break;
-                }
-            }
+            datablock_idx = alloc_data_block();
             if( datablock_idx == -1 ){
                 printf("no more available data block\n");
                 return -1;
@@ -705,11 +784,18 @@ int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t lengt
             block_data = (data_t*) datablock_addr;
 
             block_data->data[index_byte] = *buf;
-            printf("char in else: %c\n", block_data->data[index_byte]);
+            if (length_end){
+                block_data->data[index_byte] = blank;
+            }
+            // printf("char in else: %c\n", block_data->data[index_byte]);
             buf++;  // move buffer after write
             index_byte++;
+            // if (i+1 == length) {block_data->data[index_byte] = (uint8_t)"\n";} //safe since at new block
         }
     }
 
+
     return length;
 }
+
+
