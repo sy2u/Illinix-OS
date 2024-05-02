@@ -1,7 +1,11 @@
 # Development Log
-**Finished:** Record main file modified and main methods used.  
-**In progress:** Keep track of current progress (in green), and record unsolved questions (in red).
+Congrats! All demo finished. It's a nice semester with 391!
+## Branch Guidence
+`Master`: Support functionality up to checkpoint 5. No extra credit commited here.  
+`demo`: Final version used for extra credit demo & competition.  
+Other branches are only used for development. `3026_extra` supports lab keyboard but with undeveloped cursor functionality. `extra` supports laptop keyboard and has the same functionality as `demo`.
 ## Extra Credit
+All features below are implemented and demoed. The green box indicates the implementer of each functionality.
 - [x] **Terminal Related**
     - [x] input history: [+Siying+]
         - Press `up` or `down` to restore input history 
@@ -24,11 +28,14 @@
     - [x] writable file system
         - [x] create new file (dwrite with nbytes > 0)
         - [x] remove file (dwrite with nbytes < 0)
-        - [x] write date into file (fwrite)
+        - [x] write date into file (fwrite) 
     - [x] demo user program (linux style)
         - [x] touch: `touch filename`
         - [x] rm: `rm filenmae`
-        - [x] echo: `echo "content" >> new.txt`(append) or `echo "content" > new.txt`(overwrite)
+        - [x] echo: 
+            - append: `echo "content" >> new.txt`
+            - overwrite: `echo "content" > new.txt`
+            - show usage guidence: `echo -h`
     - Load user program into filesystem: [piazza guidence](https://piazza.com/class/lr8pz9xmnozbh/post/500)
         - filesystem_img is already updated on `vim` branch, so no need to compile system calls again.  
         - In syscall: `make mytest.exe`, `make mytest`
