@@ -154,12 +154,21 @@ void keyboard_handler(void) {
                 if (scan_code_tab[input][0] >= 'a' && scan_code_tab[input][0] <= 'z'){
                     tmp ^= shift;
                     tmp ^= caps;
+                    term_buf[cur_term].len++;
+                    for (i = term_buf[cur_term].len - 1; i > term_buf[cur_term].screen_x - 7 + NUM_COLS * term_buf[cur_term].cur_row; i--)
+                        term_buf[cur_term].buf[i] = term_buf[cur_term].buf[i - 1];
+                    term_buf[cur_term].buf[term_buf[cur_term].screen_x - 7 + NUM_COLS * term_buf[cur_term].cur_row] = scan_code_tab[input][shift];
+                    update_screen();
                     putc(scan_code_tab[input][tmp]);
-                    term_buf[cur_term].buf[term_buf[cur_term].len++] = scan_code_tab[input][tmp];
                 } else {
                     if (scan_code_tab[input][0] == TAB){ auto_complete(); } 
-                    else { putc(scan_code_tab[input][shift]);
-                        term_buf[cur_term].buf[term_buf[cur_term].len++] = scan_code_tab[input][shift];
+                    else { 
+                        term_buf[cur_term].len++;
+                        for (i = term_buf[cur_term].len - 1; i > term_buf[cur_term].screen_x - 7 + NUM_COLS * term_buf[cur_term].cur_row; i--)
+                            term_buf[cur_term].buf[i] = term_buf[cur_term].buf[i - 1];
+                        term_buf[cur_term].buf[term_buf[cur_term].screen_x - 7 + NUM_COLS * term_buf[cur_term].cur_row] = scan_code_tab[input][shift];
+                        update_screen();
+                        putc(scan_code_tab[input][shift]);
                     }
                 }
             }

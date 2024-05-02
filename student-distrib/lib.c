@@ -126,6 +126,18 @@ void update_status_bar(){
     sti();
 }
 
+void update_screen() {
+    int32_t cur_out = (keyboard_flag||status_bar_flag) ? cur_term : cur_sched, i;
+    if (term_buf->row_num == 1)
+        for (i = NUM_COLS - 1; i > 0 ; i--)
+            *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + (term_buf[cur_out].cur_row != term_buf[cur_out].row_num) + i) << 1)) = 
+            *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + (term_buf[cur_out].cur_row != term_buf[cur_out].row_num) + i - 1) << 1));
+
+    for (i = NUM_COLS - 1; i >= term_buf[cur_out].screen_x ; i--)
+        *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + i) << 1)) = 
+        *(uint8_t *)(video_mem + ((NUM_COLS * term_buf[cur_out].screen_y + i - 1) << 1));
+    if(keyboard_flag || ((!status_bar_flag)&&(cur_term==cur_sched))){ update_cursor(term_buf[cur_out].screen_x,term_buf[cur_out].screen_y); }
+}
 
 /* set_kb_flag
  * Inputs: void
