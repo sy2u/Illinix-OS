@@ -28,6 +28,7 @@ void auto_complete(){
         fill_term(completion, j);
     } else {
         for (i = 0; i < 4; i++){ putc(' '); } 
+        term_buf[cur_term].len += 4;
     }
     
 }
