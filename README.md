@@ -27,11 +27,11 @@
         - [x] touch: `touch filename`
         - [x] rm: `rm filenmae`
         - [x] echo: `echo "content" >> new.txt`(append) or `echo "content" > new.txt`(overwrite)
-
     - Load user program into filesystem: [piazza guidence](https://piazza.com/class/lr8pz9xmnozbh/post/500)
-        - touch and rm are already provided in fsdir, so no need to make and copy them in syscalls folder. All commands you need are listed below. For echo, please follow the piazza post.
+        - filesystem_img is already updated on `vim` branch, so no need to compile system calls again.  
+        - In syscall: `make mytest.exe`, `make mytest`
         - In fsdir: `dos2unix frame0.txt`, `dos2unix frame1.txt`
-        - In mp3_group_43: `./createfs -i fsdir -o student-distrib/filesys_img`
+        - In mp3_group_43: `cp ./syscalls/to_fsdir/mytest fsdir/`, `./createfs -i fsdir -o student-distrib/filesys_img`
         - In student-distrib: `make clean && make dep && sudo make`
 - [x] **Reboot Shutdown Power Control:** [+Siying+]
     - [x] kernel support
