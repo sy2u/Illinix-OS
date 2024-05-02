@@ -26,7 +26,7 @@ char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@
                                     {'.', '>'}, {'/', '?'}, {0x0, 0x0}, {0x0, 0x0}, 
                                     {0x0, 0x0}, {' ', ' '}};
 
-int shift = 0, ctrl = 0, alt = 0, caps = 0, input_len = 0, f1[NUM_TERM] = {0,0,0}, extended_flag = 0;
+int shift = 0, ctrl = 0, alt = 0, caps = 0, input_len = 0, f1[NUM_TERM] = {0,0,0};
 /* keyboard_init
  * Description: Initialize keyboard, enable IRQ1
  * Inputs: None
@@ -58,7 +58,6 @@ int check_special(uint32_t input) {
     case R_SHIFT_R: shift = 0;              return 1;
     case CAPS:      caps ^= 1;              return 1;
     case F1:        switch_speaker_mode();  return 1;
-    case EXTENDED:  extended_flag = 1;      return 1;
     default:                                return 0;
     } 
 }
@@ -100,8 +99,7 @@ void keyboard_handler(void) {
     }
 
     // input history: cursor up & down key support
-    if (extended_flag) {
-        extended_flag = 0;
+    if( input == UP || input == DOWN ){
         if( !f1[cur_term] ){
             if( input == UP ){ restore_history_up(); }
             if( input == DOWN ){ restore_history_down(); }
