@@ -86,7 +86,7 @@ void clear_sreen() {
  */
 void keyboard_handler(void) {
     uint32_t cur_vidmap = get_vidmap();
-    uint32_t input = inb(PS2_DATA), tmp = 0, i;
+    uint32_t input = inb(PS2_DATA), tmp = 0;
 
     // switch terminal
     if( alt && (input == F1) ){ terminal_switch(0);   send_eoi(KB_IRQ);   return; }
@@ -148,7 +148,7 @@ void keyboard_handler(void) {
         } else {
             if (scan_code_tab[input][0] == BKS) {
                 if (term_buf[cur_term].len > 0) {
-                    if (term_buf[cur_term].buf[--term_buf[cur_term].len] == TAB){ for (i = 0; i < 3; i++){ backspace(); } } // delete extra 3 spaces for TAB
+                    term_buf[cur_term].len--;
                     backspace();
                 }
             } else if( term_buf[cur_term].len<127 ){ // input 127 chars for the max length, 1 reserved for '\n'
@@ -158,9 +158,10 @@ void keyboard_handler(void) {
                     putc(scan_code_tab[input][tmp]);
                     term_buf[cur_term].buf[term_buf[cur_term].len++] = scan_code_tab[input][tmp];
                 } else {
-                    if (scan_code_tab[input][0] == TAB){ for (i = 0; i < 4; i++){ putc(' '); } } 
-                    else { putc(scan_code_tab[input][shift]); }
-                    term_buf[cur_term].buf[term_buf[cur_term].len++] = scan_code_tab[input][shift];
+                    if (scan_code_tab[input][0] == TAB){ auto_complete(); } 
+                    else { putc(scan_code_tab[input][shift]);
+                        term_buf[cur_term].buf[term_buf[cur_term].len++] = scan_code_tab[input][shift];
+                    }
                 }
             }
         }
