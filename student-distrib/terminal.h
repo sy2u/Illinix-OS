@@ -22,6 +22,8 @@ typedef struct terminal{
     int flag;
     int screen_x;
     int screen_y;
+    int8_t row_num;
+    int8_t cur_row;
 } terminal;
 
 int32_t terminal_open (const uint8_t* filename);
@@ -35,3 +37,4 @@ int32_t illegal_read (int32_t fd, void* buf, int32_t nbytes);
 int32_t illegal_write (int32_t fd, const void* buf, int32_t nbytes);
 
 #endif
+

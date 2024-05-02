@@ -10,7 +10,6 @@
 #include "speaker.h"
 #include "cmos.h"
 #include "history.h"
-#include "tab.h"
 
 #define SHELL_MODE      0
 #define SPEAKER_MODE    1
@@ -41,6 +40,8 @@
 #define EXTENDED    (0xE0)
 #define UP          (0X48)
 #define DOWN        (0X50)
+#define LEFT        (0x4B)
+#define RIGHT       (0x4D)
 
 #define MAX_INPUT   127
 
@@ -51,3 +52,4 @@ void switch_speaker_mode();
 void clear_screen();
 
 #endif
+

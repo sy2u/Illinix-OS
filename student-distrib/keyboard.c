@@ -2,6 +2,9 @@
 #include "terminal.h"
 #include "schedule.h"
 
+#define NUM_COLS 80
+#define NUM_ROWS 25 
+
 extern terminal term_buf[NUM_TERM];
 extern uint8_t cur_term;
 extern int32_t cur_sched;
@@ -26,7 +29,7 @@ char scan_code_tab[NUM_SCAN][2] = { {0x0, 0x0}, {0x0, 0x0}, {'1', '!'}, {'2', '@
                                     {'.', '>'}, {'/', '?'}, {0x0, 0x0}, {0x0, 0x0}, 
                                     {0x0, 0x0}, {' ', ' '}};
 
-int shift = 0, ctrl = 0, alt = 0, caps = 0, input_len = 0, f1[NUM_TERM] = {0,0,0};
+int shift = 0, ctrl = 0, alt = 0, caps = 0, input_len = 0, f1[NUM_TERM] = {0,0,0}, extended_flag = 1;
 /* keyboard_init
  * Description: Initialize keyboard, enable IRQ1
  * Inputs: None
@@ -58,6 +61,7 @@ int check_special(uint32_t input) {
     case R_SHIFT_R: shift = 0;              return 1;
     case CAPS:      caps ^= 1;              return 1;
     case F1:        switch_speaker_mode();  return 1;
+    case EXTENDED:  extended_flag = 1;      return 1;
     default:                                return 0;
     } 
 }
@@ -67,10 +71,11 @@ void clear_sreen() {
     set_vidmap(VRAM_ADDR);
     set_kb_flag();
     clear();
+    printf("391OS> ");
     input_len = 0;
     term_buf[cur_term].len = 0;
     memset(term_buf[cur_term].buf, 0, sizeof(term_buf[cur_term].buf));
-    update_cursor(0, 0);
+    update_cursor(7, 0);
     set_vidmap(cur_vidmap); 
     clear_kb_flag();
 }
@@ -85,7 +90,7 @@ void clear_sreen() {
  */
 void keyboard_handler(void) {
     uint32_t cur_vidmap = get_vidmap();
-    uint32_t input = inb(PS2_DATA), tmp = 0;
+    uint32_t input = inb(PS2_DATA), tmp = 0, i;
 
     // switch terminal
     if( alt && (input == F1) ){ terminal_switch(0);   send_eoi(KB_IRQ);   return; }
@@ -99,14 +104,60 @@ void keyboard_handler(void) {
     }
 
     // input history: cursor up & down key support
-    if( input == UP || input == DOWN ){
-        if( !f1[cur_term] ){
+    // if (extended_flag) {
+        // extended_flag = 0;
+        if( !f1[cur_term] && input > NUM_SCAN){
             if( input == UP ){ restore_history_up(); }
             if( input == DOWN ){ restore_history_down(); }
+            if( input == LEFT) {
+                if (term_buf[cur_term].len > 0) {
+                    if ((term_buf[cur_term].screen_x > 0 && term_buf[cur_term].cur_row == 1) ||
+                        (term_buf[cur_term].screen_x > 7 && term_buf[cur_term].cur_row == 0)) {
+                        term_buf[cur_term].screen_x--;
+                        set_vidmap(VRAM_ADDR);
+                        set_kb_flag();
+                        update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);
+                        set_vidmap(cur_vidmap); 
+                        clear_kb_flag();
+                    }
+                    else if (term_buf[cur_term].screen_y > 0 && term_buf[cur_term].cur_row == 1){
+                        term_buf[cur_term].screen_x = NUM_COLS - 1;
+                        term_buf[cur_term].screen_y--;
+                        term_buf[cur_term].cur_row--;
+                        set_vidmap(VRAM_ADDR);
+                        set_kb_flag();
+                        update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);
+                        set_vidmap(cur_vidmap); 
+                        clear_kb_flag();
+                    }
+                }
+            }
+            if( input == RIGHT) {
+                if (term_buf[cur_term].screen_x + term_buf[cur_term].cur_row * NUM_COLS < term_buf[cur_term].len + 7) {
+                    if (term_buf[cur_term].screen_x < NUM_COLS - 1) {
+                        term_buf[cur_term].screen_x++;
+                        set_vidmap(VRAM_ADDR);
+                        set_kb_flag();
+                        update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);
+                        set_vidmap(cur_vidmap); 
+                        clear_kb_flag();
+                    }
+                    else if (term_buf[cur_term].screen_y < NUM_ROWS - 1){
+                        term_buf[cur_term].screen_x = 0;
+                        term_buf[cur_term].screen_y++;
+                        term_buf[cur_term].cur_row++;
+                        set_vidmap(VRAM_ADDR);
+                        set_kb_flag();
+                        update_cursor(term_buf[cur_term].screen_x, term_buf[cur_term].screen_y);
+                        set_vidmap(cur_vidmap); 
+                        clear_kb_flag();
+                    }
+                }
+            }
+            send_eoi(KB_IRQ);
+            return;
         }
-        send_eoi(KB_IRQ);
-        return;
-    }
+    // }
 
     // other required function keys
     if (input < 0 || input > NUM_SCAN || scan_code_tab[input][0] == 0) {
@@ -145,10 +196,10 @@ void keyboard_handler(void) {
             term_buf[cur_term].flag = 0;
         } else {
             if (scan_code_tab[input][0] == BKS) {
-                if (term_buf[cur_term].len > 0) {
-                    //if (term_buf[cur_term].buf[--term_buf[cur_term].len] == TAB){ for (i = 0; i < 3; i++){ backspace(); } } // delete extra 3 spaces for TAB
-                    term_buf[cur_term].len--;
+                if (term_buf[cur_term].len > 0 && (term_buf[cur_term].screen_x + term_buf[cur_term].cur_row * NUM_ROWS > 7)) {
+                    // if (term_buf[cur_term].buf[--term_buf[cur_term].len] == TAB){ for (i = 0; i < 3; i++){ backspace(); } } // delete extra 3 spaces for TAB
                     backspace();
+                    
                 }
             } else if( term_buf[cur_term].len<127 ){ // input 127 chars for the max length, 1 reserved for '\n'
                 if (scan_code_tab[input][0] >= 'a' && scan_code_tab[input][0] <= 'z'){
@@ -157,19 +208,17 @@ void keyboard_handler(void) {
                     term_buf[cur_term].len++;
                     for (i = term_buf[cur_term].len - 1; i > term_buf[cur_term].screen_x - 7 + NUM_COLS * term_buf[cur_term].cur_row; i--)
                         term_buf[cur_term].buf[i] = term_buf[cur_term].buf[i - 1];
-                    term_buf[cur_term].buf[term_buf[cur_term].screen_x - 7 + NUM_COLS * term_buf[cur_term].cur_row] = scan_code_tab[input][shift];
+                    term_buf[cur_term].buf[term_buf[cur_term].screen_x - 7 + NUM_COLS * term_buf[cur_term].cur_row] = scan_code_tab[input][tmp];
                     update_screen();
                     putc(scan_code_tab[input][tmp]);
                 } else {
-                    if (scan_code_tab[input][0] == TAB){ auto_complete(); } 
-                    else { 
-                        term_buf[cur_term].len++;
-                        for (i = term_buf[cur_term].len - 1; i > term_buf[cur_term].screen_x - 7 + NUM_COLS * term_buf[cur_term].cur_row; i--)
-                            term_buf[cur_term].buf[i] = term_buf[cur_term].buf[i - 1];
-                        term_buf[cur_term].buf[term_buf[cur_term].screen_x - 7 + NUM_COLS * term_buf[cur_term].cur_row] = scan_code_tab[input][shift];
-                        update_screen();
-                        putc(scan_code_tab[input][shift]);
-                    }
+                    term_buf[cur_term].len++;
+                    for (i = term_buf[cur_term].len - 1; i > term_buf[cur_term].screen_x - 7 + NUM_COLS * term_buf[cur_term].cur_row; i--)
+                        term_buf[cur_term].buf[i] = term_buf[cur_term].buf[i - 1];
+                    term_buf[cur_term].buf[term_buf[cur_term].screen_x - 7 + NUM_COLS * term_buf[cur_term].cur_row] = scan_code_tab[input][shift];
+                    update_screen();
+                    if (scan_code_tab[input][0] == TAB){ for (i = 0; i < 4; i++){ putc(' '); } } 
+                    else { putc(scan_code_tab[input][shift]); }
                 }
             }
         }

@@ -25,6 +25,8 @@ int32_t terminal_open (const uint8_t* filename) {
         memset(term_buf[cur_sched].hist.buf, 0, BUF_SIZE*sizeof(char)); 
     }
     term_buf[cur_sched].read_idx = -1; // points to most recent read entry
+    term_buf[cur_sched].row_num = 0;
+    term_buf[cur_sched].cur_row = 0;
     return 0;
 }
 
@@ -61,6 +63,8 @@ int32_t terminal_read (int32_t fd, void* buf, int32_t nbytes) {
     term_buf[cur_sched].flag = 0;
     memset(term_buf[cur_sched].buf, 0, sizeof(term_buf[cur_sched].buf));
     term_buf[cur_sched].len = 0;
+    term_buf[cur_sched].row_num = 0;
+    term_buf[cur_sched].cur_row = 0;
     return len;
 }
 
@@ -135,3 +139,4 @@ int32_t illegal_read (int32_t fd, void* buf, int32_t nbytes) {
 int32_t illegal_write (int32_t fd, const void* buf, int32_t nbytes) {
     return -1;
 }
+
