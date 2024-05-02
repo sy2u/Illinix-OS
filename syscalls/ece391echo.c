@@ -28,8 +28,8 @@ int main(){
 
     if ( 0 == ece391_strncmp((uint8_t*)"-h", buf, 2) ){
         ece391_fdputs (1, (uint8_t*)"Usage Example:\n");
-        ece391_fdputs (1, (uint8_t*)"append: echo \"content\" >> new.ext\n");
-        ece391_fdputs (1, (uint8_t*)"overwrite: echo \"content\" > new.ext\n");
+        ece391_fdputs (1, (uint8_t*)"append: echo \"content\" >> new.txt\n");
+        ece391_fdputs (1, (uint8_t*)"overwrite: echo \"content\" > new.txt\n");
         return 0;
     }
 
@@ -108,10 +108,10 @@ int main(){
     }
 
     if( ret == -1 ){ 
-        ece391_fdputs (1, (uint8_t*)"Date writing failed\n");
+        ece391_fdputs (1, (uint8_t*)"Data writing failed\n");
         return 3;
     } else {
-        ece391_fdputs (1, (uint8_t*)"Date writing succeed\n");
+        ece391_fdputs (1, (uint8_t*)"Data writing succeed\n");
         return 0;
     }
 }
