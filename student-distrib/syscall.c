@@ -351,19 +351,35 @@ int32_t read (int32_t fd, void* buf, int32_t nbytes){
  */
 int32_t write (int32_t fd, const void* buf, int32_t nbytes){
     int32_t ret;
-    //validate inputs
-    if (fd < 0 || fd > 7) return -1;
-    if (buf == 0) return -1;
-    if (nbytes < 0) return -1;
-
     //use file descriptor table to call write
     pcb_t* curr_pcb = get_cur_pcb();
+
+    //validate inputs
+    if (fd < 0 || fd > 7) {
+        printf("inval fd");
+        return -1;
+    }
+    if (buf == 0) {
+        printf("inval buf ptr");
+        return -1;
+    }
+    if ( (curr_pcb->fds[fd].file_type_flag == 2) && (nbytes == 0)) {// allow negative nbyte for file write
+        printf("inval nbytes for files");
+        return -1; 
+    }
+    
     // make sure it's already opened and not in use
     if( curr_pcb->fds[fd].usage_flag != 0){ return -1; } 
     // write
     curr_pcb->fds[fd].usage_flag = 1;
     ret = curr_pcb->fds[fd].f_ops->write(fd, buf, nbytes);
     curr_pcb->fds[fd].usage_flag = 0;
+    if( ret == -1 ) return -1;
+    // handle new file
+    if( curr_pcb->fds[fd].file_type_flag == 1 ){
+        curr_pcb->fds[fd].file_type_flag = 2;
+        curr_pcb->fds[fd].f_ops = &reg_file_ops;
+    }
     return ret;
 }
 
@@ -419,6 +435,7 @@ int32_t open (const uint8_t* filename){
             curr_pcb->fds[file_desc_idx].f_ops = &reg_file_ops;
             break;
     }
+    
     // open
     curr_pcb->fds[file_desc_idx].f_ops->open(filename);
 

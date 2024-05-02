@@ -68,11 +68,6 @@ void update_status_bar(){
     // set white background and black text
     front_color = 0x00;
     back_color = 0x70;
-    // print status bar
-    for (i = NUM_COLS * NUM_ROWS; i < NUM_COLS * (NUM_ROWS + 1 ); i++) {
-        *(uint8_t *)(video_mem + (i << 1)) = ' ';
-        *(uint8_t *)(video_mem + (i << 1) + 1) = ATTRIB;
-    }
     // make sure printing to current terminal
     switch (month) {
         case 1:     month_msg = "January";      break;
@@ -95,6 +90,10 @@ void update_status_bar(){
     case 3:     suffix = "rd";      break;
     default:    suffix = "th";      break;
     }
+    for (i = NUM_COLS * NUM_ROWS; i < NUM_COLS * (NUM_ROWS + 1 ); i++) {
+        *(uint8_t *)(video_mem + (i << 1)) = ' ';
+        *(uint8_t *)(video_mem + (i << 1) + 1) = ATTRIB;
+    }
     // set cursor to the last line, print from left for date
     term_buf[cur_term].screen_x = 1;
     term_buf[cur_term].screen_y = NUM_ROWS;
@@ -104,11 +103,6 @@ void update_status_bar(){
     if( second < 10 ){ printf("0"); } printf("%d ",second);
     printf("%d UTC-5",year);
     // print from right for current mode
-    switch (cur_kernel_mode[cur_term]) {
-    case SHELL_MODE:    mode_msg = "Shell Mode";        break;
-    case SPEAKER_MODE:  mode_msg = "Keyboard Piano Mode";      break;
-    default:            mode_msg = "Unknown Mode";      break;
-    }
     switch (cur_kernel_mode[cur_term]) {
     case SHELL_MODE:    mode_msg = "Shell Mode | Terminal 1";        break;
     case SPEAKER_MODE:  mode_msg = "Keyboard Piano Mode | Terminal 1";      break;

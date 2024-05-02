@@ -5,11 +5,14 @@
 #include "lib.h"
 #include "syscall.h"
 
-
 #define MAX_FILE_BLOCKS     1023
 #define LEN_BLOCK           4096
 #define MAX_DENTRIES        63
 #define FILE_NAME_LENGTH    32
+
+#define MAX_INODE           64
+#define MAX_DATA_BLOCK      59
+#define ORIG_DENTRY_NUM     19      //must be updated every time a user program is inserted
 
 // Represents a specific file
 typedef struct {
@@ -38,11 +41,15 @@ typedef struct {
     dentry_t dentries[MAX_DENTRIES];
 } bootBlock_t;
 
-void init_filesys_addr(uint32_t start_addr,uint32_t addr_end);
+void init_filesys(uint32_t start_addr,uint32_t addr_end);
 
 int32_t read_dentry_by_name (const uint8_t* fname, dentry_t* dentry);
 int32_t read_dentry_by_index (uint32_t index, dentry_t* dentry);
 int32_t read_data (uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length);
+
+void clear_data_block(uint32_t idx);
+int32_t free_data_block(uint32_t idx);
+int32_t alloc_data_block(void);
 
 // reads nbytes bytes of data from file into buf, uses read_data
 int32_t fread (int32_t fd, void* buf, int32_t nbytes);
@@ -61,6 +68,12 @@ int32_t dwrite (int32_t fd, const void* buf, int32_t nbytes);
 int32_t dopen (const uint8_t* filename);
 // probably does nothing, return 0
 int32_t dclose (int32_t fd);
+
+// helper function for dwrite
+int32_t create_new_file(int32_t fd, const void* buf);
+int32_t remove_file(const void* filename);
+int32_t get_dentry_index(const uint8_t* fname);
+int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t length);
 
 // helper function for system call
 int32_t get_file_size(int32_t inode);
