@@ -648,6 +648,8 @@ int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t lengt
     inode_t* inode_ptr;
     data_t* block_data;
 
+    printf("in write data %s\n", buf);
+
     //null check
     if(inode > boot_ptr->num_inodes) return -1;
     if(buf == 0) return -1;
@@ -676,6 +678,7 @@ int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t lengt
 
             // copy data into filesystem
             block_data->data[index_byte] = *buf;
+            printf("char in less: %c\n", block_data->data[index_byte]);
             buf++;  // move buffer after write
             index_byte++;
         } else {
@@ -702,6 +705,7 @@ int32_t write_data(uint32_t inode, uint32_t offset, uint8_t* buf, uint32_t lengt
             block_data = (data_t*) datablock_addr;
 
             block_data->data[index_byte] = *buf;
+            printf("char in else: %c\n", block_data->data[index_byte]);
             buf++;  // move buffer after write
             index_byte++;
         }
